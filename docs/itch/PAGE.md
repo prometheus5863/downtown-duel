@@ -56,9 +56,10 @@ Phone / tablet (hold it sideways): left thumb moves, drag on the right to look, 
 shows every control.
 
 **Tips**
-- Watch for the red **!** — a creature is winding up. Dodge, then hit back.
+- Watch for the red **!** above a creature: it's winding up an attack. Dodge, then hit back.
 - Stuck with a grumpy creature? Weaken it, or calm it with a treat first.
 - Rest at the Creature Ledger in Oakvale to heal your whole party.
+- Mythic treats come from defeating or calming an Alpha. Use one to win over the next.
 
 **Credits**
 Made with Godot 4.7. 3D art by Quaternius (CC0): Universal Base Characters, Modular Character Outfits, Ultimate
