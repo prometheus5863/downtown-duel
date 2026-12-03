@@ -80,6 +80,9 @@ func _init() -> void:
 	await t.frames(2)
 	t.eq(p.item_count("bone_totem"), spores + 1, "defeated Alpha drops its material")
 	t.eq(p.item_count("mythic_morsel"), 1, "and (until crafting) a Mythic Morsel")
+	alpha._give_alpha_drop()                             # same Alpha again (it respawns): material yes, Morsel no
+	t.eq(p.item_count("bone_totem"), spores + 2, "a beaten-again Alpha still drops its material")
+	t.eq(p.item_count("mythic_morsel"), 1, "but each Alpha gives only one Mythic Morsel (no farming)")
 
 	# befriend another Alpha with the Mythic treat
 	var king: Node = t.find_enemy("ALPHA VOIDWALKER")
@@ -139,6 +142,7 @@ func _init() -> void:
 	await t.frames(3)
 	p = arena.get_node("Player")
 	t.eq(p.inventory, inv, "inventory restored")
+	t.ok("bone_totem" in p.mythic_claimed and "void_crystal" in p.mythic_claimed, "claimed Mythic Morsels are saved")
 	t.eq(arena.get_node(cat_id).bond, cat_bond, "a wild creature's bond is restored")
 	t.ok(p.party.any(func(c): return c.is_alpha), "the Alpha companion is restored as an Alpha")
 	await t.drop(arena)

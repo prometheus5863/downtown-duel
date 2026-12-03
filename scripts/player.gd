@@ -81,6 +81,7 @@ const REACH := 2.8                       ## gathering reach for resource nodes
 const MINE_REACH := 5.0                  ## block reach in mines
 var _tool_cd := 0.0
 var last_xp_gain := 0                    ## shown on the level-up card
+var mythic_claimed: Array = []           ## Alphas (by drop id) that already paid out their one Mythic Morsel
 var talking := false                    ## dialogue / shop open
 var _queued_attack := ""                # LMB/RMB while mouse-captured
 var _roll_t := -1.0                     # time since roll start (-1 = not rolling)
@@ -687,6 +688,7 @@ func to_save() -> Dictionary:
 		"pos": SaveGame.arr(global_position), "spawn": SaveGame.arr(spawn_point),
 		"gear": gear.duplicate(), "owned": owned.duplicate(), "route": route.duplicate(),
 		"party_command": party_command,
+		"mythic_claimed": mythic_claimed.duplicate(),
 	}
 
 
@@ -700,6 +702,7 @@ func from_save(d: Dictionary) -> void:
 		gear[slot] = String(d.get("gear", {}).get(slot, gear[slot]))
 	owned.assign(d.get("owned", owned))
 	party_command = String(d.get("party_command", "follow"))
+	mythic_claimed.assign(d.get("mythic_claimed", []))
 	for k in route:
 		route[k] = int(d.get("route", {}).get(k, 0))
 	if d.has("pos"):

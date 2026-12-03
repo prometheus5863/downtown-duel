@@ -746,12 +746,15 @@ func set_spared() -> void:
 	_provoked = false
 
 
-## Alpha treasure (and, until crafting arrives in M4, one Mythic Morsel so the next Alpha can be befriended).
+## Alpha treasure every time, plus (until crafting arrives in M4) one Mythic Morsel the first time each Alpha is
+## beaten or calmed, so the next Alpha can be befriended without farming a respawning one.
 func _give_alpha_drop() -> void:
 	if alpha_drop == "" or _player == null or not _player.has_method("add_item"):
 		return
 	_player.add_item(alpha_drop, 1)
-	_player.add_item("mythic_morsel", 1)
+	if not (alpha_drop in _player.mythic_claimed):
+		_player.mythic_claimed.append(alpha_drop)
+		_player.add_item("mythic_morsel", 1)
 
 
 # ------------------------------------------------------------------ treats & bond
