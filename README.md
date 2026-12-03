@@ -57,7 +57,7 @@ the map (coins, XP and gear; gear is equipped if it beats what you wear).
 - **Treats & bond** — give treats (bought in Oakvale and the Neon Bazaar) to raise a creature's bond; its
   favourite flavour counts double. At 60 / 100 it asks to join. Hostile creatures must be weakened or calmed first.
 - **Alphas** — one crowned Alpha per wild zone: tougher, angrier below half HP, only Mythic treats win them over,
-  and they drop rare materials. 1 in 200 creatures is a gold **Lustre** variant with +10 % stats.
+  and they drop rare materials. Beating or calming an Alpha for the first time also earns a Mythic treat. 1 in 200 creatures is a gold **Lustre** variant with +10 % stats.
 - **Gathering & mining** — chop trees, break rocks and ore veins, pick berries / herbs / mushrooms (R). In
   **Pebble Hill Quarry** dig into a hill of blocks: ores get richer the deeper you go, and better pickaxes are needed
   for them. Companions with Mining / Lumber / Gathering skills harvest for you on the Work order.

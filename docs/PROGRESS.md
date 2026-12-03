@@ -177,7 +177,8 @@ treat dialogue with bond bar, crowned Alpha and a Lustre creature in the Ivy Rui
 
 **Decisions**
 - **Interim Mythic source:** until crafting (M4), defeating or calming an Alpha also gives one Mythic Morsel, so the
-  Alpha chain works today: beat one Alpha → befriend the next. M4 replaces this with a recipe that uses Alpha
+  Alpha chain works today: beat one Alpha → befriend the next. Capped at one Morsel per Alpha (2026-12-03,
+  `player.mythic_claimed`, saved): respawning Alphas could otherwise be farmed. The material drops every time. M4 replaces this with a recipe that uses Alpha
   materials.
 - "Fighting beside it" as a bond source is deferred: wild creatures don't fight alongside you yet.
 
