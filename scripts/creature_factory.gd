@@ -30,5 +30,6 @@ static func spawn_companion(record: Dictionary, player: Node3D, pos: Vector3) ->
 	e.is_alpha = bool(record.get("alpha", false))          # keeps its crown and size
 	player.get_parent().add_child(e)
 	e.global_position = pos
+	e.reset_physics_interpolation()
 	e.adopt(player, record)
 	return e

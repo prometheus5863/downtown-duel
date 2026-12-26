@@ -105,6 +105,7 @@ var _tell: Tween
 func _ready() -> void:
 	add_to_group("enemy")
 	collision_mask |= 4                               # stay out of the lake
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON      # smooth above 60 fps (off for the rest, see player.gd)
 	add_to_group("interactable")
 	hp = max_hp
 	home = global_position
@@ -1006,12 +1007,10 @@ func gain_xp(amount: int) -> bool:
 
 
 func _exhaust() -> void:
-	exhausted = true
+	exhausted = true                                  # follow_cam.gd shows it as a ghost
 	hp = 0
 	_alert.visible = false
 	telegraph_end()
-	for m in _meshes:
-		m.transparency = 0.65                     # ghost
 	_refresh_tag()
 	health_changed.emit(hp, max_hp)
 
@@ -1020,8 +1019,6 @@ func _exhaust() -> void:
 func revive(fraction := 1.0) -> void:
 	exhausted = false
 	hp = maxi(int(max_hp * fraction), 1)
-	for m in _meshes:
-		m.transparency = 0.0
 	_refresh_tag()
 	health_changed.emit(hp, max_hp)
 

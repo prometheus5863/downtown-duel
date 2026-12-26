@@ -10,6 +10,8 @@ const InputSetup := preload("res://scripts/input_setup.gd")
 const Factory := preload("res://scripts/creature_factory.gd")
 const Data_ := preload("res://scripts/data.gd")
 const HeroAnim := preload("res://scripts/hero_anim.gd")
+const FollowCam := preload("res://scripts/follow_cam.gd")
+const Graphics := preload("res://scripts/graphics.gd")
 const GRAVITY := 20.0
 
 @export var speed := 6.0
@@ -17,7 +19,7 @@ const GRAVITY := 20.0
 @export var accel := 45.0                ## m/s^2 when starting, stopping and turning
 @export var lock_range := 25.0          ## max distance for Tab lock-on
 var target: Node3D                      ## current lock-on target (nearest enemy)
-@export var mouse_sensitivity := 0.004  ## radians per pixel (captured mouse / drag)
+@export var mouse_sensitivity := 0.0026 ## radians per screen pixel (times the camera speed option)
 @export var key_turn_speed := 2.2        ## rad/s for Q / E
 @export var cam_height := 1.0           ## pivot height above player origin
 @export var model_scene: PackedScene    ## animation rig (Universal Animation Library), dressed by avatar.gd
@@ -93,7 +95,9 @@ var _roll_t := -1.0                     # time since roll start (-1 = not rollin
 var _roll_dir := Vector3.ZERO
 var _knock_v := Vector3.ZERO
 var _since_hurt := 99.0
-var _shake := 0.0
+var rig: Node                           ## follow_cam.gd
+var _want_capture := true               # mouse look wanted (Esc turns it off, a click on again)
+var _had_control := false
 var hero: RefCounted                    ## hero_anim.gd
 var sprinting := false
 var indoors: Node = null                ## interior.gd of the building we're in, or null
@@ -111,10 +115,10 @@ func _ready() -> void:
 	# turns the camera that defines "forward" -> spiralling controls.
 	cam_pivot.top_level = true
 	cam_pivot.global_position = global_position + Vector3.UP * cam_height
-	# Stop the spring arm from colliding with our own capsule.
-	spring_arm.add_excluded_object(get_rid())
 	swipe.visible = false
 	add_to_group("player")
+	# physics interpolation is on in the project, but only creatures opt in; the hero and camera do their own (rig)
+	get_tree().root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	collision_mask |= 4                      # layer 3: shorelines (only characters collide, not the camera)
 	floor_snap_length = 0.45                 # stay on stairs when walking down
 	floor_max_angle = deg_to_rad(50.0)
@@ -134,6 +138,10 @@ func _ready() -> void:
 			if r:
 				_parts[r.resource_path.get_file().get_basename()] = r
 		refresh_look()
+	rig = FollowCam.new()
+	add_child(rig)
+	rig.setup(self)
+	rig.model = _model
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -147,22 +155,36 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif captured and event.button_index == MOUSE_BUTTON_RIGHT:
 			_queued_attack = "ember"
 		elif event.button_index == MOUSE_BUTTON_LEFT and not touch_mode and not talking:
+			_want_capture = true
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom_camera(-0.8)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			zoom_camera(0.8)
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		_want_capture = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_camera(event.relative * mouse_sensitivity)
+		rotate_camera(event.screen_relative * mouse_sensitivity)
 
 
 ## Turn the camera. delta.x = yaw, delta.y = pitch (radians). Used by mouse and touch.
-func rotate_camera(d: Vector2) -> void:
-	if not locked:                       # while locked the camera tracks the target
-		cam_pivot.rotate_y(-d.x)
-	spring_arm.rotation.x = clampf(spring_arm.rotation.x - d.y, -1.2, 0.15)
+func rotate_camera(d: Vector2, smooth := false) -> void:
+	rig.look(d, smooth)
+
+
+## Mouse look without having to click first: whenever the player gets control (intro over, a menu closed).
+## Browsers only allow it after a key press or click, so there the first capture waits for a click.
+func _grab_mouse() -> void:
+	if touch_mode or not _want_capture or Graphics.forced_tier >= 0 or not get_window().has_focus():
+		return
+	if not (OS.has_feature("web") and not _had_control):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED and can_control and not talking:
+		_grab_mouse()
 
 
 func zoom_camera(amount: float) -> void:
@@ -213,6 +235,8 @@ func _physics_process(delta: float) -> void:
 			else:
 				target = _nearest_enemy()
 				locked = target != null
+				if not locked:
+					rig.recentre()       # nobody around: the button looks ahead instead
 		if (Input.is_action_just_pressed("attack_strike") or _queued_attack == "strike") and cooldowns.strike == 0.0:
 			_strike()
 		if (Input.is_action_just_pressed("attack_ember") or _queued_attack == "ember") and cooldowns.ember == 0.0:
@@ -231,7 +255,7 @@ func _physics_process(delta: float) -> void:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		var turn := Input.get_axis("cam_left", "cam_right")
 		if turn != 0.0:
-			rotate_camera(Vector2(turn * key_turn_speed * delta, 0.0))
+			rotate_camera(Vector2(turn * key_turn_speed * delta, 0.0), true)
 
 	_queued_attack = ""
 	# --- Movement, relative to camera yaw ---
@@ -273,22 +297,16 @@ func _physics_process(delta: float) -> void:
 	elif dir.length() > 0.0:
 		_face(dir)
 
-	# --- Camera follow; when locked, swing to keep target in frame ---
-	cam_pivot.global_position = global_position + Vector3.UP * cam_height
-	if locked:
-		var aim := target.global_position
-		aim.y = cam_pivot.global_position.y
-		if cam_pivot.global_position.distance_to(aim) > 0.01:
-			cam_pivot.look_at(aim, Vector3.UP)
+	rig.tick()
 	if hero:                             # after facing, so turning and leaning use this frame's direction
 		hero.update(delta, self, _run_v if _roll_t < 0.0 else Vector3.ZERO, locked)
 
 
-func _process(delta: float) -> void:
-	# Screen shake decays every frame (uses real time so hit-stop doesn't freeze it).
-	camera.h_offset = randf_range(-1.0, 1.0) * _shake
-	camera.v_offset = randf_range(-1.0, 1.0) * _shake
-	_shake = move_toward(_shake, 0.0, 1.5 * delta / maxf(Engine.time_scale, 0.05))
+func _process(_delta: float) -> void:
+	if can_control != _had_control:
+		if can_control and not talking:
+			_grab_mouse()
+		_had_control = can_control
 
 
 # ---------------------------------------------------------------- attacks
@@ -322,7 +340,7 @@ func _ember() -> void:
 
 
 func _on_hit(shake: float, stop_time: float) -> void:
-	_shake = maxf(_shake, shake)
+	rig.shake(shake * 1.6)
 	# Hit-stop: nearly freeze time for a few frames so the impact "lands".
 	Engine.time_scale = 0.05
 	await get_tree().create_timer(stop_time, true, false, true).timeout
@@ -523,8 +541,8 @@ func tool_target() -> Dictionary:
 func _block_ray() -> Dictionary:
 	if get_tree().get_nodes_in_group("mine").is_empty() or not is_inside_tree():
 		return {}
-	var from := camera.global_position
 	var dir := -camera.global_basis.z
+	var from: Vector3 = camera.global_position + dir * maxf(rig._dist - 0.3, 0.0)   # level with the hero: nothing behind them counts
 	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (spring_arm.spring_length + MINE_REACH + 1.0))
 	q.exclude = [get_rid()]
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
@@ -749,7 +767,7 @@ func from_save(d: Dictionary) -> void:
 		global_position = SaveGame.v3(d.pos)
 		spawn_point = SaveGame.v3(d.get("spawn", d.pos))
 		velocity = Vector3.ZERO
-		cam_pivot.global_position = global_position + Vector3.UP * cam_height
+		rig.snap()
 	refresh_look()
 	hp_changed.emit(int(hp), max_hp)
 	progress_changed.emit()
@@ -772,7 +790,7 @@ func take_damage(amount: int, from_dir: Vector3, _source: Node = null, _element 
 	_since_hurt = 0.0
 	hp_changed.emit(int(hp), max_hp)
 	hurt.emit(amount)
-	_shake = maxf(_shake, 0.3)
+	rig.shake(0.55)
 	_knock_v = from_dir.normalized() * 7.0 * Vector3(1, 0, 1)
 	if hp <= 0.0:
 		_die()
@@ -894,8 +912,26 @@ func _nearest_enemy() -> Node3D:
 	return best
 
 
+## Lock on to the next creature to the left (-1) or right (+1) of the current one, as seen on screen.
+func switch_target(side: float) -> void:
+	var fwd := -cam_pivot.global_basis.z
+	var best: Node3D = null
+	var best_a := 1.9
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e == target or e.get("alive") == false or e.get("friend") or global_position.distance_to(e.global_position) > lock_range:
+			continue
+		var to: Vector3 = (e.global_position - global_position) * Vector3(1, 0, 1)
+		var a := -fwd.signed_angle_to(to, Vector3.UP) * side       # + = on the side we flicked to
+		if a > 0.02 and a < best_a:
+			best_a = a
+			best = e
+	if best:
+		target = best
+
+
 func _target_alive() -> bool:
-	return is_instance_valid(target) and target.get("alive") != false
+	return is_instance_valid(target) and target.get("alive") != false \
+		and global_position.distance_to(target.global_position) < lock_range * 1.4
 
 
 func _play(clip: String, speed_scale: float) -> void:
