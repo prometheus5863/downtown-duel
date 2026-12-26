@@ -14,6 +14,7 @@ a dressed-up hero whose armor changes how they look.
 | Mouse | Look around (yaw + pitch) |
 | W A S D | Move (relative to camera) |
 | Shift | Sprint |
+| Mouse / wheel | Look / zoom (Esc frees the mouse). Locked on: flick sideways to switch target |
 | Space | Dodge roll (i-frames 0.04–0.42 s, 0.7 s cooldown) |
 | LMB / J | Strike — melee, 10 dmg, 0.4 s cooldown (jab/cross combo) |
 | RMB / K | Ember — projectile, 15 dmg, 1.0 s cooldown |

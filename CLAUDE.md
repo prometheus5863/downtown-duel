@@ -8,7 +8,8 @@ Open-world creature-battle demo: 15 zones (ring road + spokes + alleys + outer l
   `python tools/gen_world.py .`
 - `scenes/player.tscn` — player (CharacterBody3D, CamPivot → SpringArm3D → Camera3D, MeleeHitbox). `wardrobe` /
   `wardrobe_tex` list every head/hair/outfit glTF and texture that armor looks use (keeps them export deps).
-- `scripts/player.gd` — movement, camera (`rotate_camera`, `zoom_camera`), lock-on, attacks, hit-stop, anims
+- `scripts/player.gd` — movement, lock-on, attacks, hit-stop, anims; `rotate_camera` / `zoom_camera` pass on to the camera rig
+- `scripts/follow_cam.gd` — the gameplay camera (`player.rig`), see "Camera"
 - `scripts/enemy.gd` — monster brain + damage. Origin on the floor; `height`/`radius` size the collider;
   animations found by clip name (IDLE/WALK/HIT/DEATH/REACT lists)
 - `scripts/hud.gd` — HP bar, cooldowns, zone banners (ZONES must match gen_world.py), spawns touch controls
@@ -55,6 +56,17 @@ Open-world creature-battle demo: 15 zones (ring road + spokes + alleys + outer l
 - Looks/perf check: `SHOTDIR=<dir> TIER=3 VIEWS=plaza,lake godot --path . -s tools/shots.gd [--rendering-method gl_compatibility]`.
   Don't start several windowed runs at once when reading fps.
 
+## Camera
+- `player.rig` (follow_cam.gd) drives CamPivot (yaw) and SpringArm3D (pitch, wanted distance = `spring_length`) every rendered
+  frame. SpringArm3D's own collision is off; don't turn it on (it treats creatures as walls). Use `rig.shake()`, `look()`,
+  `recentre()`, `snap()` after teleports over < 3 m (longer jumps snap by themselves).
+- Only world geometry blocks it: characters and single-shape colliders narrower than 1.1 m are skipped, characters in the way
+  are dithered (`_see_through`; `GeometryInstance3D.transparency` does nothing in Compatibility, don't use it).
+- `physics_interpolation` is on in the project but off at the root; creatures opt in (enemy.gd), the hero's model is
+  interpolated by the rig. Call `reset_physics_interpolation()` after teleporting a creature.
+- Companions stand beside the player as seen by the camera (`companion.gd` SLOTS), never behind them.
+- `CROWD=1` with tools/shots.gd puts creatures in the camera's way. Options live in `user://camera.cfg`.
+
 ## Combat model
 - Player: `hp`, `take_damage(amount, dir) -> bool` (false when dodged / i-frames), signals hp_changed/hurt/dodged/died.
 - Enemy states: idle, walk, chase, windup, lunge, recover, return. `aggressive=false` → only fights once `_provoked`.
@@ -75,7 +87,7 @@ Open-world creature-battle demo: 15 zones (ring road + spokes + alleys + outer l
 
 ## Roadmap
 The game is being grown into an open-world creature RPG: spec `docs/FABLE_BRIEF.md`, per-milestone plan
-`docs/PLAN.md`, status + decisions `docs/PROGRESS.md` (update it every milestone). M0 (save/load), M1 (party), M2 (treats/bond/Alphas), M3 (gathering/mining) and a presentation pass are done.
+`docs/PLAN.md`, trade-network proposal `docs/SUPPLY_CHAIN.md`, status + decisions `docs/PROGRESS.md` (update it every milestone). M0 (save/load), M1 (party), M2 (treats/bond/Alphas), M3 (gathering/mining) and a presentation pass are done.
 Separate, unrelated: Merkur-targeted slot prototype + RTP simulation (casino studio lead).
 
 ## Creatures & party (M1)

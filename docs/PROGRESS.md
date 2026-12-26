@@ -14,7 +14,8 @@ Plan: `docs/PLAN.md`. Spec: `docs/FABLE_BRIEF.md`.
 | Phone layout pass + itch.io build | **done** |
 | Bars + controls screen | **done** |
 | Realism pass, bigger map, enterable buildings | **done** |
-| M4 Inventory & crafting | next |
+| Camera rebuild | **done** |
+| M4 Inventory & crafting | next (or the trade network, `SUPPLY_CHAIN.md`) |
 | M4.5 – M8 | not started |
 
 ## Standing issues
@@ -26,9 +27,24 @@ Plan: `docs/PLAN.md`. Spec: `docs/FABLE_BRIEF.md`.
 ## Web export checks
 | Date | Build | Result |
 |---|---|---|
+| 2026-12-26 | Camera rebuild | Export OK, **PACK OK**, zip 90 MB. In Chromium the game plays (seen on screen). The embedded pane refuses pointer lock ("root document ... not valid for pointer lock"), which left no way to look around: drag-look added for that case. |
 | 2026-12-26 | Realism pass | Export OK, pack 155 MB (zip 90 MB), **PACK OK** (88 creatures, 11 resource fields, buildings, residents, shaders). In Chromium the intro flyover was seen rendering; the final build (sky tweak after that) boots with a clean console, but its frames weren't seen because the pane was hidden. |
 | 2026-11-17 | M3 | Export OK, pack 149 MB (zip about 86 MB). `tools/check_pack.gd` run against the exported pack: world loads, 65 creatures, 8 resource fields, mine generated, player model present (**PACK OK**). In Chromium the loading screen clears and the main loop runs with no game errors (only "zero-size framebuffer" WebGL warnings because the browser pane was hidden, so frames weren't visible). A "0.2 MB pack" seen once was a measuring mistake (the export command was piped through `head`, which returned before Godot finished writing). |
 | 2026-11-17 | M0 + M1 + M2 (`eeb024a`) | Export OK with no errors (Godot 4.7.2 templates installed from the official release). In Chromium (browser pane, served from `export/web` on localhost) the engine boots: WebGL 2 / Compatibility, single-threaded, no console errors. The exported `index.pck` also runs 600 frames headless in desktop Godot with zero errors, so every scene, script and `data/*.json` is in the pack. **Not seen:** in-browser gameplay frames (the pane was hidden, so the page didn't render). |
+
+---
+
+## Camera rebuild (2026-12-26)
+**Problem:** the spring arm collided with creatures (view jumped whenever one walked behind the hero), companions stood exactly
+between camera and hero, the camera moved on the 60 Hz physics tick, lock-on snapped, touch drags were raw pixels.
+
+**Done:** `scripts/follow_cam.gd`: walls only, in at once and out slowly; blocking creatures are dithered; smooth lock-on with
+target switching; auto-follow with wall feelers (default on touch); recentre; noise shake. Companions flank the hero. Touch: speed in
+screen heights with acceleration, drags may start on a button, pinch, flick, double tap. Mouse is captured without a click on
+desktop; where a browser refuses capture, holding a button and dragging looks and a short click attacks. Options (speed, invert, auto-follow, shake) on the controls screen.
+
+**Verified:** `tests/test_camera.gd` (25 checks). At 144 fps the hero's on-screen speed varies by 1 % per frame (118 % before, as the
+picture only moved on physics ticks). Gestures simulated in an 844x390 window. Not tried on a real phone.
 
 ---
 
