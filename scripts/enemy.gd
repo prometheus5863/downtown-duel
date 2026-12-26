@@ -265,8 +265,29 @@ func aim_point() -> Vector3:
 
 # ------------------------------------------------------------------ brain
 
+const SLEEP_AT := 105.0                 # m from the player: beyond this a creature is hidden and costs nothing
+var _nap := 0.0
+
+
+## Far-away wild creatures sleep; they look up twice a second.
+func _asleep(delta: float) -> bool:
+	if _nap > 0.0:
+		_nap -= delta
+		return true
+	if friend or _player == null or _state in ["chase", "windup", "lunge", "recover", "talk"]:
+		return false
+	var far := global_position.distance_squared_to(_player.global_position) > SLEEP_AT * SLEEP_AT
+	if far:
+		_nap = 0.5 + randf() * 0.1
+	if visible == far:
+		visible = not far
+		if _anim:
+			_anim.active = not far
+	return far
+
+
 func _physics_process(delta: float) -> void:
-	if not alive:
+	if not alive or _asleep(delta):
 		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta

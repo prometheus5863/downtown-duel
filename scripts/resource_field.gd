@@ -66,11 +66,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	var waiting := false
 	for i in _back_at.size():
 		if _back_at[i] > 0.0 and _clock >= _back_at[i]:
 			_back_at[i] = 0.0
 			_hp[i] = int(info.get("hits", 1))
 			_show(i, true)
+		waiting = waiting or _back_at[i] > 0.0
+	if not waiting:
+		set_process(false)                       # nothing to grow back: costs nothing until the next harvest
 
 
 func available(i: int) -> bool:
@@ -116,6 +120,7 @@ func hit(i: int, tool_kind: String, tool_tier: int) -> Dictionary:
 	if _hp[i] > 0:
 		return {"done": false, "drops": {}, "msg": ""}
 	_back_at[i] = _clock + float(info.get("respawn", 90))
+	set_process(true)
 	_show(i, false)
 	var drops := {}
 	for item in info.get("drops", {}):
@@ -126,8 +131,7 @@ func hit(i: int, tool_kind: String, tool_tier: int) -> Dictionary:
 
 func _show(i: int, on: bool) -> void:
 	var base := Transform3D(Basis(Vector3.UP, yaws[i] if i < yaws.size() else 0.0), points[i])
-	if not on:
-		base = base.scaled_local(Vector3.ONE * 0.001)
+	base = base.scaled_local(Vector3.ONE * (float(info.get("scale", 1.0)) if on else 0.001))
 	for k in _mms.size():
 		_mms[k].multimesh.set_instance_transform(i, base * _parts[k])
 	if i < _bodies.size():

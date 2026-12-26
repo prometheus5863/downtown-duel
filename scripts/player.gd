@@ -756,10 +756,8 @@ func nearest_interactable(max_dist := 3.2) -> Node:
 	var best: Node = null
 	var best_d := max_dist
 	for n in get_tree().get_nodes_in_group("interactable"):
-		if n.has_method("can_interact") and not n.can_interact():
-			continue
 		var d := global_position.distance_to(n.global_position)
-		if d < best_d:
+		if d < best_d and (not n.has_method("can_interact") or n.can_interact()):
 			best_d = d
 			best = n
 	return best

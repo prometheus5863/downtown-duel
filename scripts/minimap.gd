@@ -1,14 +1,17 @@
 extends Control
-## Corner minimap: roads, zone discs (named, visited ones brighter), live monsters, the player arrow.
+## Corner minimap, centred on the player, over the atlas picture (assets/generated/atlas.png): roads, zone discs (named, visited ones brighter), live monsters, the player arrow.
 ## Map is north-up; world -Z is up. Roads come from the "road" group (gen_world.py tags the road meshes).
 
-const WORLD := 270.0                    ## half-size of the walkable square
+const SPAN := 1200.0                     ## metres shown by the atlas picture (terrain.py SPAN)
+const REACH := 150.0                     ## metres from the player to the edge of the map
+const ATLAS := preload("res://assets/generated/atlas.png")
 
 var player: Node3D
 var zones: Array = []                    ## HUD.ZONES rows: [name, Vector2 centre, radius]
 var _visited := {}
 var _roads: Array = []                   # [Vector2 a, Vector2 b, width]
 var _t := 0.0
+var _mid := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -34,20 +37,30 @@ func _process(delta: float) -> void:
 
 
 func _to_map(w: Vector2) -> Vector2:
-	return (w / WORLD * 0.5 + Vector2(0.5, 0.5)) * size
+	return ((w - _mid) / REACH * 0.5 + Vector2(0.5, 0.5)) * size
 
 
 func _draw() -> void:
-	var s := size.x / (WORLD * 2.0)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.08, 0.07, 0.72))
+	if player:
+		_mid = Vector2(player.global_position.x, player.global_position.z)
+		_mid = _mid.clamp(Vector2.ONE * (REACH - SPAN * 0.5), Vector2.ONE * (SPAN * 0.5 - REACH))
+	var s := size.x / (REACH * 2.0)
+	var px := ATLAS.get_width() / SPAN
+	draw_texture_rect_region(ATLAS, Rect2(Vector2.ZERO, size), Rect2((_mid + Vector2.ONE * (SPAN * 0.5 - REACH)) * px, Vector2.ONE * REACH * 2.0 * px))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.85, 0.4, 0.6), false, 2.0)
+	var box := Rect2(Vector2.ZERO, size)
 	for r in _roads:
-		draw_line(_to_map(r[0]), _to_map(r[1]), Color(0.75, 0.65, 0.5, 0.75), maxf(r[2] * s, 2.0))
+		if box.has_point(_to_map(r[0])) and box.has_point(_to_map(r[1])):
+			draw_line(_to_map(r[0]), _to_map(r[1]), Color(0.93, 0.85, 0.66, 0.9), maxf(r[2] * s * 0.7, 2.0))
 	var font := get_theme_default_font()
 	for z in zones:
+		if not box.grow(-6).has_point(_to_map(z[1])):
+			continue
 		var seen: bool = _visited.has(z[0])
 		draw_circle(_to_map(z[1]), z[2] * s, Color(0.4, 0.75, 0.45, 0.45 if seen else 0.18))
 	for z in zones:
+		if not box.grow(-6).has_point(_to_map(z[1])):
+			continue
 		var nm: String = z[0] if _visited.has(z[0]) else "?"
 		var w := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_CENTER, -1, 10).x
 		draw_string_outline(font, _to_map(z[1]) + Vector2(-w / 2, 4), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color(0, 0, 0, 0.9))
@@ -56,6 +69,8 @@ func _draw() -> void:
 		if e.get("alive") == false:
 			continue
 		var ep := _to_map(Vector2(e.global_position.x, e.global_position.z))
+		if not box.has_point(ep):
+			continue
 		draw_circle(ep, 3.5 if e.get("is_boss") else 1.6, Color(1, 0.3, 0.25, 0.9))
 	if player:
 		var pp := _to_map(Vector2(player.global_position.x, player.global_position.z))

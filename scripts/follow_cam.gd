@@ -318,7 +318,7 @@ func _is_thin(body: Object, shape: int) -> bool:
 	var key := "%d:%d" % [body.get_instance_id(), shape]
 	if _thin.has(key):
 		return _thin[key]
-	var out := false
+	var out: bool = body.has_meta("thin") and body.get_meta("thin")      # scatter.gd: a body of nothing but trunks
 	# a body with several shapes is a building or a wall set: the exclusion is per body, so never skip those
 	if body is StaticBody3D and body.get_shape_owners().size() == 1:
 		var id: int = body.get_shape_owners()[0]

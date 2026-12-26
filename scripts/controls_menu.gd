@@ -34,7 +34,7 @@ const TIPS := [
 	"Hostile creatures must be weakened or calmed with a treat before they'll listen.",
 	"Watch for the red \"!\" — that's a creature winding up an attack. Dodge it, then punish.",
 	"Every building can be entered: walk up to the door. City lofts have stairs, and sometimes a chest.",
-	"Rest at the Creature Ledger in Oakvale to heal and revive your party.",
+	"Rest at the Creature Ledger in Kusumkhera to heal and revive your party.",
 ]
 
 
