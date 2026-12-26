@@ -13,6 +13,7 @@ extends CharacterBody3D
 ## Origin sits on the floor; `height` sizes the collider and the aim point.
 
 const Data := preload("res://scripts/data.gd")
+const SurfaceFx := preload("res://scripts/surface_fx.gd")
 const Companion := preload("res://scripts/companion.gd")
 
 signal health_changed(hp: int, max_hp: int)
@@ -103,6 +104,7 @@ var _tell: Tween
 
 func _ready() -> void:
 	add_to_group("enemy")
+	collision_mask |= 4                               # stay out of the lake
 	add_to_group("interactable")
 	hp = max_hp
 	home = global_position
@@ -124,7 +126,10 @@ func _ready() -> void:
 		_visual.scale = Vector3.ONE * model_scale
 		add_child(_visual)
 		_collect(_visual)
+		SurfaceFx.enhance(_visual)
 		_play(IDLE)
+		if _anim and _anim.current_animation != "":
+			_anim.seek(randf() * _anim.current_animation_length, true)     # a crowd that isn't in lockstep
 	else:
 		_visual = $Mesh
 		_visual.position.y = height * 0.5
@@ -352,9 +357,23 @@ func _physics_process(delta: float) -> void:
 					to.y = 0.0
 					move = to.normalized() * move_speed if to.length() > 0.4 else Vector3.ZERO
 
-	velocity.x = move.x
-	velocity.z = move.z
+	_drift(move, delta)
 	move_and_slide()
+
+
+## Speeds up and slows down instead of snapping (lunges stay sharp), leans into the motion and keeps the legs in
+## step with the ground. Far away, animation stops entirely.
+func _drift(move: Vector3, delta: float) -> void:
+	var v := Vector3(velocity.x, 0, velocity.z).move_toward(move, (90.0 if _state == "lunge" else 14.0) * delta)
+	velocity.x = v.x
+	velocity.z = v.z
+	if _anim == null:
+		return
+	_anim.active = _player == null or global_position.distance_squared_to(_player.global_position) < 90.0 * 90.0
+	var walking := _anim.current_animation in WALK
+	_anim.speed_scale = clampf(v.length() / maxf(move_speed, 0.5), 0.6, 1.7) if walking else 1.0
+	if not (_tell and _tell.is_running()) and _busy_t <= 0.0:
+		_visual.rotation.x = lerpf(_visual.rotation.x, clampf(v.length() * 0.025, 0.0, 0.22), minf(delta * 6.0, 1.0))
 
 
 ## Who this creature fights right now: a companion that hit it (while that companion is up and close), else
@@ -648,7 +667,7 @@ func _play(names: Array, loop := true) -> float:
 			if _anim.current_animation != n or not loop:
 				var a := _anim.get_animation(n)
 				a.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
-				_anim.play(n, 0.15)
+				_anim.play(n, 0.25 if loop else 0.1)
 			return _anim.get_animation(n).length
 	return 0.0
 

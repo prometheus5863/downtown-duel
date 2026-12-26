@@ -6,6 +6,7 @@ extends RefCounted
 ##           tint: Color (outfit tint), metal: float (0..1 metallic for plate armor), hair: Color}
 
 const DRESSED := "_dressed"
+const SurfaceFx := preload("res://scripts/surface_fx.gd")
 
 
 static func skeleton_of(model: Node) -> Skeleton3D:
@@ -47,6 +48,8 @@ static func dress(model: Node, look: Dictionary) -> void:
 			m.owner = null
 			m.transform = Transform3D.IDENTITY
 			skel.add_child(m)
+			m.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+			SurfaceFx.enhance(m)
 			m.skeleton = NodePath("..")
 			m.set_meta(DRESSED, true)
 			_restyle(m, tex, tint, metal, hair)

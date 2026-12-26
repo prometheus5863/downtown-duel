@@ -1,5 +1,6 @@
 extends CharacterBody3D
 ## Player: movement, camera, lock-on, two attacks, dodge roll (i-frames), HP, death/respawn.
+## Animation: hero_anim.gd (blended locomotion, upper-body attacks on the run, turning and leaning).
 
 const ProjectileScript := preload("res://scripts/projectile.gd")
 const Items := preload("res://scripts/items.gd")
@@ -8,9 +9,12 @@ const SaveGame := preload("res://scripts/save_game.gd")
 const InputSetup := preload("res://scripts/input_setup.gd")
 const Factory := preload("res://scripts/creature_factory.gd")
 const Data_ := preload("res://scripts/data.gd")
+const HeroAnim := preload("res://scripts/hero_anim.gd")
 const GRAVITY := 20.0
 
 @export var speed := 6.0
+@export var sprint_mult := 1.55          ## Shift; on touch: hold the stick fully over for a moment
+@export var accel := 45.0                ## m/s^2 when starting, stopping and turning
 @export var lock_range := 25.0          ## max distance for Tab lock-on
 var target: Node3D                      ## current lock-on target (nearest enemy)
 @export var mouse_sensitivity := 0.004  ## radians per pixel (captured mouse / drag)
@@ -20,6 +24,7 @@ var target: Node3D                      ## current lock-on target (nearest enemy
 @export var wardrobe: Array[PackedScene] = []    ## head, hair and outfit glTFs that armor looks refer to
 @export var wardrobe_tex: Array[Texture2D] = []  ## outfit texture variants that armor looks refer to
 @export var hair_color := Color(0.28, 0.17, 0.1)
+@export var tool_models: Array[PackedScene] = []  ## pickaxe / axe shown in the hand while using a tool
 @export var ui_icons: Array[Texture2D] = []      ## item icons for menus (assets/voxel/items), by basename
 
 @export_group("Strike (J)")
@@ -89,8 +94,13 @@ var _roll_dir := Vector3.ZERO
 var _knock_v := Vector3.ZERO
 var _since_hurt := 99.0
 var _shake := 0.0
-var _anim: AnimationPlayer
-var _act_t := 0.0                       # attack animation lock
+var hero: RefCounted                    ## hero_anim.gd
+var sprinting := false
+var indoors: Node = null                ## interior.gd of the building we're in, or null
+var _full_tilt := 0.0                   # s the touch stick has been fully over
+var _run_v := Vector3.ZERO              # own movement velocity (without knock-back)
+var _outer_len := 0.0                   # camera distance to go back to when leaving a building
+var _indoor_t := 0.0
 var _jab := false
 var _model: Node3D
 var _parts := {}                        # wardrobe basename -> resource
@@ -105,6 +115,9 @@ func _ready() -> void:
 	spring_arm.add_excluded_object(get_rid())
 	swipe.visible = false
 	add_to_group("player")
+	collision_mask |= 4                      # layer 3: shorelines (only characters collide, not the camera)
+	floor_snap_length = 0.45                 # stay on stairs when walking down
+	floor_max_angle = deg_to_rad(50.0)
 	InputSetup.ensure()
 	hp = max_hp
 	spawn_point = global_position
@@ -115,8 +128,8 @@ func _ready() -> void:
 		m.position.y = -1.0              # origin is capsule centre; feet at -1
 		m.rotation.y = PI                # model faces +Z, we move along -Z
 		add_child(m)
-		_anim = _find_anim(m)
 		_model = m
+		hero = HeroAnim.new(m, tool_models)
 		for r in wardrobe + wardrobe_tex:
 			if r:
 				_parts[r.resource_path.get_file().get_basename()] = r
@@ -153,7 +166,29 @@ func rotate_camera(d: Vector2) -> void:
 
 
 func zoom_camera(amount: float) -> void:
-	spring_arm.spring_length = clampf(spring_arm.spring_length + amount, 3.0, 12.0)
+	spring_arm.spring_length = clampf(spring_arm.spring_length + amount, 2.2 if indoors else 3.0, _indoor_len() if indoors else 12.0)
+
+
+func _indoor_len() -> float:
+	return 3.0 if indoors and indoors.half.x < 4.5 else 4.6
+
+
+## Buildings: bring the camera in close, and back out when leaving.
+func _check_indoors(delta: float) -> void:
+	_indoor_t -= delta
+	if _indoor_t <= 0.0:
+		_indoor_t = 0.2
+		var now: Node = null
+		for i in get_tree().get_nodes_in_group("interior"):
+			if i.contains(global_position):
+				now = i
+		if now and not indoors:
+			_outer_len = spring_arm.spring_length
+		elif indoors and not now:
+			create_tween().tween_property(spring_arm, "spring_length", _outer_len, 0.5).set_trans(Tween.TRANS_SINE)
+		indoors = now
+	if indoors and spring_arm.spring_length > _indoor_len():
+		spring_arm.spring_length = move_toward(spring_arm.spring_length, _indoor_len(), delta * 8.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -205,9 +240,12 @@ func _physics_process(delta: float) -> void:
 	dir.y = 0.0
 	dir = dir.normalized()
 
-	var spd := speed * (1.0 + Items.stat(gear, "speed"))
-	velocity.x = dir.x * spd + _knock_v.x
-	velocity.z = dir.z * spd + _knock_v.z
+	_full_tilt = _full_tilt + delta if touch_mode and input.length() > 0.95 else 0.0
+	sprinting = dir != Vector3.ZERO and (Input.is_action_pressed("sprint") or _full_tilt > 1.0)
+	var spd := speed * (1.0 + Items.stat(gear, "speed")) * (sprint_mult if sprinting else 1.0)
+	_run_v = _run_v.move_toward(dir * spd * clampf(input.length(), 0.0, 1.0), accel * delta)
+	velocity.x = _run_v.x + _knock_v.x
+	velocity.z = _run_v.z + _knock_v.z
 	_knock_v = _knock_v.move_toward(Vector3.ZERO, 30.0 * delta)
 	if rolling:
 		_roll_t += delta
@@ -223,9 +261,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 	move_and_slide()
 
-	_act_t = maxf(_act_t - delta, 0.0)
-	if _act_t == 0.0 and alive and _roll_t < 0.0:
-		_play("Jog_Fwd" if Vector2(velocity.x, velocity.z).length() > 0.1 else "Idle")
+	_check_indoors(delta)
 
 	# --- Facing: rolling -> roll dir, locked -> target, free -> movement ---
 	if _roll_t >= 0.0:
@@ -244,6 +280,8 @@ func _physics_process(delta: float) -> void:
 		aim.y = cam_pivot.global_position.y
 		if cam_pivot.global_position.distance_to(aim) > 0.01:
 			cam_pivot.look_at(aim, Vector3.UP)
+	if hero:                             # after facing, so turning and leaning use this frame's direction
+		hero.update(delta, self, _run_v if _roll_t < 0.0 else Vector3.ZERO, locked)
 
 
 func _process(delta: float) -> void:
@@ -258,7 +296,7 @@ func _process(delta: float) -> void:
 func _strike() -> void:
 	cooldowns.strike = strike_cooldown
 	_jab = not _jab
-	_act_t = _play("Punch_Jab" if _jab else "Punch_Cross", false, 1.6) * 0.6
+	_play("Punch_Jab" if _jab else "Punch_Cross", 1.6)
 	_flash_swipe()
 	for body in melee_hitbox.get_overlapping_bodies():
 		if body != self and body.has_method("take_damage") and not body.get("friend"):
@@ -268,7 +306,7 @@ func _strike() -> void:
 
 func _ember() -> void:
 	cooldowns.ember = ember_cooldown
-	_act_t = _play("Spell_Simple_Shoot", false, 1.5) * 0.5
+	_play("Spell_Simple_Shoot", 1.5)
 	var dir := -global_transform.basis.z
 	if locked:
 		var aim: Vector3 = target.aim_point() if target.has_method("aim_point") else target.global_position
@@ -310,9 +348,9 @@ func _start_roll() -> void:
 		_roll_dir = -global_transform.basis.z * Vector3(1, 0, 1)   # no input: roll forward
 	_roll_dir = _roll_dir.normalized()
 	_roll_t = 0.0
-	_act_t = 0.0
-	if _anim and _anim.has_animation("Roll"):
-		_play("Roll", false, _anim.get_animation("Roll").length / roll_time)
+	_run_v = _roll_dir * speed               # come out of the roll running
+	if hero:
+		hero.roll(roll_time)
 
 
 # ---------------------------------------------------------------- progression
@@ -511,7 +549,9 @@ func use_tool() -> String:
 	if t.is_empty():
 		return ""
 	_tool_cd = 0.35
-	_act_t = _play("Punch_Cross", false, 1.8) * 0.5
+	if hero:
+		var kind: String = "pick" if t.type == "block" else t.field.info.get("tool", "hand")
+		hero.use(kind if kind == "hand" or best_tool(kind).tier > 0 else "hand")
 	if t.type == "block":
 		var r: Dictionary = t.mine.hit(t.cell, int(best_tool("pick").tier))
 		if r.broke and r.drop != "":
@@ -737,7 +777,7 @@ func take_damage(amount: int, from_dir: Vector3, _source: Node = null, _element 
 	if hp <= 0.0:
 		_die()
 	else:
-		_act_t = _play("Hit_Chest", false, 1.4) * 0.6
+		_play("Hit_Chest", 1.4)
 	return true
 
 
@@ -746,7 +786,9 @@ func _die() -> void:
 	locked = false
 	_roll_t = -1.0
 	died.emit()
-	_play("Death01", false)
+	_run_v = Vector3.ZERO
+	if hero:
+		hero.die()
 	await get_tree().create_timer(2.8).timeout
 	global_position = spawn_point
 	velocity = Vector3.ZERO
@@ -755,7 +797,8 @@ func _die() -> void:
 	alive = true
 	_since_hurt = 99.0
 	hp_changed.emit(int(hp), max_hp)
-	_play("Idle")
+	if hero:
+		hero.revive()
 
 
 ## Level-up burst on the hero: an expanding gold ring on the ground, rising sparkles, a light flash and a
@@ -855,30 +898,9 @@ func _target_alive() -> bool:
 	return is_instance_valid(target) and target.get("alive") != false
 
 
-func _play(anim_name: String, loop := true, speed := 1.0) -> float:
-	if _anim == null or not _anim.has_animation(anim_name):
-		return 0.0
-	var a := _anim.get_animation(anim_name)
-	if loop:
-		if _anim.current_animation == anim_name:
-			return a.length
-		a.loop_mode = Animation.LOOP_LINEAR
-	else:
-		a.loop_mode = Animation.LOOP_NONE
-	_anim.play(anim_name, 0.12, speed)
-	if not loop:
-		_anim.seek(0.0, true)
-	return a.length / speed
-
-
-func _find_anim(n: Node) -> AnimationPlayer:
-	if n is AnimationPlayer:
-		return n
-	for c in n.get_children():
-		var r := _find_anim(c)
-		if r:
-			return r
-	return null
+func _play(clip: String, speed_scale: float) -> void:
+	if hero:
+		hero.act(clip, speed_scale, _run_v.length() > 1.5)
 
 
 func _face(v: Vector3) -> void:

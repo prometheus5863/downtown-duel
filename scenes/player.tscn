@@ -32,6 +32,9 @@
 [ext_resource type="Texture2D" path="res://assets/voxel/items/seed.png" id="i15"]
 [ext_resource type="Texture2D" path="res://assets/voxel/items/wheat.png" id="i16"]
 
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Pickaxe_Bronze.gltf" id="h0"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Axe_Bronze.gltf" id="h1"]
+
 [sub_resource type="StandardMaterial3D" id="body_mat"]
 albedo_color = Color(0.2, 0.45, 0.9, 1)
 
@@ -66,6 +69,7 @@ script = ExtResource("1_script")
 model_scene = ExtResource("2_model")
 wardrobe = Array[PackedScene]([ExtResource("w0"), ExtResource("w1"), ExtResource("w2"), ExtResource("w3"), ExtResource("w4"), ExtResource("w5"), ExtResource("w6"), ExtResource("w7"), ExtResource("w8")])
 wardrobe_tex = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2")])
+tool_models = Array[PackedScene]([ExtResource("h0"), ExtResource("h1")])
 ui_icons = Array[Texture2D]([ExtResource("i0"), ExtResource("i1"), ExtResource("i2"), ExtResource("i3"), ExtResource("i4"), ExtResource("i5"), ExtResource("i6"), ExtResource("i7"), ExtResource("i8"), ExtResource("i9"), ExtResource("i10"), ExtResource("i11"), ExtResource("i12"), ExtResource("i13"), ExtResource("i14"), ExtResource("i15"), ExtResource("i16")])
 
 [node name="Body" type="MeshInstance3D" parent="."]
