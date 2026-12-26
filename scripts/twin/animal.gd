@@ -18,7 +18,7 @@ static func setup() -> void:
 		return
 	mat = ShaderMaterial.new()
 	mat.shader = load("res://shaders/twin/animal.gdshader")
-	mat.set_shader_parameter("detail", load("res://assets/generated/detail.png"))
+	mat.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
 	for k in KINDS:
 		meshes[k] = _build(k)
 

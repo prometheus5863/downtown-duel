@@ -18,13 +18,15 @@ var _model: MeshInstance3D
 var _lean := 0.0
 var _tilt := Basis()
 static var mat: ShaderMaterial
+static var beam_mat: ShaderMaterial
+var _spot: SpotLight3D
 
 
 static func material() -> ShaderMaterial:
 	if mat == null:
 		mat = ShaderMaterial.new()
 		mat.shader = load("res://shaders/twin/vehicle.gdshader")
-		mat.set_shader_parameter("detail", load("res://assets/generated/detail.png"))
+		mat.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
 	return mat
 
 
@@ -35,6 +37,31 @@ static func model(k: String, c: Color) -> MeshInstance3D:
 	m.set_instance_shader_parameter("paint", c)
 	m.visibility_range_end = 420.0
 	return m
+
+
+## headlights and tail lights on (they only show at night), and their light on the road
+static func light_up(m: MeshInstance3D, k: String, on := true) -> void:
+	m.set_instance_shader_parameter("lamps", 1.0 if on else 0.0)
+	var b := m.get_node_or_null("Beam")
+	if b:
+		b.visible = on
+	elif on and k != "cycle":
+		if beam_mat == null:
+			beam_mat = ShaderMaterial.new()
+			beam_mat.shader = load("res://shaders/twin/pool.gdshader")
+			beam_mat.set_shader_parameter("beam", 1.0)
+			beam_mat.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
+		b = MeshInstance3D.new()
+		b.name = "Beam"
+		var q := PlaneMesh.new()
+		var wide: bool = not KIND[k][6]
+		q.size = Vector2(7.0 if wide else 4.5, 15.0 if wide else 11.0)
+		b.mesh = q
+		b.material_override = beam_mat
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		b.position = Vector3(0, 0.16, -KIND[k][5] - q.size.y * 0.5)
+		b.visibility_range_end = 350.0
+		m.add_child(b)
 
 
 ## someone sitting on it (two-wheelers, rickshaws and tractors are open)
@@ -54,7 +81,7 @@ static func rider(k: String, who: int, want := "driver") -> Node3D:
 func _ready() -> void:
 	add_to_group("vehicle")
 	collision_layer = 8
-	collision_mask = 1 | 8
+	collision_mask = 1 | 8 | 64                        # 64: the kerbs of dividers
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	_model = model(kind, paint)
 	add_child(_model)
@@ -78,18 +105,36 @@ func mount(who: int) -> void:
 	driver = rider(kind, who, "hero")
 	if driver:
 		_model.add_child(driver)
+	light_up(_model, kind)
+	if _spot == null and kind != "cycle":
+		_spot = SpotLight3D.new()
+		_spot.spot_range = 42.0
+		_spot.spot_angle = 30.0
+		_spot.spot_attenuation = 0.8
+		_spot.light_color = Color(1.0, 0.94, 0.82)
+		_spot.light_cull_mask = 0xFFFFF & ~2            # the road gets the painted beam
+		_spot.position = Vector3(0, 1.0, -KIND[kind][5])
+		_spot.rotation.x = -0.06
+		add_child(_spot)
 
 
 func unmount() -> void:
 	if driver:
 		driver.queue_free()
 	driver = null
+	light_up(_model, kind, false)
+	if _spot:
+		_spot.visible = false
 	speed = 0.0
 	velocity = Vector3.ZERO
 
 
 func drive(delta: float, control: bool) -> void:
 	var k: Array = KIND[kind]
+	if _spot:
+		var night: float = get_parent().world.night
+		_spot.visible = night > 0.03
+		_spot.light_energy = 7.0 * night
 	var gas := Input.get_axis("move_back", "move_forward") if control else 0.0
 	var turn := Input.get_axis("move_right", "move_left") if control else 0.0
 	var brake := control and Input.is_action_pressed("dodge")

@@ -399,6 +399,8 @@ assets/**
 !assets/generated/cobble.png.import
 !assets/generated/detail.png
 !assets/generated/detail.png.import
+!assets/generated/grain.png
+!assets/generated/grain.png.import
 !assets/generated/land.png
 !assets/generated/land.png.import
 !assets/generated/leaves.png

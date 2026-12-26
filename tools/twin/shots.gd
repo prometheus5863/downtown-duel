@@ -5,6 +5,7 @@ func _init() -> void:
 	root.size = Vector2i(1280, 720)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var t0 := Time.get_ticks_msec()
+	load("res://scripts/twin/game.gd").save_path = "user://twin_shots_%d.json" % OS.get_process_id()
 	var sc: Node = load("res://scenes/twin.tscn").instantiate()
 	root.add_child(sc)
 	print("start ", Time.get_ticks_msec() - t0, " ms")
@@ -39,6 +40,10 @@ func _init() -> void:
 	cam.fov = 65.0
 	sc.add_child(cam)
 	cam.current = true
+	for c in sc.find_children("*", "CanvasLayer", true, false):
+		c.visible = OS.has_environment("HUD")
+	if OS.has_environment("HOUR"):
+		sc.get_node("Env").hour = float(OS.get_environment("HOUR"))
 	for v in OS.get_environment("VIEWS").split(";"):
 		var a := v.split(":")
 		var f := a[1].split_floats(",")
@@ -59,4 +64,5 @@ func _init() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/%s.png" % [OS.get_environment("SHOTDIR"), a[0]])
 		print("%s: filled in %d ms, %.1f ms a frame, %d draws, %.2f M triangles, tiles %d, ground %.0f m" % [a[0], load_ms, ms, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, w.tiles.size(), Geo.height(f[0], f[1])])
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(load("res://scripts/twin/game.gd").save_path))
 	quit()

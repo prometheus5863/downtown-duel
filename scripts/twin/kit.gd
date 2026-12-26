@@ -16,7 +16,7 @@ static func material() -> ShaderMaterial:
 	if mat == null:
 		mat = ShaderMaterial.new()
 		mat.shader = load("res://shaders/twin/inside.gdshader")
-		mat.set_shader_parameter("detail", load("res://assets/generated/detail.png"))
+		mat.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
 	return mat
 
 

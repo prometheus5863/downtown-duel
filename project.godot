@@ -105,3 +105,14 @@ lights_and_shadows/directional_shadow/size.mobile=2048
 lights_and_shadows/directional_shadow/size.web=2048
 anti_aliasing/quality/use_debanding=true
 reflections/sky_reflections/ggx_samples=16
+
+[shader_globals]
+
+twin_night={
+"type": "float",
+"value": 0.0
+}
+twin_slot={
+"type": "float",
+"value": 19.0
+}

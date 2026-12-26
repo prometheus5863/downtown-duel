@@ -8,7 +8,6 @@ const T := 256.0
 ## paint of house walls seen around Haldwani: whites, creams, yellows, pinks, greens, blues
 const PAINT := [Color(0.80, 0.77, 0.70), Color(0.78, 0.70, 0.52), Color(0.76, 0.60, 0.36), Color(0.72, 0.50, 0.42), Color(0.55, 0.66, 0.55), Color(0.50, 0.62, 0.70),
 	Color(0.74, 0.56, 0.56), Color(0.62, 0.60, 0.55), Color(0.80, 0.78, 0.76), Color(0.70, 0.62, 0.68), Color(0.82, 0.68, 0.44), Color(0.58, 0.56, 0.52)]
-const ROOF := Color(0.33, 0.315, 0.29)
 enum KIND { HOUSE, SHOP, BRICK, SHED, HALL }
 
 var v := PackedVector3Array()
@@ -75,8 +74,9 @@ func buildings(data: PackedByteArray, from: int, to: int, tx: int, tz: int, leve
 		var base := high + (0.35 if kind != KIND.SHED else 0.1)
 		var tall := floors * 3.1 + (0.9 if kind != KIND.SHED else 1.2) if level < 2 else floors * 3.1 + 0.5
 		var paint: Color = PAINT[int(rnd(id * 13 + 1) * PAINT.size()) % PAINT.size()].lerp(Color(0.72, 0.70, 0.66), rnd(id * 5) * 0.3)
+		var rcol := Geo.roof(id)
 		if kind == KIND.SHED:
-			paint = [Color(0.45, 0.50, 0.54), Color(0.30, 0.42, 0.56), Color(0.55, 0.54, 0.50)][id % 3]
+			paint = rcol.lerp([Color(0.45, 0.50, 0.54), Color(0.30, 0.42, 0.56), Color(0.55, 0.54, 0.50)][id % 3], 0.35) * 1.15
 		paint = Color(paint.r * 0.78, paint.g * 0.76, paint.b * 0.72, kind * 0.2)
 		var roof_y := base + tall
 		if named > 0:
@@ -94,7 +94,8 @@ func buildings(data: PackedByteArray, from: int, to: int, tx: int, tz: int, leve
 				faces.append_array([Vector3(a.x, low - 1, a.y), Vector3(b.x, roof_y, b.y), Vector3(b.x, low - 1, b.y), Vector3(a.x, low - 1, a.y), Vector3(a.x, roof_y, a.y), Vector3(b.x, roof_y, b.y)])
 		var tri := Geometry2D.triangulate_polygon(ring)
 		var deck := roof_y if level == 2 or kind == KIND.SHED else roof_y - 0.9
-		var rcol := ROOF.lerp([Color(0.50, 0.47, 0.42), Color(0.38, 0.24, 0.18), Color(0.40, 0.43, 0.42)][id % 3], rnd(id * 17) * 0.8) if kind != KIND.SHED else Color(0.40, 0.43, 0.46).lerp(Color(0.42, 0.28, 0.2), rnd(id * 3) * 0.6)
+		if kind == KIND.SHED:
+			rcol.a = 0.0                                   # corrugated sheet
 		for i in range(0, tri.size(), 3):
 			var a := ring[tri[i]]
 			var b := ring[tri[i + 1]]
@@ -443,11 +444,12 @@ func _mesh_roofs() -> ArrayMesh:
 	return m
 
 
-## roads, rails, canals of the tile as ribbons; electric poles and their cables. Returns {roads, poles, wires}
-func lines(data: PackedByteArray, from: int, to: int, tx: int, tz: int, level: int) -> Dictionary:
+## roads, rails, canals of the tile as ribbons; dividers; electric poles, their cables and street lamps.
+## town = built-up: lamps on the poles. Returns {roads, poles, wires, arms (lamps on poles), masts (on dividers), heads, bushes, kerbs, stops}
+func lines(data: PackedByteArray, from: int, to: int, tx: int, tz: int, level: int, town := false) -> Dictionary:
 	ox = tx * T
 	oz = tz * T
-	var poles: Array[Transform3D] = []
+	var got := {"poles": [] as Array[Transform3D], "arms": [] as Array[Transform3D], "masts": [] as Array[Transform3D], "heads": PackedVector3Array(), "bushes": PackedFloat32Array(), "kerbs": PackedVector3Array(), "stops": PackedVector3Array()}
 	var wv := PackedVector3Array()
 	var wn := PackedVector3Array()
 	var wu := PackedVector2Array()
@@ -456,6 +458,8 @@ func lines(data: PackedByteArray, from: int, to: int, tx: int, tz: int, level: i
 	var pu := PackedVector2Array()
 	var pu2 := PackedVector2Array()
 	var idx := PackedInt32Array()
+	var recs := []
+	var meet := {}                                     # point -> [[arms, half width, line], ...]
 	var at := from
 	while at < to:
 		var kind := data.decode_u8(at)
@@ -466,43 +470,96 @@ func lines(data: PackedByteArray, from: int, to: int, tx: int, tz: int, level: i
 		var cnt := data.decode_u16(at + 6)
 		var s := data.decode_float(at + 8)
 		at += 12
+		if kind == 12 or kind > 14 or (level > 0 and kind >= 7 and kind != 10 and kind != 9) or (level > 1 and kind == 9):
+			at += cnt * 4
+			continue
 		var pts := PackedVector2Array()
 		for i in cnt:
-			pts.append(Vector2(data.decode_s16(at) * 0.0625, data.decode_s16(at + 2) * 0.0625))
+			var x := data.decode_s16(at)
+			var z := data.decode_s16(at + 2)
+			pts.append(Vector2(x * 0.0625, z * 0.0625))
 			at += 4
-		if kind == 12 or kind > 14 or (level > 0 and kind >= 7 and kind != 10):
-			continue
-		var fine := PackedVector2Array([pts[0]])
+			if kind <= 6 and level < 2:
+				var q := Vector2i(x, z)
+				if not meet.has(q):
+					meet[q] = []
+				meet[q].append([1 if i == 0 or i == cnt - 1 else 2, wide * 0.5, recs.size()])
+		recs.append([kind, flags, wide * 0.5, s, pts])
+	for r in recs.size():
+		var kind: int = recs[r][0]
+		var flags: int = recs[r][1]
+		var hw: float = recs[r][2]
+		var s: float = recs[r][3]
+		var pts: PackedVector2Array = recs[r][4]
+		# distances along the line where the ribbon gets a rib: corners, every few metres, and where the paint stops at a junction
+		var ds := PackedFloat32Array([0.0])
+		var cum := PackedFloat32Array([0.0])
 		var every := 8.0 if level == 0 else 24.0
-		for i in cnt - 1:
+		for i in pts.size() - 1:
 			var l := pts[i].distance_to(pts[i + 1])
 			var k := maxi(int(ceil(l / every)), 1)
 			for j in k:
-				fine.append(pts[i].lerp(pts[i + 1], float(j + 1) / k))
-		var hw := wide * 0.5
+				ds.append(cum[i] + l * (j + 1) / k)
+			cum.append(cum[i] + l)
+		var total := cum[-1]
+		var cuts := []
+		if kind <= 3 and level < 2:
+			for i in pts.size():
+				var arms := 0
+				var wide := 0.0
+				for m: Array in meet.get(Vector2i(roundi(pts[i].x * 16.0), roundi(pts[i].y * 16.0)), []):
+					arms += m[0]
+					if m[2] != r:
+						wide = maxf(wide, m[1])
+				if arms > 2:
+					cuts.append(Vector2(cum[i], wide + 1.0))
+					for d: float in [-wide - 1.4, -wide - 1.0, wide + 1.0, wide + 1.4]:
+						if cum[i] + d > 0.0 and cum[i] + d < total:
+							ds.append(cum[i] + d)
+			ds.sort()
+		var fine := PackedVector2Array()
+		var fd := PackedFloat32Array()
+		var seg := 0
+		for d in ds:
+			if not fd.is_empty() and d - fd[-1] < 0.05:
+				continue
+			while seg < pts.size() - 2 and cum[seg + 1] < d:
+				seg += 1
+			fd.append(d)
+			fine.append(pts[seg].lerp(pts[seg + 1], clampf((d - cum[seg]) / maxf(cum[seg + 1] - cum[seg], 0.001), 0.0, 1.0)))
+		if fine.size() < 2:
+			continue
+		var sides := PackedVector2Array()                  # to the right of the line at every rib
+		for i in fine.size():
+			var a := maxi(i - 1, 0)
+			var b := mini(i + 1, fine.size() - 1)
+			while a > 0 and fd[i] - fd[a] < 1.0:
+				a -= 1
+			while b < fine.size() - 1 and fd[b] - fd[i] < 1.0:
+				b += 1
+			var t := (fine[b] - fine[a]).normalized()
+			sides.append(Vector2(-t.y, t.x))
+		if kind == 9:
+			_divider(fine, sides, fd, hw, level, pv, pn, pu, pu2, idx, got)
+			continue
 		var lift := 0.13 - 0.008 * kind if kind < 10 else (0.22 if kind == 10 else 0.16)
 		var bridge := flags & 2
 		var ya := Geo.height(ox + fine[0].x, oz + fine[0].y)
 		var yb := Geo.height(ox + fine[-1].x, oz + fine[-1].y)
 		var code := float(kind + (flags & 1) * 32 + (flags >> 2 & 1) * 64)
 		var first := pv.size()
-		var total := 0.0
-		for i in fine.size() - 1:
-			total += fine[i].distance_to(fine[i + 1])
-		var run := 0.0
 		for i in fine.size():
-			var p := fine[i]
-			var t := (fine[mini(i + 1, fine.size() - 1)] - fine[maxi(i - 1, 0)]).normalized()
-			var side := Vector2(-t.y, t.x)
-			if i > 0:
-				run += p.distance_to(fine[i - 1])
+			var bare := 0.0
+			for c: Vector2 in cuts:
+				if absf(fd[i] - c.x) < c.y + 0.05:
+					bare = 0.4
 			for k: float in [-1.0, 1.0]:
-				var q := p + side * (hw + 0.45) * k
-				var y := lerpf(ya, yb, run / maxf(total, 0.1)) + 0.4 if bridge else Geo.height(ox + q.x, oz + q.y)
+				var q := fine[i] + sides[i] * (hw + 0.45) * k
+				var y := lerpf(ya, yb, fd[i] / maxf(total, 0.1)) + 0.4 if bridge else Geo.height(ox + q.x, oz + q.y)
 				pv.append(Vector3(q.x, y + lift, q.y))
 				pn.append(Vector3.UP)
-				pu.append(Vector2((hw + 0.45) * k, s + run))
-				pu2.append(Vector2(hw, code))
+				pu.append(Vector2((hw + 0.45) * k, s + fd[i]))
+				pu2.append(Vector2(hw, code + bare))
 			if i > 0:
 				var b := first + i * 2
 				idx.append_array([b - 2, b, b - 1, b - 1, b, b + 1])
@@ -510,10 +567,8 @@ func lines(data: PackedByteArray, from: int, to: int, tx: int, tz: int, level: i
 			for k: float in [-0.838, 0.838]:                  # rails of the broad gauge line
 				first = pv.size()
 				for i in fine.size():
-					var p := fine[i]
-					var t := (fine[mini(i + 1, fine.size() - 1)] - fine[maxi(i - 1, 0)]).normalized()
-					var side := Vector2(-t.y, t.x)
-					var q := p + side * k
+					var side := sides[i]
+					var q := fine[i] + side * k
 					var y := Geo.height(ox + q.x, oz + q.y) + lift
 					for e: Array in [[-0.05, 0.0], [-0.036, 0.15], [0.036, 0.15], [0.05, 0.0]]:
 						pv.append(Vector3(q.x + side.x * e[0], y + e[1], q.y + side.y * e[0]))
@@ -524,9 +579,8 @@ func lines(data: PackedByteArray, from: int, to: int, tx: int, tz: int, level: i
 						for j in 3:
 							var b := first + i * 4 + j
 							idx.append_array([b - 4, b, b - 3, b - 3, b, b + 1])
-		if kind <= 5 and level < 2 and total > 12.0:
-			_cables(fine, hw, s, poles, wv, wn, wu)
-	var got := {"poles": poles}
+		if kind <= 5 and total > 12.0:
+			_cables(fine, hw, s, -1.0 if flags & 4 else 1.0, town, level, got, wv, wn, wu)
 	if wv.size() > 0:
 		var w := []
 		w.resize(Mesh.ARRAY_MAX)
@@ -551,14 +605,81 @@ func lines(data: PackedByteArray, from: int, to: int, tx: int, tz: int, level: i
 	return got
 
 
-## poles every 38 m along one side of the street, counted from the start of the whole street so that tiles agree
-func _cables(p: PackedVector2Array, hw: float, start: float, poles: Array[Transform3D], wv: PackedVector3Array, wn: PackedVector3Array, wu: PackedVector2Array) -> void:
+## the raised strip between the two carriageways of a main road: painted kerb, plants, lamp posts with two arms
+func _divider(p: PackedVector2Array, sides: PackedVector2Array, fd: PackedFloat32Array, hw: float, level: int, pv: PackedVector3Array, pn: PackedVector3Array, pu: PackedVector2Array, pu2: PackedVector2Array, idx: PackedInt32Array, got: Dictionary) -> void:
+	const HIGH := 0.26
+	var kind := Vector2(hw, 9.0)
+	var l: Array[Vector3] = []
+	var r: Array[Vector3] = []
+	for i in p.size():
+		var s := Vector3(sides[i].x, 0, sides[i].y)
+		var a := p[i] - sides[i] * hw
+		var b := p[i] + sides[i] * hw
+		var y := maxf(Geo.height(ox + a.x, oz + a.y), Geo.height(ox + b.x, oz + b.y)) + 0.13 + HIGH
+		l.append(Vector3(a.x, y, a.y))
+		r.append(Vector3(b.x, y, b.y))
+		var f := pv.size()
+		var dn := Vector3(0, HIGH + 0.4, 0)
+		pv.append_array([l[i] - dn, l[i], l[i], r[i], r[i], r[i] - dn])
+		pn.append_array([-s, -s, Vector3.UP, Vector3.UP, s, s])
+		for x: float in [-hw, -hw, -hw, hw, hw, hw]:
+			pu.append(Vector2(x, fd[i]))
+			pu2.append(kind)
+		if i > 0:
+			for k: int in [0, 2, 4]:
+				idx.append_array([f - 6 + k, f + k, f - 5 + k, f - 5 + k, f + k, f + 1 + k])
+			if level == 0:
+				var e := s * 0.28
+				var u := Vector3(0, HIGH + 0.02, 0)
+				var e0 := Vector3(sides[i - 1].x, 0, sides[i - 1].y) * 0.28
+				for q: Array in [[l[i - 1], l[i], r[i], r[i - 1]], [l[i - 1] - e0 - u, l[i] - e - u, l[i], l[i - 1]], [r[i - 1], r[i], r[i] + e - u, r[i - 1] + e0 - u]]:
+					got.kerbs.append_array([q[0], q[1], q[2], q[0], q[2], q[3]])
+				var up := Vector3(0, 1.0, 0)                 # wheels don't get over it
+				for q: Array in [[l[i - 1], l[i]], [r[i - 1], r[i]]]:
+					got.stops.append_array([q[0] - up, q[1] + up, q[1] - up, q[0] - up, q[0] + up, q[1] + up])
+	for end: int in [0, p.size() - 1]:                     # its two ends
+		var f := pv.size()
+		var n_ := Vector3(sides[end].y, 0, -sides[end].x) * (-1.0 if end == 0 else 1.0)
+		var dn := Vector3(0, HIGH + 0.4, 0)
+		pv.append_array([l[end] - dn, r[end] - dn, r[end], l[end]])
+		for x: float in [0.0, 1.0, 1.0, 0.0]:
+			pn.append(n_)
+			pu.append(Vector2(0, x * hw * 2.0))
+			pu2.append(kind)
+		idx.append_array([f, f + 1, f + 2, f, f + 2, f + 3])
+	var run := 0.0
+	var next := 15.0 if fd[-1] > 30.0 else fd[-1] * 0.5
+	var bush := 1.0
+	for i in range(1, p.size()):
+		var a := fd[i - 1]
+		var d := maxf(fd[i] - a, 0.01)
+		while next <= fd[i]:
+			var q := l[i - 1].lerp(l[i], (next - a) / d).lerp(r[i - 1].lerp(r[i], (next - a) / d), 0.5)
+			var s := Vector3(sides[i].x, 0, sides[i].y)
+			got.masts.append(Transform3D(Basis(s, Vector3.UP, s.cross(Vector3.UP)), q))
+			got.heads.append_array([q + s * 2.0 + Vector3(0, 7.9, 0), q - s * 2.0 + Vector3(0, 7.9, 0)])
+			next += 30.0
+		if hw > 0.55 and level == 0:
+			while bush <= fd[i]:
+				var id := int(absf(p[i].x * 17.0 + p[i].y * 31.0 + bush * 7.0)) + 5
+				var k := rnd(id)
+				if k > 0.35:
+					var q := l[i - 1].lerp(l[i], (bush - a) / d).lerp(r[i - 1].lerp(r[i], (bush - a) / d), 0.35 + 0.3 * rnd(id + 3))
+					var w := lerpf(0.5, 0.95, rnd(id + 7)) * minf(hw * 1.1, 1.1)
+					got.bushes.append_array([w, 0.0, w * 0.4, q.x, 0.0, lerpf(0.5, 1.15, k), 0.0, q.y - 0.05, -w * 0.4, 0.0, w, q.z, 0.8 + 0.35 * k, 0.95, 0.8, 1.0])
+				bush += 1.3 + 3.4 * rnd(id + 11)
+
+
+## poles every 38 m along one side of the street, counted from the start of the whole street so that tiles agree. way = 1 right, -1 left
+func _cables(p: PackedVector2Array, hw: float, start: float, way: float, town: bool, level: int, got: Dictionary, wv: PackedVector3Array, wn: PackedVector3Array, wu: PackedVector2Array) -> void:
 	const GAP := 38.0
+	if level > 1 and not town:
+		return
 	var run := start
 	var last: Variant = null
 	for i in p.size():
 		var t := (p[mini(i + 1, p.size() - 1)] - p[maxi(i - 1, 0)]).normalized()
-		var side := Vector2(-t.y, t.x)
+		var side := Vector2(-t.y, t.x) * way
 		var l := p[i].distance_to(p[i - 1]) if i > 0 else 0.0
 		var on_border := p[i].x < 0.2 or p[i].y < 0.2 or p[i].x > T - 0.2 or p[i].y > T - 0.2
 		if i == 0 and on_border:
@@ -569,14 +690,20 @@ func _cables(p: PackedVector2Array, hw: float, start: float, poles: Array[Transf
 			while k * GAP < run + l:
 				var q := p[i - 1].lerp(p[i], (k * GAP - run) / l) + side * (hw + 0.9)
 				var y := Geo.height(ox + q.x, oz + q.y)
-				poles.append(Transform3D(Basis(Vector3(side.x, 0, side.y), Vector3.UP, Vector3(side.x, 0, side.y).cross(Vector3.UP)), Vector3(q.x, y, q.y)))
-				var here := [Vector3(q.x, y + 7.2, q.y), side]
-				if last != null:
-					_span(last, here, wv, wn, wu)
-				last = here
+				if town:
+					got.heads.append(Vector3(q.x - side.x * 1.75, y + 6.45, q.y - side.y * 1.75))
+				if level < 2:
+					var pole := Transform3D(Basis(Vector3(side.x, 0, side.y), Vector3.UP, Vector3(side.x, 0, side.y).cross(Vector3.UP)), Vector3(q.x, y, q.y))
+					got.poles.append(pole)
+					if town:
+						got.arms.append(pole)
+					var here := [Vector3(q.x, y + 7.2, q.y), side]
+					if last != null:
+						_span(last, here, wv, wn, wu)
+					last = here
 				k += 1
 			run += l
-			if i == p.size() - 1 and on_border and last != null:
+			if i == p.size() - 1 and on_border and last != null and level < 2:
 				var q := p[i] + side * (hw + 0.9)
 				_span(last, [Vector3(q.x, Geo.height(ox + q.x, oz + q.y) + 7.2, q.y), side], wv, wn, wu)
 

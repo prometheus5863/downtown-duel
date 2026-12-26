@@ -22,7 +22,7 @@ void fragment() {
 		ALPHA = clamp((c.a - 0.5) / max(fwidth(c.a), 0.0001) + 0.5, 0.0, 1.0) * step(0.12, c.a);
 		ALPHA_SCISSOR_THRESHOLD = 0.4;
 		ALBEDO = c.rgb * tint * COLOR.r; ROUGHNESS = 0.72; SPECULAR = 0.22;
-		BACKLIGHT = c.rgb * tint * vec3(0.9, 1.0, 0.35) * 0.55;
+		BACKLIGHT = c.rgb * tint * vec3(0.9, 1.0, 0.35) * 0.65;
 		if (!FRONT_FACING) NORMAL = -NORMAL;                       // both sides use the round normal of the crown
 	}
 }

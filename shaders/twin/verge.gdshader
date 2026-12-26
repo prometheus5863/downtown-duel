@@ -11,7 +11,7 @@ void vertex() {
 	VERTEX.xz += (vec2(sin(t), cos(t * 0.83)) * 0.05 + vec2(sin(TIME * 5.0 + o.x * 3.0 + VERTEX.x * 9.0)) * 0.012) * up;
 	for (int i = 0; i < 4; i++) if (all(greaterThan(o.xz, open_box[i].xy)) && all(lessThan(o.xz, open_box[i].zw))) k = 0.0;
 	VERTEX *= k;
-	c = COLOR.rgb * INSTANCE_CUSTOM.rgb * mix(0.45, 1.05, UV.y);
+	c = COLOR.rgb * INSTANCE_CUSTOM.rgb * vec3(0.72, 0.80, 0.78) * mix(0.45, 1.05, UV.y);
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), 0.75));
 }
 void fragment() {

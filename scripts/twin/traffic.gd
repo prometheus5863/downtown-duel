@@ -98,6 +98,7 @@ func _spawn_car(me: Vector2) -> void:
 	_n += 1
 	var n := Vehicle.model(k, Color(0.10, 0.32, 0.55) if k == "rickshaw" and r < 0.86 else (Color(0.12, 0.36, 0.16) if k == "rickshaw" else (Color(0.62, 0.10, 0.06) if k == "tractor" else (Color(0.62, 0.42, 0.10) if k == "truck" else COLORS[rng.randi() % COLORS.size()]))))
 	add_child(n)
+	Vehicle.light_up(n, k)
 	var rider: Node3D = Vehicle.rider(k, _n * 31 + 7, "driver" if rng.randf() < 0.75 or k in ["rickshaw", "tractor"] else "woman")
 	if rider:
 		n.add_child(rider)
@@ -183,7 +184,7 @@ func _park(me: Vector2) -> void:
 		qp.shape = shape
 		qp.transform = Transform3D(Basis(), at + Vector3.UP * 1.3)
 		qp.collision_mask = 1
-		if not space.intersect_shape(qp, 1).is_empty():
+		if not space.intersect_shape(qp, 1).is_empty() or Streets.built_on(world, p):
 			continue
 		var m := Vehicle.model(k, COLORS[(int(q[3]) >> 12) % COLORS.size()])
 		add_child(m)
@@ -342,7 +343,17 @@ func _walk(w: Dictionary, dt: float, me: Vector2) -> bool:
 			w.off = signf(w.off) * (w.way.w * 0.5 + 0.5)
 	var a := _at(w.way, w.s, w.fwd)
 	var u: Vector2 = a[1]
-	var p: Vector2 = a[0] + Vector2(u.y, -u.x) * w.off
+	w.look = w.get("look", 0.0) - dt
+	if w.look <= 0.0:                                    # houses reach into narrow lanes: walk closer to the middle there
+		w.look = 0.3
+		var ahead := _at(w.way, minf(w.s + w.v * 1.2, w.way.len), w.fwd)
+		w.k = 0.0
+		for k: float in [1.0, 0.7, 0.4]:
+			var v: Vector2 = Vector2(ahead[1].y, -ahead[1].x) * (w.off * k + signf(w.off) * 0.25)
+			if not Streets.built_on(world, ahead[0] + v) and (w.v > 0.0 or not Streets.built_on(world, a[0] + v)):
+				w.k = k
+				break
+	var p: Vector2 = a[0] + Vector2(u.y, -u.x) * w.off * w.k
 	var push := pos - me                                 # step aside for the player
 	if push.length() < 1.1 and w.v > 0.0:
 		p += push.normalized() * (1.1 - push.length())

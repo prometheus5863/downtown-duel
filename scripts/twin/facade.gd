@@ -5,6 +5,14 @@ extends RefCounted
 const Geo := preload("res://scripts/twin/geo.gd")
 const STOREY := 3.1
 enum { WINDOW, DOOR, OPEN, SHUT }
+static var slot := 19                                 ## half hours since midnight (light.gd)
+
+
+## is a shop front open? r = its dice. Closing time differs from shop to shop, some never close. (night.gdshaderinc does the same sum)
+static func open_at(r: float, s: int) -> bool:
+	var a := fmod(r * 173.0, 1.0)
+	var b := fmod(r * 311.0, 1.0)
+	return r > 0.42 and (b > 0.93 or (s >= int(13.0 + 6.0 * a) and s < int(40.0 + 5.0 * b)))
 
 
 static func hk(k: int, c: int) -> float:
@@ -24,7 +32,7 @@ static func seed_of(id: int) -> int:
 
 
 ## openings of a wall l metres long on a floor: [[x0, x1, y0, y1, type, bay], ...]. front = the side with the house door.
-static func side(l: float, tall: float, k: int, shop: bool, front: bool, floor_i: int, shed := false) -> Array:
+static func side(l: float, tall: float, k: int, shop: bool, front: bool, floor_i: int, shed := false, when := 26) -> Array:
 	var out := []
 	if shed:
 		if front and l > 3.4 and floor_i == 0:
@@ -39,7 +47,7 @@ static func side(l: float, tall: float, k: int, shop: bool, front: bool, floor_i
 	for bi in int(bays):
 		var r := hk(k, 100 + bi + floor_i * 64)
 		if shop and r < 0.86:
-			out.append([bi * bay + 0.22, (bi + 1) * bay - 0.22, 0.12, 2.35, OPEN if r > 0.42 else SHUT, bi])
+			out.append([bi * bay + 0.22, (bi + 1) * bay - 0.22, 0.12, 2.35, OPEN if open_at(r, when) else SHUT, bi])
 			continue
 		var door := floor_i == 0 and bi == int(bays * 0.5) and front
 		if r > 0.80 and not door:

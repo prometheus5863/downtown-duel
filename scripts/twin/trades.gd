@@ -48,7 +48,7 @@ static func choose(p: Node3D, o: String) -> Dictionary:
 			return _broke(p, 12)
 		me.rest()
 		return p._say("\"Twice a day after food. And drink water.\"  You feel better.")
-	if o.begins_with("Something to eat"):
+	if o.begins_with("Something to eat ("):
 		if not me.spend(6):
 			return _broke(p, 6)
 		me.hp = minf(me.hp + 40.0, me.max_hp)

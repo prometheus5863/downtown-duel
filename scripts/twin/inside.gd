@@ -107,7 +107,7 @@ func build(r: Dictionary, from: int, bay := -1) -> bool:
 
 ## the openings of a side as they are now, with the raised shutter
 func _openings(i: int, f: int) -> Array:
-	var out := Facade.side(_side(i).l, rec.floors * STEP + (0.9 if not _shed else 1.2), _k, _is_front(i), i == 0, f, _shed)
+	var out := Facade.side(_side(i).l, rec.floors * STEP + (0.9 if not _shed else 1.2), _k, _is_front(i), i == 0, f, _shed, int(rec.get("slot", 26)))
 	for o: Array in out:
 		if o[4] == Facade.SHUT and f == 0 and i == side and o[5] == raised:
 			o[4] = Facade.OPEN

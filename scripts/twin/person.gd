@@ -25,7 +25,7 @@ static func setup() -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/twin/people.gdshader")
 		m.set_shader_parameter("skin_tex", load(BODY[k][1]))
-		m.set_shader_parameter("detail", load("res://assets/generated/detail.png"))
+		m.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
 		m.set_shader_parameter("neck_y", BODY[k][2])
 		mats[k] = m
 	for k: String in HAIR:

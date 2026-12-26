@@ -18,7 +18,7 @@ static func setup() -> void:
 	var leaf := ShaderMaterial.new()
 	leaf.shader = load("res://shaders/twin/leaves.gdshader")
 	leaf.set_shader_parameter("leaves", load("res://assets/generated/leaves.png"))
-	leaf.set_shader_parameter("detail", load("res://assets/generated/detail.png"))
+	leaf.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
 	var blob := ShaderMaterial.new()
 	blob.shader = load("res://shaders/twin/blob.gdshader")
 	mats = [leaf, leaf, blob]

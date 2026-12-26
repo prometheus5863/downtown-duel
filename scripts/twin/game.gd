@@ -29,7 +29,7 @@ const BOARDS := ["General Store", "Medical Store", "Sweets & Snacks", "Hardware 
 	"Hair Salon", "Seeds & Fertiliser", "Dairy", "Bakery", "Furniture House", "Steel Utensils", "Footwear", "Jewellers", "Opticals", "Building Material", "Flour Mill", "Two Wheeler Repair", "Momo & Chowmein", "Fresh Juice", "Coaching Classes", "Property Dealer",
 	"Gift Corner", "Sports Goods", "Electronics", "Watch Repair", "Stationers", "Cold Drinks", "Computer Centre", "Tent House", "Paints & Sanitary", "Spices", "Tiles & Marble", "Dental Clinic", "Pathology Lab", "Tour & Travels", "Garments", "Farm Tools"]
 const LOOK := 2.4                                 ## how much it counts what you look at, against what is closest (m)
-const START := Vector2(1419, 443)                 ## Kaladhungi Road, in the middle of the bazaar
+const START := Vector2(1395, 430)                 ## Kaladhungi Road, in the middle of the bazaar
 const KIND_KEYS := ["scooter", "bike", "car", "jeep", "cycle", "tractor"]
 static var save_path := SAVE
 
@@ -121,7 +121,7 @@ func _ready() -> void:
 	ride.kind = d.get("ride", "scooter")
 	ride.paint = _paint(ride.kind)
 	add_child(ride)
-	travel(at, d.is_empty(), d.get("yaw", deg_to_rad(-119)))
+	travel(at, d.is_empty(), d.get("yaw", deg_to_rad(61)))
 
 
 ## the living world: simulation, saving, the people of the simulation in the streets
@@ -597,6 +597,9 @@ func _process(dt: float) -> void:
 
 ## whistle: your vehicle comes to the nearest bit of street
 func _call() -> void:
+	if doors.inside != null:
+		hud.say("Not in here")
+		return
 	var p := player.global_position + player.global_basis.x * 1.6
 	ride.global_position = Vector3(p.x, 0, p.z)
 	ride.rotation.y = player.rotation.y

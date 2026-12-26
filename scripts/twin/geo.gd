@@ -15,6 +15,7 @@ static var cls: PackedByteArray             ## ground class, 4 m grid (see CLASS
 static var cw := 0
 static var tex := {}
 static var sat: Image                       ## the satellite picture, for the colour of a field
+static var roofs: PackedByteArray           ## r5 g6 b5 per building id, from the satellite picture
 static var dirs: Array = []
 static var signs := {}                      ## tile -> real names on buildings, boards beside the road
 enum CLASS { YARD, GRASS, CROP, ORCHARD, FOREST, GRAVEL, WATER, PAVED, SCRUB }
@@ -41,6 +42,7 @@ static func setup() -> void:
 	sat = tex.sat.get_image()
 	if sat.is_compressed():
 		sat.decompress()
+	roofs = read("roofs")
 	dirs = meta.dirs
 	var b := PackedByteArray()
 	for v in dirs:
@@ -72,6 +74,11 @@ static func height(x: float, z: float) -> float:
 	var n := m + w
 	return az * (ax * h[k] + bx * h[k + 1] + cx * h[k + 2]) + (1.0 - az - cz) * (ax * h[m] + bx * h[m + 1] + cx * h[m + 2]) \
 		+ cz * (ax * h[n] + bx * h[n + 1] + cx * h[n + 2])
+
+
+static func roof(id: int) -> Color:
+	var c := roofs.decode_u16(id * 2) if id * 2 + 1 < roofs.size() else 0x8410
+	return Color((c >> 11) / 31.0, (c >> 5 & 63) / 63.0, (c & 31) / 31.0).srgb_to_linear()
 
 
 static func normal(x: float, z: float) -> Vector3:

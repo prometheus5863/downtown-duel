@@ -99,6 +99,10 @@ const LOOK := {"bank": [0x123f8c, 0xffffff], "atm": [0x123f8c, 0xffffff], "pharm
 	"police": [0x9c1414, 0xffffff], "government": [0x1c4a2a, 0xffffff]}
 
 
+static var board_mat: ShaderMaterial
+static var dark := false                              ## after nightfall the names shine (light.gd)
+
+
 ## Everything named in a tile. close = with lettering
 static func place(n: Node3D, k: Vector2i, close: bool, mat: Material) -> void:
 	var here: Dictionary = Geo.signs.get(k, {})
@@ -127,11 +131,12 @@ static func place(n: Node3D, k: Vector2i, close: bool, mat: Material) -> void:
 		var b := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = Vector3(w, h, 0.08)
-		var m := StandardMaterial3D.new()
-		m.albedo_color = Color.hex(c[0] << 8 | 0xff).darkened(0.12)
-		m.roughness = 0.6
-		bm.material = m
 		b.mesh = bm
+		if board_mat == null:
+			board_mat = ShaderMaterial.new()
+			board_mat.shader = load("res://shaders/twin/board.gdshader")
+		b.material_override = board_mat
+		b.set_instance_shader_parameter("paint", Color.hex(c[0] << 8 | 0xff).darkened(0.12))
 		b.position = o + Vector3(0, h * 0.5, 0)
 		b.rotation.y = yaw
 		b.visibility_range_end = 260.0
@@ -168,7 +173,8 @@ static func _text(n: Node3D, t: String, p: Vector3, yaw: float, w: float, h: flo
 	l.font_size = 48
 	l.outline_size = 0
 	l.modulate = c
-	l.shaded = true
+	l.shaded = not dark
+	l.add_to_group("twin_text")
 	l.double_sided = false
 	l.alpha_cut = Label3D.ALPHA_CUT_DISCARD
 	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC

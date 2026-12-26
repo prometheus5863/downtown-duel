@@ -28,13 +28,14 @@ func _ready() -> void:
 	mat = ShaderMaterial.new()
 	mat.shader = Shader.new()
 	mat.shader.code = (load("res://shaders/twin/facade.gdshader") as Shader).code.replace("shader_type spatial;", "shader_type spatial;\n#define HOLES\n")
-	mat.set_shader_parameter("detail", load("res://assets/generated/detail.png"))
+	mat.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
 	_uniforms()
 
 
 ## doors and shop fronts of a building: [{side, a, b (world), y0, type, bay}, ...]
 static func ways(b: Dictionary) -> Array:
-	if b.has("ways"):
+	var when: int = b.get("slot", Facade.slot)               # a building you've opened keeps its hours while you're near
+	if b.has("ways") and b.ways_slot == when:
 		return b.ways
 	var out := []
 	var k := Facade.seed_of(b.id)
@@ -46,10 +47,11 @@ static func ways(b: Dictionary) -> Array:
 		var p: Vector2 = b.ring[i]
 		var q: Vector2 = b.ring[(i + 1) % m]
 		var l := p.distance_to(q)
-		for o: Array in Facade.side(l, b.floors * 3.1 + (0.9 if b.kind != 3 else 1.2), k, shop, i == 0, 0, b.kind == 3):
+		for o: Array in Facade.side(l, b.floors * 3.1 + (0.9 if b.kind != 3 else 1.2), k, shop, i == 0, 0, b.kind == 3, when):
 			if o[4] != Facade.WINDOW:
 				out.append({"side": i, "a": p.lerp(q, float(o[0]) / l), "b": p.lerp(q, float(o[1]) / l), "y0": o[2], "type": o[4], "bay": o[5]})
 	b.ways = out
+	b.ways_slot = when
 	return out
 
 
@@ -142,6 +144,7 @@ func _build(b: Dictionary, side: int, bay: int, open_: bool, swing := false) -> 
 			return
 		_drop(id)
 	Streets.base_of(b)
+	b.slot = Facade.slot
 	b.erase("home")
 	var h: Dictionary = get_parent().home_in(b) if get_parent().has_method("home_in") else {}
 	if not h.is_empty():
@@ -175,6 +178,7 @@ func _drop(id: int) -> void:
 	if e.state == "busy":
 		return
 	places.erase(id)
+	e.b.erase("slot")
 	if e.node:
 		e.node.queue_free()
 	_uniforms()
@@ -213,12 +217,14 @@ func _uniforms() -> void:
 	var box: Array[Vector4] = []
 	var side: Array[Vector4] = []
 	var bay: Array[Vector4] = []
+	var slot := PackedFloat32Array([0, 0, 0, 0])
 	var i := 0
 	for id in places:
 		var e: Dictionary = places[id]
 		if e.state != "ready":
 			continue
 		k[i] = Facade.seed_of(id)
+		slot[i] = e.b.get("slot", Facade.slot)
 		var r: Rect2 = e.b.box.grow(0.3)
 		box.append(Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
 		var s: Vector4 = e.node.plane
@@ -236,6 +242,7 @@ func _uniforms() -> void:
 	mat.set_shader_parameter("open_box", box)
 	mat.set_shader_parameter("open_side", side)
 	mat.set_shader_parameter("open_bay", bay)
+	mat.set_shader_parameter("open_slot", slot)
 	world.verge.mat.set_shader_parameter("open_box", box)
 
 

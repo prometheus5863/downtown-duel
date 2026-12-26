@@ -51,7 +51,14 @@ func _ready() -> void:
 	_mini.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mini.draw.connect(_draw_mini)
 	_root.add_child(_mini)
-	_clock = _label(17, Control.PRESET_TOP_RIGHT, Vector2(-417, 214), HORIZONTAL_ALIGNMENT_CENTER)
+	_clock = _label(16, Control.PRESET_TOP_RIGHT, Vector2(-417, 216), HORIZONTAL_ALIGNMENT_CENTER)
+	_clock.offset_left = -217
+	_clock.offset_right = -17
+	var pill := StyleBoxFlat.new()
+	pill.bg_color = Color(0.04, 0.05, 0.07, 0.5)
+	pill.set_corner_radius_all(12)
+	pill.set_content_margin_all(3)
+	_clock.add_theme_stylebox_override("normal", pill)
 	_news = VBoxContainer.new()
 	_news.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_news.offset_left = -326
@@ -76,8 +83,9 @@ func _ready() -> void:
 	_help = UI.panel(UI.TEAL)
 	_help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_help.offset_left = 24
-	_help.offset_top = -236
+	_help.offset_top = -24
 	_help.offset_bottom = -24
+	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_help.add_child(UI.label("WASD  walk or drive      Shift  faster\nMouse  look      Wheel  camera distance\nF  talk, open a door, get on or off\nV  call your vehicle      1-6  change it beside you\nM  map: click a place to go there\nN  almanac: the people, their stories, the world\nC  your bag      Space  dodge, or brake\nH  hide this", 16))
 	_root.add_child(_help)
 	menus = Menus.new()

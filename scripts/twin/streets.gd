@@ -91,6 +91,16 @@ static func built(world: Node, k: Vector2i) -> Array:
 	return out
 
 
+## does this spot lie inside a building?
+static func built_on(world: Node, p: Vector2) -> bool:
+	var c := Vector2i(floori(p.x / T), floori(p.y / T))
+	for k: Vector2i in [c, c + Vector2i(-1 if p.x - c.x * T < T * 0.5 else 1, 0), c + Vector2i(0, -1 if p.y - c.y * T < T * 0.5 else 1)]:
+		for b: Dictionary in built(world, k):
+			if b.box.has_point(p) and Geometry2D.is_point_in_polygon(p, b.ring):
+				return true
+	return false
+
+
 ## how high the ground floor lies (the same rule as tile.gd)
 static func base_of(b: Dictionary) -> float:
 	if not b.has("base"):
@@ -188,8 +198,17 @@ static func where(world: Node, x: float, z: float) -> Array:
 			if d < best:
 				best = d
 				name_ = a[4] if a[4] != "" else a[5]
-	if best > 1500.0:
-		name_ = "Forest" if Geo.ground(x, z) == Geo.CLASS.FOREST else ("Gaula river bed" if Geo.ground(x, z) in [5, 6] else name_)
+	var stones := 0                                     # out of town: what lies around you
+	var trees := 0
+	for i in 8:
+		var q := Vector2(x, z) + Vector2.from_angle(TAU * i / 8.0) * 45.0
+		var c := Geo.ground(q.x, q.y)
+		stones += 1 if c == Geo.CLASS.GRAVEL or c == Geo.CLASS.WATER else 0
+		trees += 1 if c == Geo.CLASS.FOREST else 0
+	if stones > 4:
+		name_ = "Gaula river bed" if x > 2000.0 and x < 4600.0 and z > -5500.0 else "River bed"
+	elif trees > 5:
+		name_ = ("Forest near %s" % name_) if best < 2500.0 else "Forest"
 	var s := near(world, x, z, 6)
 	return [name_, names[s.way.name] if s.d < 14.0 and s.way.name > 0 else ""]
 

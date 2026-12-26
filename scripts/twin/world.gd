@@ -6,6 +6,7 @@ const Tile := preload("res://scripts/twin/tile.gd")
 const Flora := preload("res://scripts/twin/flora.gd")
 const Verge := preload("res://scripts/twin/verge.gd")
 const Marks := preload("res://scripts/twin/landmarks.gd")
+const Lamps := preload("res://scripts/twin/lamps.gd")
 const T := 256.0
 const RINGS := 7
 const CELLS := 192
@@ -27,7 +28,15 @@ var road_mat: ShaderMaterial
 var tree_mesh: Array = []
 var tank: Mesh
 var pole: Mesh
-var sign_mat := StandardMaterial3D.new()
+var sign_mat := ShaderMaterial.new()
+var lamp_mat := ShaderMaterial.new()
+var pool_mat: ShaderMaterial
+var glow_mat := ShaderMaterial.new()
+var arm: Mesh                                 ## a lamp on an electric pole
+var mast: Mesh                                ## a lamp post on a divider
+var pool := QuadMesh.new()
+var glow := QuadMesh.new()
+var night := 0.0                              ## 0 day .. 1 night, set by light.gd
 var wire_mat := ShaderMaterial.new()
 var body: StaticBody3D
 var verge: Node3D
@@ -44,7 +53,7 @@ func _ready() -> void:
 	for k in ["lines", "buildings", "trees", "walls"]:
 		if Geo.meta.size.has(k):
 			data[k] = Geo.read(k)
-	var noise: Texture2D = load("res://assets/generated/detail.png")
+	var noise: Texture2D = load("res://assets/generated/grain.png")
 	ground = _shader("terrain", noise)
 	for k in ["cls", "sat", "far_sat", "dirs"]:
 		ground.set_shader_parameter({"cls": "cls_map"}.get(k, k), Geo.tex[k])
@@ -62,16 +71,25 @@ func _ready() -> void:
 	tank = _tank()
 	pole = _pole()
 	Marks.setup()
-	sign_mat.albedo_texture = load("res://assets/generated/shop_signs.png")
-	sign_mat.albedo_color = Color(0.85, 0.85, 0.85)
-	sign_mat.roughness = 0.6
-	sign_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	sign_mat.shader = load("res://shaders/twin/sign.gdshader")
+	sign_mat.set_shader_parameter("boards", load("res://assets/generated/shop_signs.png"))
+	lamp_mat.shader = load("res://shaders/twin/lamp.gdshader")
+	glow_mat.shader = load("res://shaders/twin/glow.gdshader")
+	pool_mat = _shader("pool", noise)
+	pool.size = Vector2(28, 28)
+	pool.orientation = PlaneMesh.FACE_Y
+	glow.size = Vector2(2, 2)
+	arm = _arm()
+	mast = _mast()
 	wire_mat.shader = load("res://shaders/twin/wire.gdshader")
 	Flora.setup()
 	_rings()
 	verge = Verge.new()
 	verge.world = self
 	add_child(verge)
+	var lamps := Lamps.new()
+	lamps.world = self
+	add_child(lamps)
 	body = StaticBody3D.new()
 	body.collision_layer = 1 | 32                    # also under the rooms you walk into (doors.gd)
 	add_child(body)
@@ -112,6 +130,7 @@ func _rings() -> void:
 		n.name = "Ring%d" % r
 		n.mesh = m
 		n.material_override = ground
+		n.layers = 2
 		var s := 4.0 * pow(2, r)
 		n.custom_aabb = AABB(Vector3(-CELLS * s, -100, -CELLS * s), Vector3(CELLS * s * 2, 4000, CELLS * s * 2))
 		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if r > 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -145,6 +164,33 @@ func _pole() -> Mesh:
 		t.box(Vector3(x, 7.28, 0), Vector3(0.03, 0, 0), Vector3(0, 0, 0.03), 0.12 if x != 0.0 else 0.22, Color(0.34, 0.17, 0.10))
 	t.box(Vector3(0.12, 2.6, 0), Vector3(0.05, 0, 0), Vector3(0, 0, 0.12), 0.35, Color(0.30, 0.31, 0.32))
 	return t._mesh_roofs()
+
+
+## x points away from the road
+func _arm() -> Mesh:
+	var t := Tile.new()
+	var steel := Color(0.42, 0.43, 0.44)
+	t.box(Vector3(-0.12, 6.35, 0), Vector3(0.03, 0, 0), Vector3(0, 0, 0.03), 0.35, steel)
+	t.box(Vector3(-0.85, 6.62, 0), Vector3(0.80, 0.0, 0), Vector3(0, 0, 0.025), 0.05, steel, true)
+	_lamp_head(t, Vector3(-1.75, 6.60, 0), steel)
+	return t._mesh_roofs()
+
+
+func _mast() -> Mesh:
+	var t := Tile.new()
+	var steel := Color(0.50, 0.51, 0.52)
+	t.box(Vector3(0, -0.1, 0), Vector3(0.16, 0, 0), Vector3(0, 0, 0.16), 0.35, Color(0.46, 0.45, 0.42))
+	t.box(Vector3(0, 0.2, 0), Vector3(0.065, 0, 0), Vector3(0, 0, 0.065), 4.0, steel)
+	t.box(Vector3(0, 4.2, 0), Vector3(0.045, 0, 0), Vector3(0, 0, 0.045), 3.9, steel)
+	t.box(Vector3(0, 7.98, 0), Vector3(1.8, 0, 0), Vector3(0, 0, 0.03), 0.06, steel, true)
+	for x: float in [-2.0, 2.0]:
+		_lamp_head(t, Vector3(x, 7.96, 0), steel)
+	return t._mesh_roofs()
+
+
+func _lamp_head(t: RefCounted, o: Vector3, steel: Color) -> void:
+	t.box(o, Vector3(0.32, 0, 0), Vector3(0, 0, 0.11), 0.09, steel)
+	t._quad(o + Vector3(-0.3, -0.005, -0.1), o + Vector3(-0.3, -0.005, 0.1), o + Vector3(0.3, -0.005, 0.1), o + Vector3(0.3, -0.005, -0.1), Color(0.9, 0.9, 0.85, 0.0))
 
 
 func _process(_dt: float) -> void:
@@ -217,7 +263,8 @@ func _make(k: Vector2i, level: int) -> void:
 		out.merge(b.buildings(data.buildings, s.x, s.y, k.x, k.y, level))
 	s = _span("lines", k)
 	if s.y > s.x:
-		out.merge(Tile.new().lines(data.lines, s.x, s.y, k.x, k.y, level))
+		var at := _span("buildings", k)
+		out.merge(Tile.new().lines(data.lines, s.x, s.y, k.x, k.y, level, at.y - at.x > 1800))      # built-up: street lamps
 	s = _span("trees", k)
 	if s.y > s.x:
 		out["trees"] = _trees(k, s, level)
@@ -226,6 +273,12 @@ func _make(k: Vector2i, level: int) -> void:
 		shape.backface_collision = true
 		shape.set_faces(out.faces)
 		out["shape"] = shape
+	if out.get("kerbs", PackedVector3Array()).size() > 0:
+		for q: Array in [["kerbs", "kerb"], ["stops", "stop"]]:
+			var c := ConcavePolygonShape3D.new()
+			c.backface_collision = true
+			c.set_faces(out[q[0]])
+			out[q[1]] = c
 	lock.lock()
 	done.append(out)
 	lock.unlock()
@@ -254,7 +307,7 @@ func _trees(k: Vector2i, s: Vector2i, level: int) -> Array:
 		var sn := sin(r * TAU) * wide
 		var y := Geo.height(k.x * T + x, k.y * T + z)
 		var t := Tile.rnd(i * 13)
-		parts[key].append_array([c, 0.0, sn, x, 0.0, tall, 0.0, y, -sn, 0.0, c, z, 0.85 + 0.45 * t, 0.85 + 0.3 * Tile.rnd(i * 17), 0.75 + 0.4 * t, 1.0])
+		parts[key].append_array([c, 0.0, sn, x, 0.0, tall, 0.0, y, -sn, 0.0, c, z, 0.52 + 0.32 * t, 0.56 + 0.22 * Tile.rnd(i * 17), 0.70 + 0.40 * t, 1.0])
 	var out := []
 	for key in parts:
 		out.append([key % 8, key / 8, parts[key]])
@@ -297,29 +350,64 @@ func _take() -> void:
 		n.position = Vector3(k.x * T, 0, k.y * T)
 		var wall := _mesh(n, o.get("walls"), wall_mat, o.level < 2)
 		_mesh(n, o.get("roofs"), roof_mat, o.level < 2)
-		_mesh(n, o.get("roads"), road_mat, false)
+		var road := _mesh(n, o.get("roads"), road_mat, false)
+		if road:
+			road.layers = 2
 		var tk: Array = o.get("tanks", [])
 		if tk.size() > 0 and o.level < 2:
 			_many(n, tank, tk)
 		if o.get("poles", []).size() > 0:
 			_many(n, pole, o.poles, roof_mat)
+		if o.get("arms", []).size() > 0:
+			_many(n, arm, o.arms, lamp_mat)
+		if o.get("masts", []).size() > 0:
+			_many(n, mast, o.masts, lamp_mat)
+		var heads: PackedVector3Array = o.get("heads", PackedVector3Array())
+		if heads.size() > 0:
+			_shine(n, k, heads, o.level < 2)
 		_mesh(n, o.get("wires"), wire_mat, false)
 		_mesh(n, o.get("signs"), sign_mat, false)
 		if o.level < 2:
 			Marks.place(n, k, o.level == 0, roof_mat)
-		if o.get("hedges", PackedFloat32Array()).size() > 0:
-			o.trees = o.get("trees", []) + [[4, 0, o.hedges]]
+		for q in ["hedges", "bushes"]:
+			if o.get(q, PackedFloat32Array()).size() > 0:
+				o.trees = o.get("trees", []) + [[4, 0, o[q]]]
 		_plant(n, o.get("trees", []), o.level)
-		if o.has("shape"):
-			var b := StaticBody3D.new()
-			var cs := CollisionShape3D.new()
-			cs.shape = o.shape
-			b.add_child(cs)
-			n.add_child(b)
+		for q: Array in [["shape", 1], ["kerb", 1 | 32], ["stop", 64]]:         # 64: only for wheels
+			if o.has(q[0]):
+				var b := StaticBody3D.new()
+				var cs := CollisionShape3D.new()
+				cs.shape = o[q[0]]
+				b.collision_layer = q[1]
+				b.add_child(cs)
+				n.add_child(b)
 		add_child(n)
+		for i in heads.size():
+			heads[i] += n.position
 		if tiles.has(k):
 			tiles[k].node.queue_free()
-		tiles[k] = {"level": o.level, "node": n, "wall": wall}
+		tiles[k] = {"level": o.level, "node": n, "wall": wall, "heads": heads}
+
+
+## street lamps after dark: a star where the lamp is, and its light on the ground
+func _shine(n: Node3D, k: Vector2i, heads: PackedVector3Array, close: bool) -> void:
+	var stars := []
+	var light := []
+	for h in heads:
+		stars.append(Transform3D(Basis(), h))
+		if close:
+			var x := k.x * T + h.x
+			var z := k.y * T + h.z
+			var up := Geo.normal(x, z)
+			var rt := up.cross(Vector3.FORWARD).normalized()
+			light.append(Transform3D(Basis(rt, up, rt.cross(up)), Vector3(h.x, Geo.height(x, z) + 0.24, h.z)))
+	for q: Array in [[glow, stars, glow_mat], [pool, light, pool_mat]]:
+		if q[1].is_empty():
+			continue
+		var m := _many(n, q[0], q[1], q[2])
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.visible = night > 0.03
+		m.add_to_group("twin_night")
 
 
 func _mesh(p: Node3D, m, mat: Material, shadow: bool) -> MeshInstance3D:
@@ -334,7 +422,7 @@ func _mesh(p: Node3D, m, mat: Material, shadow: bool) -> MeshInstance3D:
 	return i
 
 
-func _many(p: Node3D, mesh: Mesh, at: Array, mat: Material = null) -> void:
+func _many(p: Node3D, mesh: Mesh, at: Array, mat: Material = null) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -345,6 +433,7 @@ func _many(p: Node3D, mesh: Mesh, at: Array, mat: Material = null) -> void:
 	n.multimesh = mm
 	n.material_override = mat
 	p.add_child(n)
+	return n
 
 
 ## the ground you walk on: a height field of 2 m cells around the player

@@ -81,14 +81,14 @@ vec4 field(vec2 p, vec4 f, vec4 g, float dist, out float bump) {
 vec4 ground(int c, vec2 p, vec4 f, vec4 g, float dist, out float bump) {
 	if (c == 2) return field(p, f, g, dist, bump);
 	bump = f.r;
-	if (c == 1) return vec4(mix(vec3(0.17, 0.20, 0.06), vec3(0.34, 0.32, 0.13), g.g) * (0.7 + 0.6 * f.r), 0.95);
+	if (c == 1) return vec4(mix(vec3(0.13, 0.175, 0.055), vec3(0.28, 0.27, 0.12), g.g) * (0.7 + 0.6 * f.r), 0.95);
 	if (c == 3) return vec4(mix(vec3(0.20, 0.17, 0.09), vec3(0.17, 0.20, 0.07), g.r) * (0.7 + 0.6 * f.r), 0.95);
 	if (c == 4) return vec4(mix(vec3(0.16, 0.11, 0.06), vec3(0.12, 0.13, 0.05), g.g) * (0.6 + 0.8 * f.r), 0.95);
 	if (c == 5) { bump = f.a * 2.0; return vec4(mix(vec3(0.46, 0.44, 0.40), vec3(0.60, 0.56, 0.49), f.a) * (0.65 + 0.6 * f.r), 0.85); }
 	if (c == 6) { bump = 0.3 * f.g; return vec4(vec3(0.10, 0.14, 0.12), 0.08); }
 	if (c == 7) return vec4(vec3(0.40, 0.38, 0.35) * (0.8 + 0.3 * f.r), 0.9);
 	if (c == 8) return vec4(mix(vec3(0.27, 0.22, 0.13), vec3(0.24, 0.26, 0.10), g.g) * (0.7 + 0.6 * f.r), 0.95);
-	return vec4(mix(vec3(0.38, 0.30, 0.21), vec3(0.47, 0.40, 0.30), g.r) * (0.75 + 0.45 * f.r), 0.93);
+	return vec4(mix(vec3(0.33, 0.265, 0.19), vec3(0.42, 0.355, 0.27), g.r) * (0.75 + 0.45 * f.r), 0.93);
 }
 
 void fragment() {
@@ -98,7 +98,7 @@ void fragment() {
 	macro = pow(macro, vec3(1.08)) * 1.05;
 	vec4 f = texture(detail, p * 0.21), g = texture(detail, p * 0.013 + 0.37);
 	// blend the classes of the four neighbouring 4 m cells, with a ragged edge
-	vec2 cp = (p - area.xy) / 4.0 - 0.5 + (texture(detail, p * 0.05).ra - 0.5) * 1.1;
+	vec2 cp = (p - area.xy) / 4.0 - 0.5 + (vec2(texture(detail, p * 0.061).g, texture(detail, p * 0.061 + 0.47).g) - 0.5) * 1.9 + (f.r - 0.5) * 0.25;
 	vec2 ci = floor(cp), cf = smoothstep(0.2, 0.8, cp - ci);
 	vec4 sum = vec4(0.0); float bump = 0.0;
 	if (dist < 900.0 && inside_v > 0.5) {
@@ -116,7 +116,7 @@ void fragment() {
 	vec3 tint = clamp(macro / max(lum, 0.02), 0.5, 1.7);
 	vec3 near_c = sum.rgb * mix(vec3(1.0), tint, 0.45) * clamp(0.65 + lum * 2.2, 0.7, 1.35);
 	float slope = 1.0 - normalize(inverse(mat3(VIEW_MATRIX)) * NORMAL).y;
-	near_c *= mix(1.0, 0.72, smoothstep(60.0, 500.0, dist));
+	near_c *= vec3(0.80, 0.83, 0.82) * mix(1.0, 0.76, smoothstep(60.0, 500.0, dist));
 	near_c = mix(near_c, vec3(0.33, 0.29, 0.24) * (0.6 + 0.7 * f.r), smoothstep(0.28, 0.5, slope));
 	ALBEDO = mix(macro * (0.86 + 0.28 * g.g), near_c, close);
 	ROUGHNESS = mix(0.95, sum.a, close);
