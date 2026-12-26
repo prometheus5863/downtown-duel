@@ -65,6 +65,8 @@ var _gather_t := 0.0
 
 func _ready() -> void:
 	add_to_group("twin_game")
+	if "check" in OS.get_cmdline_user_args():             # tools/build_windows.py tries the finished program without touching your save
+		save_path = "user://check.json"
 	Streets.setup()
 	Person.setup()
 	player = load("res://scenes/player.tscn").instantiate()

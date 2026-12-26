@@ -4,6 +4,7 @@ extends Node3D
 
 const Geo := preload("res://scripts/twin/geo.gd")
 const Tile := preload("res://scripts/twin/tile.gd")
+const Jobs := preload("res://scripts/twin/jobs.gd")
 const C := 32.0
 enum { GRASS, PADDY, GREEN, CANE, STUBBLE, WEED, STONE }
 var reach := 92.0
@@ -15,6 +16,7 @@ var cells := {}
 var busy := {}
 var done := []
 var lock := Mutex.new()
+var jobs := Jobs.new()
 
 
 func _ready() -> void:
@@ -74,7 +76,12 @@ static func _stone() -> Mesh:
 	return s
 
 
+func _exit_tree() -> void:
+	jobs.finish()
+
+
 func _process(_dt: float) -> void:
+	jobs.collect()
 	var cam := get_viewport().get_camera_3d()
 	if cam == null or Geo.w == 0:
 		return
@@ -118,7 +125,7 @@ func _process(_dt: float) -> void:
 	want.sort_custom(func(a, b): return a[0] < b[0])
 	for w in want.slice(0, maxi(0, 6 - busy.size())):
 		busy[w[1]] = true
-		WorkerThreadPool.add_task(_fill.bind(w[1]))
+		jobs.add(_fill.bind(w[1]))
 	_drop(p, reach + 12.0)
 
 

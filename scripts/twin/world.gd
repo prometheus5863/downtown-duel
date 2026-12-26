@@ -7,6 +7,7 @@ const Flora := preload("res://scripts/twin/flora.gd")
 const Verge := preload("res://scripts/twin/verge.gd")
 const Marks := preload("res://scripts/twin/landmarks.gd")
 const Lamps := preload("res://scripts/twin/lamps.gd")
+const Jobs := preload("res://scripts/twin/jobs.gd")
 const T := 256.0
 const RINGS := 7
 const CELLS := 192
@@ -18,6 +19,7 @@ var tiles := {}                               ## Vector2i -> {level, node}
 var busy := {}
 var done: Array = []
 var lock := Mutex.new()
+var jobs := Jobs.new()
 var data := {}                                ## name -> PackedByteArray (index + records)
 var tw := 0
 var td := 0
@@ -194,7 +196,12 @@ func _lamp_head(t: RefCounted, o: Vector3, steel: Color) -> void:
 	t._quad(o + Vector3(-0.3, -0.005, -0.1), o + Vector3(-0.3, -0.005, 0.1), o + Vector3(0.3, -0.005, 0.1), o + Vector3(0.3, -0.005, -0.1), Color(0.9, 0.9, 0.85, 0.0))
 
 
+func _exit_tree() -> void:
+	jobs.finish()
+
+
 func _process(_dt: float) -> void:
+	jobs.collect()
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
@@ -231,7 +238,7 @@ func _plan(e: Vector2, start_max: int) -> void:
 	for w in want.slice(0, mini(maxi(room, 0), start_max)):
 		busy[w[1]] = true
 		if threads:
-			WorkerThreadPool.add_task(_make.bind(w[1], w[2]))
+			jobs.add(_make.bind(w[1], w[2]))
 		else:
 			_make(w[1], w[2])
 	for k in tiles.keys():

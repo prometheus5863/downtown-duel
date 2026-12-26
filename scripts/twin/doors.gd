@@ -7,6 +7,7 @@ const Geo := preload("res://scripts/twin/geo.gd")
 const Streets := preload("res://scripts/twin/streets.gd")
 const Facade := preload("res://scripts/twin/facade.gd")
 const Inside := preload("res://scripts/twin/inside.gd")
+const Jobs := preload("res://scripts/twin/jobs.gd")
 const MAX := 4                                     ## as many as the arrays in facade.gdshader
 const NEAR := 7.5                                  ## shops this close get their rooms built
 const FAR := 16.0
@@ -21,6 +22,7 @@ var door := {}                                     ## the closed door in front o
 var inside: Node3D
 var _t := 0.0
 var _tiles := {}
+var _jobs := Jobs.new()
 
 
 func _ready() -> void:
@@ -29,6 +31,7 @@ func _ready() -> void:
 	mat.shader = Shader.new()
 	mat.shader.code = (load("res://shaders/twin/facade.gdshader") as Shader).code.replace("shader_type spatial;", "shader_type spatial;\n#define HOLES\n")
 	mat.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
+	Inside.Kit.material()                              # here, not in the first job: loading on a worker thread can wait for this one for ever
 	_uniforms()
 
 
@@ -56,6 +59,7 @@ static func ways(b: Dictionary) -> Array:
 
 
 func _physics_process(_dt: float) -> void:
+	_jobs.collect()
 	var now: Node3D = null
 	if player and player.riding == null:
 		for id in places:
@@ -153,13 +157,23 @@ func _build(b: Dictionary, side: int, bay: int, open_: bool, swing := false) -> 
 		b.home = h
 	var n := Inside.new()
 	places[b.id] = {"b": b, "side": side, "bay": bay, "node": n, "state": "busy", "open": open_, "swing": swing}
-	var job := func() -> void:
-		var ok := n.build(b, side, bay)
-		_built.call_deferred(b.id, n, ok)
 	if world.threads:
-		WorkerThreadPool.add_task(job)
+		_jobs.add(_work.bind(b, side, bay, n))
 	else:
-		job.call()
+		_work(b, side, bay, n)
+
+
+func _work(b: Dictionary, side: int, bay: int, n: Node3D) -> void:
+	var ok: bool = n.build(b, side, bay)
+	_built.call_deferred(b.id, n, ok)
+
+
+func _exit_tree() -> void:
+	_jobs.finish()
+	for id in places:
+		if places[id].state == "busy":                   # built, but never put into the world
+			places[id].node.free()
+	places.clear()
 
 
 func _built(id: int, n: Node3D, ok: bool) -> void:

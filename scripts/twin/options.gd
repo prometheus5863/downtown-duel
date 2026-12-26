@@ -34,6 +34,7 @@ func _ready() -> void:
 		tier = clampi(Graphics.forced_tier, 0, 2)
 		chosen = true
 	else:
+		get_tree().auto_accept_quit = false                  # closing the window goes through leave()
 		var c := ConfigFile.new()
 		full = OS.has_feature("template")                     # the downloaded game starts in full screen
 		if c.load(CFG) == OK:
@@ -41,7 +42,7 @@ func _ready() -> void:
 			tier = clampi(int(c.get_value("picture", "tier", tier)), 0, 2)
 			full = c.get_value("picture", "full", full)
 			volume = clampf(c.get_value("sound", "volume", volume), 0.0, 1.0)
-		if full and not "--windowed" in OS.get_cmdline_args():
+		if full and not "windowed" in OS.get_cmdline_user_args():      # Haldwani.exe -- windowed
 			_screen()
 	apply()
 
@@ -172,15 +173,24 @@ func _build() -> void:
 		_cam = Controls.new()
 		_cam.player = game.player
 	v.add_child(_cam._camera_options())
-	_button(v, "Save and quit", "", func() -> void:
-		game.save()
-		game.queue_free()                                        # sounds end before the program does
-		await get_tree().create_timer(0.2).timeout
-		get_tree().quit())
+	_button(v, "Save and quit", "", leave)
 	var c := UI.label(CREDITS, 13, UI.DIM)
 	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	c.custom_minimum_size.x = 720
 	v.add_child(c)
+
+
+## the only way out: save, let the threads and the sounds end, then the program
+func leave() -> void:
+	game.save()
+	var t := get_tree()
+	game.queue_free()                                            # and this menu with it: nothing here may wait for the timer
+	t.create_timer(0.3).timeout.connect(t.quit)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and not get_tree().auto_accept_quit:
+		leave()
 
 
 func _change() -> void:
