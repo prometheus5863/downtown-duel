@@ -99,7 +99,7 @@ void fragment() {
 	if (!shed && !brick) {
 		float damp = smoothstep(0.50, 0.62, n.g * 0.35 + n2.g * 0.65 + (0.55 - m.y) * 0.22 + (old - 0.6) * 0.20) * smoothstep(2.2, 0.3, m.y), bare = smoothstep(0.66, 0.70, n.g * 0.55 + n2.g * 0.45 + (0.35 - m.y) * 0.12 + (old - 0.7) * 0.12);
 		c *= 1.0 - 0.30 * damp; c = mix(c, vec3(0.36, 0.34, 0.31) * (0.7 + 0.5 * n3.r), bare * 0.85); bump -= bare * 0.4;              // rising damp, plaster that has come off
-		float crack = texture(detail, m * 0.16 + seed * 5.0).b * step(0.35, old); c *= 1.0 - 0.45 * crack; bump -= crack * 0.5;
+		float crack = texture(detail, m * 0.16 + seed * 5.0).b * step(0.55, old); c *= 1.0 - 0.32 * crack; bump -= crack * 0.4;
 	}
 	c *= 1.0 - 0.30 * (1.0 - smoothstep(0.0, 0.45, m.y + (n.g - 0.5) * 0.5));                                                                          // splashed by the rain
 	// openings
@@ -107,12 +107,14 @@ void fragment() {
 	float bays = max(floor(len / bay), 0.0); bay = len / max(bays, 1.0);
 	float bi = floor(m.x / bay), x = m.x - bi * bay;
 	float r = hk(k, 100u + uint(max(bi, 0.0)) + uint(max(floor_i, 0.0)) * 64u);
-	if (shed && front_side > 0.5 && len > 3.4) {              // the big steel door of a workshop or store
-		float gate = box(m, vec2(len * 0.5 - 1.3, 0.02), vec2(len * 0.5 + 1.3, 2.62), w), rib = abs(fract(m.y / 0.12) - 0.5) * 2.0; rib = mix(rib, 0.5, clamp(fwidth(m.y) * 8.0, 0.0, 1.0));
+	if (shed && front_side > 0.5 && len > 1.2) {              // the big steel door of a workshop or store
+		float gh = min(1.3, len * 0.5 - 0.2), gate = box(m, vec2(len * 0.5 - gh, 0.02), vec2(len * 0.5 + gh, 2.62), w), rib = abs(fract(m.y / 0.12) - 0.5) * 2.0; rib = mix(rib, 0.5, clamp(fwidth(m.y) * 8.0, 0.0, 1.0));
 		if (door_open && gate > 0.5) discard;
 		c = mix(c, vec3(0.20, 0.25, 0.30) * (0.6 + 0.5 * rib) * (0.8 + 0.3 * n2.r), gate); bump = mix(bump, rib, gate); rough = mix(rough, 0.5, gate); metal = mix(metal, 0.4, gate);
 	}
-	bool wall_end = kind > 0.9 || front_side < -0.5 || m.y > top - 0.5 || len < 2.2 || bays < 0.5;
+	bool slim = (len < 2.2 || bays < 0.5) && len > 1.2 && ground_floor && front_side > 0.5;               // a narrow front: just the door
+	if (slim) { shop = false; bays = 1.0; bay = len; bi = 0.0; x = m.x; }
+	bool wall_end = kind > 0.9 || front_side < -0.5 || m.y > top - 0.5 || ((len < 2.2 || bays < 0.5) && !slim);
 	if (!wall_end && !shed) {
 		if (shop && r < 0.86) {
 			// a shop: rolling shutter down, or open and dim inside
@@ -129,7 +131,7 @@ void fragment() {
 			bool door = ground_floor && bi == floor(bays * 0.5) && front_side > 0.5;
 			bool blank = r > 0.80 && !door;
 			if (!blank) {
-				float ww = door ? 1.05 : mix(1.0, 1.7, hk(k, 4u)), hh = door ? 2.15 : mix(1.15, 1.4, hk(k, 7u));
+				float ww = door ? min(1.05, len - 0.3) : mix(1.0, 1.7, hk(k, 4u)), hh = door ? 2.15 : mix(1.15, 1.4, hk(k, 7u));
 				float y0 = door ? 0.05 : 0.95, xa = (bay - ww) * 0.5;
 				float frame = box(vec2(x, y), vec2(xa - 0.09, y0 - 0.09), vec2(xa + ww + 0.09, y0 + hh + 0.09), w);
 				float hole = box(vec2(x, y), vec2(xa, y0), vec2(xa + ww, y0 + hh), w);

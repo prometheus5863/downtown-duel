@@ -6,6 +6,7 @@ const N := 14
 var world: Node3D
 var _lights: Array[OmniLight3D] = []
 var _at := {}                                       ## lamp position -> light
+var _fill := OmniLight3D.new()                      ## what lit streets and walls throw back: without it people with a lamp in front of them are black
 var _t := 0.0
 
 
@@ -21,6 +22,13 @@ func _ready() -> void:
 		l.visible = false
 		add_child(l)
 		_lights.append(l)
+	_fill.omni_range = 13.0
+	_fill.omni_attenuation = 0.6
+	_fill.light_color = Color(1.0, 0.93, 0.82)
+	_fill.light_specular = 0.0
+	_fill.light_cull_mask = 0xFFFFF & ~2
+	_fill.visible = false
+	add_child(_fill)
 
 
 func _process(dt: float) -> void:
@@ -30,7 +38,13 @@ func _process(dt: float) -> void:
 			_at.clear()
 			for l in _lights:
 				l.visible = false
+			_fill.visible = false
 		return
+	var eye := get_viewport().get_camera_3d()
+	if eye:
+		_fill.visible = true
+		_fill.global_position = eye.global_position + Vector3.UP * 0.6
+		_fill.light_energy = move_toward(_fill.light_energy, night * lerpf(0.10, 0.55, clampf(_at.size() / 7.0, 0.0, 1.0)), dt)
 	for l in _lights:
 		if l.visible:
 			l.light_energy = move_toward(l.light_energy, 3.2 * night if l.get_meta("on", false) else 0.0, dt * 8.0)

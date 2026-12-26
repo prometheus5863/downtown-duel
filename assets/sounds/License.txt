@@ -1,0 +1,1 @@
+All sounds in this folder are computed by tools/make_sounds.py, no recordings. CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/

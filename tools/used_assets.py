@@ -14,6 +14,7 @@ for root, _, files in os.walk(os.path.join(P, "scripts")):          # preload("r
             used.update(re.findall(r'"res://(assets/[^"%]+\.\w+)"', src))
             for pack, name in re.findall(r'"(Big|Blob|Flying)/(\w+)"', src):                                  # species ids (scripts/twin/wild.gd)
                 if os.path.exists(os.path.join(P, f"assets/monsters/{pack}/glTF/{name}.gltf")): used.add(f"assets/monsters/{pack}/glTF/{name}.gltf")
+if os.path.isdir(os.path.join(P, "assets/sounds")): used.update("assets/sounds/" + f for f in os.listdir(os.path.join(P, "assets/sounds")) if f.endswith(".wav"))
 for rel in list(used):
     d = os.path.dirname(rel)
     if rel.endswith(".gltf"):

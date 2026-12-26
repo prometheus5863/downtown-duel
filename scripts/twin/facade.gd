@@ -4,6 +4,7 @@ extends RefCounted
 
 const Geo := preload("res://scripts/twin/geo.gd")
 const STOREY := 3.1
+const NARROW := 1.2                                   ## a street front needs this much for a door
 enum { WINDOW, DOOR, OPEN, SHUT }
 static var slot := 19                                 ## half hours since midnight (light.gd)
 
@@ -35,13 +36,17 @@ static func seed_of(id: int) -> int:
 static func side(l: float, tall: float, k: int, shop: bool, front: bool, floor_i: int, shed := false, when := 26) -> Array:
 	var out := []
 	if shed:
-		if front and l > 3.4 and floor_i == 0:
-			out.append([l * 0.5 - 1.3, l * 0.5 + 1.3, 0.02, 2.62, DOOR, 0])
+		if front and l > NARROW and floor_i == 0:
+			var h := minf(1.3, l * 0.5 - 0.2)
+			out.append([l * 0.5 - h, l * 0.5 + h, 0.02, 2.62, DOOR, 0])
 		return out
 	shop = shop and floor_i == 0
 	var bay := 3.0 if shop else lerpf(2.7, 3.6, hk(k, 1))
 	var bays := floorf(l / bay)
 	if l < 2.2 or bays < 0.5:
+		if front and l > NARROW and floor_i == 0:              # a narrow front: just the door
+			var w := minf(1.05, l - 0.3)
+			out.append([(l - w) * 0.5, (l + w) * 0.5, 0.05, 2.2, DOOR, 0])
 		return out
 	bay = l / bays
 	for bi in int(bays):

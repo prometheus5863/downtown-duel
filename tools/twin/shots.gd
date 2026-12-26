@@ -5,6 +5,7 @@ func _init() -> void:
 	root.size = Vector2i(1280, 720)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var t0 := Time.get_ticks_msec()
+	load("res://scripts/graphics.gd").forced_tier = 3
 	load("res://scripts/twin/game.gd").save_path = "user://twin_shots_%d.json" % OS.get_process_id()
 	var sc: Node = load("res://scenes/twin.tscn").instantiate()
 	root.add_child(sc)

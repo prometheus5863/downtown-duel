@@ -36,6 +36,7 @@ var arm: Mesh                                 ## a lamp on an electric pole
 var mast: Mesh                                ## a lamp post on a divider
 var pool := QuadMesh.new()
 var glow := QuadMesh.new()
+static var threads := DisplayServer.get_name() != "headless"      ## the dummy renderer of the tests can't make meshes on other threads
 var night := 0.0                              ## 0 day .. 1 night, set by light.gd
 var wire_mat := ShaderMaterial.new()
 var body: StaticBody3D
@@ -229,7 +230,10 @@ func _plan(e: Vector2, start_max: int) -> void:
 	var room := 10 - busy.size()
 	for w in want.slice(0, mini(maxi(room, 0), start_max)):
 		busy[w[1]] = true
-		WorkerThreadPool.add_task(_make.bind(w[1], w[2]))
+		if threads:
+			WorkerThreadPool.add_task(_make.bind(w[1], w[2]))
+		else:
+			_make(w[1], w[2])
 	for k in tiles.keys():
 		if _gap(k, e) > reach[2] + 300.0:
 			tiles[k].node.queue_free()

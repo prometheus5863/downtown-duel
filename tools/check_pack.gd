@@ -2,6 +2,7 @@ extends SceneTree
 ## Smoke test for an exported pack (catches files missing from the export):
 ##   godot --headless --main-pack export/web/index.pck -s <abs path>/tools/check_pack.gd
 ## Loads the world from the pack, steps it, and checks that the data tables and key assets came along.
+## A pack with scenes/twin.tscn (the real-size map, export/haldwani-windows/Haldwani.pck) is checked as that.
 ## Lives in tools/ (not exported); run it with an absolute path.
 
 
@@ -12,7 +13,11 @@ func _init() -> void:
 		if not FileAccess.file_exists("res://data/%s.json" % t):
 			fails.append("data/%s.json missing" % t)
 	# every file a script names must be in the pack (exports only follow scenes, not preloads in scripts)
-	var lit := RegEx.create_from_string('"(res://[A-Za-z0-9_ ./()-]+\\.[a-z]+)"')
+	var lit := RegEx.create_from_string('"(res://[A-Za-z0-9_ ./()\\[\\]-]+\\.[a-z]+)"')
+	if ResourceLoader.exists("res://scenes/twin.tscn"):
+		await _twin(fails, lit)
+		await _end(fails)
+		return
 	var src: String = get_script().resource_path.get_base_dir().get_base_dir() + "/scripts"
 	var seen := 0
 	for dir in [src, src + "/sim"]:
@@ -74,6 +79,10 @@ func _init() -> void:
 		if p == null or p.get("_model") == null:
 			fails.append("player model missing")
 		print("pack: %d creatures, %d resource fields" % [monsters, get_nodes_in_group("resource_field").size()])
+	await _end(fails)
+
+
+func _end(fails: Array) -> void:
 	if fails.is_empty():
 		print("PACK OK")
 	else:
@@ -81,3 +90,61 @@ func _init() -> void:
 	for i in 3:
 		await process_frame
 	quit(0 if fails.is_empty() else 1)
+
+
+## the real-size Haldwani: every file its scripts name, the map data, a town that builds itself, people, a house from inside
+func _twin(fails: Array, lit: RegEx) -> void:
+	var top: String = get_script().resource_path.get_base_dir().get_base_dir() + "/"
+	var todo: Array = Array(DirAccess.get_files_at(top + "scripts/twin")).filter(func(f): return f.ends_with(".gd")).map(func(f): return "res://scripts/twin/" + f)
+	var seen := {}
+	while not todo.is_empty():
+		var s: String = todo.pop_back()
+		if seen.has(s):
+			continue
+		seen[s] = true
+		for m in lit.search_all(FileAccess.get_file_as_string(s.replace("res://", top))):
+			var f := m.get_string(1)
+			if not ResourceLoader.exists(f) and not FileAccess.file_exists(f):
+				fails.append("%s (used by %s) missing" % [f, s.get_file()])
+			elif f.ends_with(".gd"):
+				todo.append(f)
+	if seen.size() < 40:
+		fails.append("could not read the scripts to check what they need")
+	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/creatures.json"))
+	for id in rows:
+		if id != "_doc" and not ResourceLoader.exists("res://" + String(rows[id].model)):
+			fails.append(rows[id].model + " missing")
+	load("res://scripts/graphics.gd").forced_tier = 0
+	load("res://scripts/twin/game.gd").save_path = "user://pack_test.json"
+	var g: Node = load("res://scenes/twin.tscn").instantiate()
+	root.add_child(g)
+	await process_frame
+	var t0 := Time.get_ticks_msec()
+	while g._busy and Time.get_ticks_msec() - t0 < 30000:
+		await process_frame
+	for i in 120:
+		await process_frame
+	var near: int = g.world.tiles.values().filter(func(q): return q.level == 0).size()
+	if near < 9:
+		fails.append("the town did not build itself")
+	if g.world.data.buildings.size() < 4000000 or g.sims.sim.s.people.size() < 100 or g.player._model == null:
+		fails.append("buildings, people or the hero missing")
+	if g.traffic.walkers.is_empty() and g.traffic.cars.is_empty():
+		fails.append("the streets are empty")
+	var b: Dictionary = {}
+	for e in load("res://scripts/twin/streets.gd").buildings_near(g.world, Vector2(1395, 430), 80.0):
+		if not g.doors.ways(e[1]).is_empty():
+			b = e[1]
+			break
+	if b.is_empty():
+		fails.append("no door to go in at")
+	else:
+		var room: Node3D = load("res://scripts/twin/inside.gd").new()
+		load("res://scripts/twin/streets.gd").base_of(b)
+		if not room.build(b, g.doors.ways(b)[0].side) or room.rooms.is_empty():
+			fails.append("a house has no rooms")
+		room.free()
+	print("pack: %d scripts, %d tiles, %d people in the street, %d in the living world" % [seen.size(), g.world.tiles.size(), g.traffic.walkers.size(), g.sims.sim.s.people.size()])
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://pack_test.json"))
+	g.queue_free()
+	await create_timer(0.3).timeout

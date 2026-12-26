@@ -13,7 +13,8 @@ config_version=5
 config/name="Haldwani: Worlds of Karma"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Haldwani Worlds of Karma"
-run/main_scene="res://scenes/arena.tscn"
+run/main_scene="res://scenes/twin.tscn"
+run/main_scene.web="res://scenes/arena.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [display]

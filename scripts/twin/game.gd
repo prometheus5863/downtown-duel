@@ -16,6 +16,8 @@ const Beasts := preload("res://scripts/twin/beasts.gd")
 const Wild := preload("res://scripts/twin/wild.gd")
 const Harvest := preload("res://scripts/twin/harvest.gd")
 const Tile := preload("res://scripts/twin/tile.gd")
+const Options := preload("res://scripts/twin/options.gd")
+const Sounds := preload("res://scripts/twin/sounds.gd")
 const Session := preload("res://scripts/game.gd")
 const SaveGame := preload("res://scripts/save_game.gd")
 const Residents := preload("res://scripts/residents.gd")
@@ -39,6 +41,7 @@ var player: CharacterBody3D
 var traffic: Node3D
 var hud: CanvasLayer
 var map: Control
+var options: CanvasLayer                          ## Esc: pause, picture, sound, quit
 var doors: Node3D
 var beasts: Node3D                                ## cows, dogs, goats, buffaloes
 var wild: Node3D                                  ## creatures out in the forest and the river bed
@@ -105,6 +108,9 @@ func _ready() -> void:
 	map = MapView.new()
 	map.game = self
 	hud.add_child(map)
+	options = Options.new()
+	options.game = self
+	add_child(options)
 	var d: Dictionary = session.flags.get("twin", {})
 	if d.is_empty():
 		player.coins = 150                              # a little money for the road
@@ -121,6 +127,9 @@ func _ready() -> void:
 	ride.kind = d.get("ride", "scooter")
 	ride.paint = _paint(ride.kind)
 	add_child(ride)
+	var ears := Sounds.new()
+	ears.game = self
+	add_child(ears)
 	travel(at, d.is_empty(), d.get("yaw", deg_to_rad(61)))
 
 

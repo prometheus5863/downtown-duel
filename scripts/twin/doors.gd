@@ -117,6 +117,8 @@ func _process(dt: float) -> void:
 func open(d: Dictionary) -> void:
 	var b: Dictionary = d.b
 	var w: Dictionary = d.w
+	var mid: Vector2 = (w.a + w.b) * 0.5
+	get_tree().call_group("twin_sounds", "play", "shutter" if w.type == Facade.SHUT else "door", Vector3(mid.x, player.global_position.y, mid.y))
 	if places.has(b.id):
 		var e: Dictionary = places[b.id]
 		if e.state == "busy":
@@ -151,9 +153,13 @@ func _build(b: Dictionary, side: int, bay: int, open_: bool, swing := false) -> 
 		b.home = h
 	var n := Inside.new()
 	places[b.id] = {"b": b, "side": side, "bay": bay, "node": n, "state": "busy", "open": open_, "swing": swing}
-	WorkerThreadPool.add_task(func() -> void:
+	var job := func() -> void:
 		var ok := n.build(b, side, bay)
-		_built.call_deferred(b.id, n, ok))
+		_built.call_deferred(b.id, n, ok)
+	if world.threads:
+		WorkerThreadPool.add_task(job)
+	else:
+		job.call()
 
 
 func _built(id: int, n: Node3D, ok: bool) -> void:

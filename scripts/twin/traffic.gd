@@ -170,7 +170,7 @@ func _park(me: Vector2) -> void:
 		var q: Array = _spots.pop_front()
 		if parked.has(q[4]) or (Streets.busy(world, q[2][0], 26.0) == 0 and int(q[3]) % 9 > 0):
 			continue
-		var side := 1.0 if (int(q[3]) >> 16) % 2 == 0 else -1.0
+		var side := 1.0 if (int(q[3]) >> 16) % 2 == 0 or int(q[1].flags) & 4 else -1.0        # one way: the divider is on the right
 		var u: Vector2 = q[2][1]
 		var v := Vector2(u.y, -u.x) * side
 		var r: int = (int(q[3]) >> 4) % 100
@@ -310,6 +310,8 @@ func _spawn_walker(me: Vector2) -> void:
 	var fwd := rng.randf() < 0.5
 	var pace := rng.randf_range(0.95, 1.45)
 	var side := 1.0 if rng.randf() < 0.5 else -1.0
+	if int(s.way.flags) & 4:                             # one way: on the side of the houses, not along the divider
+		side = 1.0 if fwd else -1.0
 	var stands := rng.randf() < 0.32
 	for g in group:
 		var n := Person.make(_n * 91 + g * 17)
@@ -341,6 +343,8 @@ func _walk(w: Dictionary, dt: float, me: Vector2) -> bool:
 			w.way = e[0]
 			w.fwd = e[1] == 0
 			w.off = signf(w.off) * (w.way.w * 0.5 + 0.5)
+		if int(w.way.flags) & 4:
+			w.off = absf(w.off) * (1.0 if w.fwd else -1.0)
 	var a := _at(w.way, w.s, w.fwd)
 	var u: Vector2 = a[1]
 	w.look = w.get("look", 0.0) - dt

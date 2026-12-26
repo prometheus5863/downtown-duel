@@ -5,7 +5,7 @@ uniform sampler2D detail : filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec4 col;
 void vertex() { col = COLOR; }
 void fragment() {
-	int p = int(col.a * 20.0 + 0.5); vec3 c = pow(col.rgb, vec3(2.2)), e = vec3(0.0); vec2 u = UV; float dist = length(VERTEX);
+	int p = int(col.a * 20.0 + 0.5); vec3 c = pow(max(col.rgb, 0.0), vec3(2.2)), e = vec3(0.0); vec2 u = UV; float dist = length(VERTEX);
 	float n = texture(detail, u * 0.9).r, n2 = texture(detail, u * 0.13).g, rough = 0.9, metal = 0.0, ao = 0.55, spec = 0.3;
 	vec2 w = fwidth(u); float px = max(w.x, w.y);
 	if (p >= 19) {

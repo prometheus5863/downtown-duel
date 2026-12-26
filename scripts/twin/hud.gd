@@ -86,7 +86,7 @@ func _ready() -> void:
 	_help.offset_top = -24
 	_help.offset_bottom = -24
 	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_help.add_child(UI.label("WASD  walk or drive      Shift  faster\nMouse  look      Wheel  camera distance\nF  talk, open a door, get on or off\nV  call your vehicle      1-6  change it beside you\nM  map: click a place to go there\nN  almanac: the people, their stories, the world\nC  your bag      Space  dodge, or brake\nH  hide this", 16))
+	_help.add_child(UI.label("WASD  walk or drive      Shift  faster\nMouse  look      Wheel  camera distance\nF  talk, open a door, get on or off\nV  call your vehicle      1-6  change it beside you\nM  map: click a place to go there\nN  almanac: the people, their stories, the world\nC  your bag      Space  dodge, or brake\nH  hide this      Esc  pause, picture, sound, quit", 16))
 	_root.add_child(_help)
 	menus = Menus.new()
 	menus.player = game.player
