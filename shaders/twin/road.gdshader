@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/twin/night.gdshaderinc"
 // Roads as ribbons. UV.x = metres from the middle, UV.y = metres along; UV2.x = half width; UV2.y = kind + paved * 32 + oneway * 64,
 // + 0.4 inside a junction (no paint there). Kind 9 is the raised divider between two carriageways.
 uniform sampler2D detail : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -23,6 +24,9 @@ void fragment() {
 			c = mix(vec3(0.27, 0.21, 0.14), vec3(0.17, 0.21, 0.07), smoothstep(0.35, 0.6, g.g * 0.5 + n.g * 0.5)) * (0.6 + 0.8 * n.r);
 			c = mix(c, vec3(0.42, 0.40, 0.37) * (0.8 + 0.35 * f.r), smoothstep(half_w - 0.17, half_w - 0.15, ax));
 		}
+		// the lamp posts stand on it, 30 m apart (tile.gd _divider); the light on the road around it is pool.gdshader
+		float off = abs(fract((along - 15.0) / 30.0 + 0.5) - 0.5) * 30.0, q = 42.0 / (46.0 + off * off);
+		EMISSION = c * vec3(1.0, 0.92, 0.78) * max(q * sqrt(q) - 0.075, 0.0) * (wn.y < 0.5 ? 0.55 : 0.95) * twin_night;
 	}
 	else if (kind == 10.0) { c = mix(vec3(0.22, 0.20, 0.19), vec3(0.44, 0.41, 0.38), f.a) * (0.55 + 0.6 * n.r); float sl = step(fract(along / 0.65), 0.38) * step(ax, 1.35); c = mix(c, vec3(0.40, 0.385, 0.36) * (0.75 + 0.3 * n.r), sl * (1.0 - smoothstep(60.0, 160.0, length(VERTEX)))); bump = f.a; }        // rail ballast
 	else if (kind == 11.0) { c = vec3(0.36, 0.33, 0.31) * (0.8 + 0.3 * n.r); rough = 0.35; }                                        // rails
@@ -48,7 +52,8 @@ void fragment() {
 				float in_ = smoothstep(0.03, -0.03, e); c = mix(c, vec3(0.065, 0.065, 0.068) * (0.7 + 0.6 * f.r), in_ * 0.8); c *= 1.0 - 0.45 * smoothstep(0.07, 0.0, abs(e)); rough = mix(rough, 0.72, in_);
 			}
 		}
-		c *= 1.0 - 0.55 * crack; bump -= crack;
+		float old = smoothstep(0.50, 0.72, texture(detail, wp.xz * 0.0043 + 0.31).g + (kind > 2.5 ? 0.10 : 0.0)); crack *= mix(0.22, 1.0, old);      // here and there a stretch nobody has mended
+		c *= 1.0 - 0.42 * crack; bump -= crack;
 		if (kind > 2.5) {                                                                                                                    // a pothole now and then
 			vec2 q = vec2(x - (d2 - 0.5) * half_w * 1.2, fract(along / 7.3) * 7.3 - 1.5 - 4.0 * d1); float r = length(q * vec2(1.0, 0.8)) + (n.g - 0.5) * 0.5, big = d0 < 0.10 ? 0.24 + 0.3 * d2 : 0.0;
 			if (big > 0.0) { c = mix(c, dust * 0.8, smoothstep(big, big - 0.08, r)); c *= 1.0 - 0.4 * smoothstep(0.10, 0.0, abs(r - big)); }

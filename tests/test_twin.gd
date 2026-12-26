@@ -95,9 +95,17 @@ func _map() -> void:
 	n = 0
 	wrong = 0
 	var km := {}
+	var street := [0, 0]                    # wide streets: points looked at, and how many of them the ground map calls built-up
+	var tile := 0
 	while at < d.size():
 		var c := d.decode_u16(at + 6)
 		var k := d.decode_u8(at)
+		while tile + 1 < tiles and int(d.decode_u32((tile + 1) * 4)) + head <= at:
+			tile += 1
+		if k < 4:
+			var p := Vector2((tile % int(m.tw) + int(m.tx0)) * 256.0, (tile / int(m.tw) + int(m.tz0)) * 256.0) + Vector2(d.decode_s16(at + 12), d.decode_s16(at + 14)) / 16.0
+			street[0] += 1
+			street[1] += int(Geo.ground(p.x, p.y) == 9)
 		wrong += int(c < 2 or k > 19 or d.decode_u16(at + 4) >= Streets.names.size())
 		var l := 0.0
 		for i in c - 1:
@@ -107,6 +115,7 @@ func _map() -> void:
 		at += 12 + c * 4
 	var road: float = range(0, 7).reduce(func(a, k): return a + km.get(k, 0.0), 0.0)
 	t.ok(wrong == 0 and road > 1000.0, "more than 1,000 km of streets", "%d lines, %d wrong, %.0f km" % [n, wrong, road])
+	t.ok(street[0] > 1000 and street[1] > street[0] * 0.8, "streets lie where the ground map has streets", "%d of %d" % [street[1], street[0]])
 	t.ok(km.get(9, 0.0) > 25.0 and km.get(10, 0.0) > 40.0, "dividers on the main roads, and the railway", str(km))
 	wrong = 0
 	for i in range(head + 3, raw.trees.size(), 4000):

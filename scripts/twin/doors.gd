@@ -264,6 +264,7 @@ func _uniforms() -> void:
 	mat.set_shader_parameter("open_bay", bay)
 	mat.set_shader_parameter("open_slot", slot)
 	world.verge.mat.set_shader_parameter("open_box", box)
+	world.verge.lawn.set_shader_parameter("open_box", box)
 
 
 func label(d: Dictionary) -> String:

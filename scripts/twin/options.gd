@@ -64,6 +64,7 @@ func apply() -> void:
 	var v: Node3D = game.world.verge
 	v.reach = o.verge
 	v.mat.set_shader_parameter("reach", o.verge)
+	v.dense = tier > 0
 	var sun: DirectionalLight3D = game.light.sun
 	sun.directional_shadow_max_distance = o.shadow
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if tier > 0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

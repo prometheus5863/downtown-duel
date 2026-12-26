@@ -306,14 +306,17 @@ func _trees(k: Vector2i, s: Vector2i, level: int) -> Array:
 		var kind := d[at + 3]
 		var i := at / 4
 		var r := Tile.rnd(i * 7 + 1)
+		var v := Tile.rnd(i * 19 + 5)
+		if kind == 0:                                    # which broadleaf shape: tall ones are mostly sal
+			kind = (0 if v < 0.8 else 5) if tall > 13.0 else (5 if v < 0.5 else 6)
+		elif kind == 1 and v < 0.45:
+			kind = 7
 		x += Tile.rnd(i * 11) * 0.8 - 0.4
 		var cell := (int(z) >> 6) * 4 + (int(x) >> 6) if level == 0 else 0
 		var key := cell * 8 + kind
 		if not parts.has(key):
 			parts[key] = PackedFloat32Array()
 		var wide := tall * lerpf(0.85, 1.25, r)
-		if kind == 0 and tall < 9.0:
-			wide *= 1.25                                 # town trees are rounder than forest trees
 		var c := cos(r * TAU) * wide
 		var sn := sin(r * TAU) * wide
 		var y := Geo.height(k.x * T + x, k.y * T + z)

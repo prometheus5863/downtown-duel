@@ -45,6 +45,9 @@ river = [l for l in lines if l["kind"] == 12]
 whit = box((bright > 78) & (green < 14), 2) > 0.5                              # washed stones shine in the satellite picture
 bed = burn([shapely.LineString(l["p"]).buffer(330 if l["name"] else 45) for l in river]) & whit & (near < 0.05) & (wood < 0.3)
 c[z("gravel") & (wood < .3)] = GRAVEL; c[z("yard") & (wood < 0.3)] = YARD; c[z("paved")] = PAVED; c[z("water")] = WATER; c[bed | z("water") & whit] = GRAVEL
+# open ground between houses that is too small to farm (under 1.2 ha): grass if it is green, else bare. Bigger gaps in the outskirts really are fields
+small = (c == CROP) & (rf.sieve((c == CROP).astype(np.uint8), 750, connectivity=4) == 0) & (box(built, 40) > 0.06)
+c[small] = np.where(green[small] < 14, YARD, GRASS); print("too small for a field: %.0f ha" % (small.sum() * 16 / 1e4))
 print("inside the mapped rivers: brightness", np.percentile(bright[z("water")], [10, 30, 50, 70, 90]).round())
 
 np.save(RAW + "/use4.npy", c); b = c.tobytes(); open(OUT + "/cls.bin", "wb").write(zlib.compress(b, 9)); m = json.load(open(OUT + "/twin.json")); m["size"]["cls"] = len(b); m.update(cw=W4, cd=H4); json.dump(m, open(OUT + "/twin.json", "w"))

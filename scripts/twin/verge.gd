@@ -6,11 +6,15 @@ const Geo := preload("res://scripts/twin/geo.gd")
 const Tile := preload("res://scripts/twin/tile.gd")
 const Jobs := preload("res://scripts/twin/jobs.gd")
 const C := 32.0
+const LAWN := 30.0                             ## short dense blades between the tufts, this far from you
 enum { GRASS, PADDY, GREEN, CANE, STUBBLE, WEED, STONE }
 var reach := 92.0
 var world: Node3D                              ## world.gd: the street data, so that nothing grows on a road
 var meshes := []
 var mat := ShaderMaterial.new()
+var lawn := ShaderMaterial.new()
+var carpet: Mesh
+var dense := true                              ## options.gd: not on the lowest quality
 var stone := StandardMaterial3D.new()
 var cells := {}
 var busy := {}
@@ -22,6 +26,9 @@ var jobs := Jobs.new()
 func _ready() -> void:
 	mat.shader = load("res://shaders/twin/verge.gdshader")
 	mat.set_shader_parameter("reach", reach)
+	lawn.shader = mat.shader
+	lawn.set_shader_parameter("reach", LAWN)
+	carpet = _tuft(72, 0.05, 0.15, 0.0075, 0.06, Color(0.20, 0.25, 0.08), Color(0.40, 0.40, 0.17))
 	stone.albedo_color = Color(0.52, 0.50, 0.46)
 	stone.roughness = 0.9
 	stone.vertex_color_use_as_albedo = true
@@ -108,6 +115,16 @@ func _process(_dt: float) -> void:
 			i.material_override = mat if t != STONE else stone
 			i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if t == CANE else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			n.add_child(i)
+			if t == GRASS and dense:
+				var low := mm.duplicate()
+				low.mesh = carpet
+				low.buffer = g[1][t]
+				var l := MultiMeshInstance3D.new()
+				l.multimesh = low
+				l.material_override = lawn
+				l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				l.visibility_range_end = LAWN + C * 0.75
+				n.add_child(l)
 		add_child(n)
 		cells[g[0]] = n
 	if p.y - Geo.height(p.x, p.z) > reach:

@@ -81,9 +81,13 @@ vec4 field(vec2 p, vec4 f, vec4 g, float dist, out float bump) {
 vec4 ground(int c, vec2 p, vec4 f, vec4 g, float dist, out float bump) {
 	if (c == 2) return field(p, f, g, dist, bump);
 	bump = f.r;
-	if (c == 1) return vec4(mix(vec3(0.13, 0.175, 0.055), vec3(0.28, 0.27, 0.12), g.g) * (0.7 + 0.6 * f.r), 0.95);
-	if (c == 3) return vec4(mix(vec3(0.20, 0.17, 0.09), vec3(0.17, 0.20, 0.07), g.r) * (0.7 + 0.6 * f.r), 0.95);
-	if (c == 4) return vec4(mix(vec3(0.16, 0.11, 0.06), vec3(0.12, 0.13, 0.05), g.g) * (0.6 + 0.8 * f.r), 0.95);
+	if (c == 1 || c == 3 || c == 4) {                                // grass, orchards, forest floor: green where it's damp, straw and bare soil where it isn't
+		vec4 q = texture(detail, p * 0.057 + 0.11); float v = texture(detail, p.yx * 0.83).r, dry = clamp(g.g * 0.7 + q.g * 0.8 - 0.25, 0.0, 1.0), bare = smoothstep(0.52, 0.70, q.g + (v - 0.5) * 0.25);
+		vec3 a = c == 1 ? vec3(0.120, 0.150, 0.050) : (c == 3 ? vec3(0.145, 0.160, 0.060) : vec3(0.105, 0.110, 0.045));
+		vec3 b = c == 1 ? vec3(0.290, 0.260, 0.130) : (c == 3 ? vec3(0.220, 0.180, 0.095) : vec3(0.175, 0.115, 0.062));
+		vec3 r = mix(mix(a, b, dry), vec3(0.30, 0.235, 0.16) * (c == 4 ? 0.62 : 1.0), bare * 0.75); bump = f.r * 0.6 + v * 0.5;
+		return vec4(r * (0.42 + 0.55 * f.r + 0.62 * v), 0.95);
+	}
 	if (c == 5) { bump = f.a * 2.0; return vec4(mix(vec3(0.46, 0.44, 0.40), vec3(0.60, 0.56, 0.49), f.a) * (0.65 + 0.6 * f.r), 0.85); }
 	if (c == 6) { bump = 0.3 * f.g; return vec4(vec3(0.10, 0.14, 0.12), 0.08); }
 	if (c == 7) return vec4(vec3(0.40, 0.38, 0.35) * (0.8 + 0.3 * f.r), 0.9);
@@ -114,7 +118,7 @@ void fragment() {
 	// close up the satellite only tints: its 10 m pixels must not show
 	float lum = dot(macro, vec3(0.3, 0.6, 0.1));
 	vec3 tint = clamp(macro / max(lum, 0.02), 0.5, 1.7);
-	vec3 near_c = sum.rgb * mix(vec3(1.0), tint, 0.45) * clamp(0.65 + lum * 2.2, 0.7, 1.35);
+	vec3 near_c = sum.rgb * mix(vec3(1.0), tint, 0.34) * clamp(0.65 + lum * 2.2, 0.7, 1.35);
 	float slope = 1.0 - normalize(inverse(mat3(VIEW_MATRIX)) * NORMAL).y;
 	near_c *= vec3(0.80, 0.83, 0.82) * mix(1.0, 0.76, smoothstep(60.0, 500.0, dist));
 	near_c = mix(near_c, vec3(0.33, 0.29, 0.24) * (0.6 + 0.7 * f.r), smoothstep(0.28, 0.5, slope));

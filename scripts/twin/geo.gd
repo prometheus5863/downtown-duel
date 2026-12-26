@@ -86,8 +86,8 @@ static func normal(x: float, z: float) -> Vector3:
 
 
 static func ground(x: float, z: float) -> int:
-	var i := int((x - x0) / 4.0)
-	var k := int((z - z0) / 4.0) * cw + i
+	var i := floori((x - float(meta.area[0])) / 4.0)               # not x0: the height grid begins two cells earlier
+	var k := floori((z - float(meta.area[1])) / 4.0) * cw + i
 	return cls[k] if i >= 0 and i < cw and k >= 0 and k < cls.size() else 1
 
 
