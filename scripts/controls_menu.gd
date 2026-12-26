@@ -13,15 +13,15 @@ var _root: Control
 var _welcome: PanelContainer
 
 const KEYS := [
-	["Move & camera", [["W A S D", "Move"], ["Mouse", "Look around (click to capture, Esc frees it)"], ["Q / E", "Turn the camera"],
+	["Move & camera", [["W A S D", "Move"], ["Shift", "Sprint"], ["Mouse", "Look around (click to capture, Esc frees it)"], ["Q / E", "Turn the camera"],
 		["Wheel", "Zoom"], ["Tab", "Lock on to the nearest creature"]]],
 	["Combat", [["J / Left click", "Strike"], ["K / Right click", "Ember (ranged)"], ["Space", "Dodge roll (dodge through attacks)"]]],
 	["Creatures & party", [["F", "Talk, pet, give treats, shop"], ["1  2  3  4  5", "Party: Attack · Follow · Hold · Return · Work"]]],
 	["World & menus", [["R", "Use tool: mine, chop, gather (hold)"], ["T", "Place a block in a mine"], ["C", "Character: gear, party, bag"],
-		["H", "This screen"], ["F5 / F9", "Save now / load last save"]]],
+		["H", "This screen"], ["F2", "Graphics quality"], ["F5 / F9", "Save now / load last save"]]],
 ]
 const TOUCH := [
-	["Move & camera", [["Left thumb", "Move (the joystick appears where you touch)"], ["Drag on the right", "Look around"],
+	["Move & camera", [["Left thumb", "Move (hold it fully over to sprint)"], ["Drag on the right", "Look around"],
 		["LOCK", "Lock on to the nearest creature"]]],
 	["Combat", [["STRIKE", "Melee attack"], ["EMBER", "Ranged attack"], ["DODGE", "Dodge roll (dodge through attacks)"]]],
 	["Creatures & party", [["TALK", "Talk, pet, give treats, shop (appears when something is near)"],
@@ -32,6 +32,7 @@ const TIPS := [
 	"Befriend creatures with pets and treats; each has a favourite flavour that counts double.",
 	"Hostile creatures must be weakened or calmed with a treat before they'll listen.",
 	"Watch for the red \"!\" — that's a creature winding up an attack. Dodge it, then punish.",
+	"Every building can be entered: walk up to the door. City lofts have stairs, and sometimes a chest.",
 	"Rest at the Creature Ledger in Oakvale to heal and revive your party.",
 ]
 
@@ -103,6 +104,15 @@ func _build() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
+	var gfx := get_tree().get_first_node_in_group("graphics")
+	if gfx:
+		var gb := UI.button("Graphics: " + gfx.label(), UI.TEAL, "F2" if not touch else "", 16)
+		gb.custom_minimum_size = Vector2(290, 44)
+		gb.pressed.connect(gfx.cycle)
+		var refresh := func(l: String): gb.text = gb.text.get_slice("Graphics:", 0) + "Graphics: " + l
+		gfx.changed.connect(refresh)
+		gb.tree_exiting.connect(func(): gfx.changed.disconnect(refresh))
+		head.add_child(gb)
 	var x := UI.button("Close", UI.DIM, "?" if touch else "H", 18)
 	x.custom_minimum_size = Vector2(130, 44)
 	x.pressed.connect(close)

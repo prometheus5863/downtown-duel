@@ -45,6 +45,11 @@ const ZONES := [
 	["Old Quarter", Vector2(-90, 92), 26.0],
 	["Skyport", Vector2(94, 94), 26.0],
 	["Pebble Hill Quarry", Vector2(-82, 25), 18.0],
+	["Uptown", Vector2(40, -205), 50.0],
+	["Abbey Hollow", Vector2(-210, -122), 36.0],
+	["Mirror Lake", Vector2(-205, 76), 50.0],
+	["Stonefields", Vector2(-35, 212), 34.0],
+	["Reactor Flats", Vector2(212, 112), 34.0],
 ]
 const Minimap := preload("res://scripts/minimap.gd")
 const PartyPanel := preload("res://scripts/party_panel.gd")
@@ -192,11 +197,16 @@ func _ready() -> void:
 		toast.offset_top = 196
 		toast.modulate = Color(0.7, 1.0, 0.75, 0.0)
 		root.add_child(toast)
-		game.saved.connect(func():
+		var show_toast := func(text: String):
+			toast.text = text
 			var tw := create_tween()
 			tw.tween_property(toast, "modulate:a", 1.0, 0.2)
 			tw.tween_interval(1.4)
-			tw.tween_property(toast, "modulate:a", 0.0, 0.6))
+			tw.tween_property(toast, "modulate:a", 0.0, 0.6)
+		game.saved.connect(func(): show_toast.call("Game saved"))
+		var gfx := get_tree().get_first_node_in_group("graphics")
+		if gfx:
+			gfx.changed.connect(func(l: String): show_toast.call("Graphics: " + l))
 	controls = ControlsMenu.new()
 	controls.player = player
 	controls.touch = touch != null

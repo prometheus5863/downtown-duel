@@ -2,7 +2,7 @@ extends Control
 ## Corner minimap: roads, zone discs (named, visited ones brighter), live monsters, the player arrow.
 ## Map is north-up; world -Z is up. Roads come from the "road" group (gen_world.py tags the road meshes).
 
-const WORLD := 150.0                    ## half-size of the walkable square
+const WORLD := 270.0                    ## half-size of the walkable square
 
 var player: Node3D
 var zones: Array = []                    ## HUD.ZONES rows: [name, Vector2 centre, radius]
