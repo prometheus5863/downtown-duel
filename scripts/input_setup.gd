@@ -12,6 +12,8 @@ const ACTIONS := {
 	"place_block": [KEY_T],
 	"character_menu": [KEY_C],
 	"help": [KEY_H],
+	"sprint": [KEY_SHIFT],
+	"graphics_cycle": [KEY_F2],
 }
 
 

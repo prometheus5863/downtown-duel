@@ -224,8 +224,7 @@ func _circle(r: int, col: Color) -> ImageTexture:
 
 
 func _lighten_graphics() -> void:
-	# Phones: no real-time shadows, render 3D at 75% resolution.
-	var sun := get_tree().root.find_child("Sun", true, false)
-	if sun:
-		sun.shadow_enabled = false
-	get_viewport().scaling_3d_scale = 0.75
+	# Phones: start on the Low tier (no real-time shadows, 75% resolution) unless a tier was picked before.
+	var g := get_tree().get_first_node_in_group("graphics")
+	if g and not g.chosen:
+		g.set_tier(0)
