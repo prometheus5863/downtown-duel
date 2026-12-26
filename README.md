@@ -1,7 +1,9 @@
 # Downtown Duel
 
-A small open-world creature-battle demo in Godot 4.7 (Compatibility renderer → runs in the browser).
-Nine connected zones on a looping road network, 61 animated monsters with simple AI, real-time lock-on combat,
+An open-world creature-battle demo in Godot 4.7: Forward+ with ray-traced reflections on desktop, the Compatibility
+renderer in the browser and on phones, from one project.
+Fifteen connected zones on a looping road network, 88 animated monsters with simple AI, real-time lock-on combat,
+41 buildings you can walk into,
 a dressed-up hero whose armor changes how they look.
 
 ## Controls
@@ -11,6 +13,7 @@ a dressed-up hero whose armor changes how they look.
 | Click | Grab mouse for mouse-look (Esc releases) |
 | Mouse | Look around (yaw + pitch) |
 | W A S D | Move (relative to camera) |
+| Shift | Sprint |
 | Space | Dodge roll (i-frames 0.04–0.42 s, 0.7 s cooldown) |
 | LMB / J | Strike — melee, 10 dmg, 0.4 s cooldown (jab/cross combo) |
 | RMB / K | Ember — projectile, 15 dmg, 1.0 s cooldown |
@@ -21,6 +24,7 @@ a dressed-up hero whose armor changes how they look.
 | 1 2 3 4 5 | Party orders: Attack my target · Follow · Hold position · Return · Work (harvest nearby) |
 | H | Controls screen (every control + tips; a welcome card points at it on a new game) |
 | C | Character menu: your hero in 3D, stats, equipment, party and bag (pauses the game) |
+| F2 | Graphics quality (also a button on the controls screen) |
 | F5 / F9 | Save now / reload the last save (the game also autosaves every 2 minutes and when you leave the window) |
 
 **Phone / tablet** (landscape): left thumb = floating joystick, drag anywhere else = camera,
@@ -38,11 +42,31 @@ on-screen STRIKE / EMBER / DODGE / LOCK buttons, TALK appears near monsters/NPCs
 | Neon Bazaar | north-east | Sci-fi market plaza between city towers, **Gadgeteer Vex** (weapons + charms), peaceful critters |
 | Old Quarter | south-west | Medieval houses on modern asphalt streets, **Armorer Brenna** (all armor) |
 | Skyport | south-east | Landing pads in the wilds, **Sky Wyrm boss** (520 HP) |
+| Pebble Hill Quarry | west of Downtown | Minable hill of blocks |
+| Uptown | far north | Second city: towers with lofts, wet streets |
+| Abbey Hollow | far north-west | Hamlet in the red woods around a cauldron |
+| Mirror Lake | far west | Lake with a pier and a boathouse |
+| Stonefields | far south | Boulder field with a second mine |
+| Reactor Flats | far south-east | Glowing reactor between sci-fi halls |
+
+**Every building can be entered**: city buildings have a furnished ground floor and stairs to a loft, medieval houses
+are furnished, doors open by themselves. **12 residents** walk their rounds and chat.
 
 The map is **non-linear**: spokes from Downtown, a ring road that runs through every zone (Training, Lab and the
 Grove got extra gates for it) and diagonal alleys from Downtown's corners to each district — every zone has 2–4 ways in.
-A corner **minimap** shows roads, zones (names appear once visited), monsters and you. **7 treasure chests** hide around
+A corner **minimap** shows roads, zones (names appear once visited), monsters and you. **12 treasure chests** hide around
 the map (coins, XP and gear; gear is equipped if it beats what you wear).
+
+## Graphics
+F2 cycles the quality; the choice is remembered.
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| **Desktop (Forward+)** | FXAA, 77 % scale | + ambient occlusion, soft shadows, subsurface scattering | + indirect light, screen-space reflections, volumetric fog, TAA | + global illumination (SDFGI), **ray-traced reflections** (needs a GPU with ray-tracing pipelines) |
+| **Web / phones (Compatibility)** | no shadows, 75 % scale | | soft sun shadows, glow, grass, MSAA | |
+
+Ground, water, grass and sky are procedural-noise shaders (`shaders/`, noise baked by `tools/make_noise_tex.py`).
+Windows builds: `godot --headless --path . --export-release "Windows" export/windows/DowntownDuel.exe`.
 
 ## RPG systems
 - **Levels & XP** — from defeating *or* sparing monsters; each level +12 max HP, +2 Strike/Ember.

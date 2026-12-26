@@ -41,7 +41,7 @@ little patience. Then they fight beside you.
   hold or gather. Six elements beat each other in a circle, so pick your team well.
 - **Take on the Alphas.** Four crowned bosses rule the wilds. They hit harder once they're angry, and only a
   Mythic treat will ever win one over.
-- **Explore ten connected zones.** A city downtown, a medieval village, a forest grove, ruins swallowed by ivy, a
+- **Explore fifteen connected zones.** A city downtown, a medieval village, a forest grove, ruins swallowed by ivy, a
   sci-fi bazaar, a skyport and more, linked by roads that loop the whole map.
 - **Mine and gather.** Dig into a hill of blocks where ores get richer the deeper you go, chop trees and pick
   berries. Your companions can do the work for you.
@@ -77,7 +77,7 @@ browser or a private window starts a fresh game.
 2. Try armor on before you buy it.
 3. Dig into Pebble Hill Quarry: the deeper you go, the better the ore.
 4. Your party, with their moves, work skills and favourite flavours.
-5. The Neon Bazaar, one of ten connected zones.
+5. The Neon Bazaar, one of fifteen connected zones.
 
 ## Devlog post for launch day (optional)
 **Downtown Duel is playable!** It's an open-world creature adventure in your browser. Befriend creatures with

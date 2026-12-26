@@ -1,7 +1,7 @@
 # Downtown Duel — project notes for Claude Code
 
-Godot **4.7.2**, GDScript, **Compatibility renderer** (must stay exportable to Web).
-Open-world creature-battle demo: 9 zones (ring road + spokes + alleys), 61 monsters, lock-on combat, desktop + touch controls.
+Godot **4.7.2**, GDScript, **two renderers**: Forward+ on desktop, Compatibility on web/phones (must stay exportable to Web).
+Open-world creature-battle demo: 15 zones (ring road + spokes + alleys + outer loop), 88 monsters, 41 enterable buildings, lock-on combat, desktop + touch controls.
 
 ## Layout
 - `scenes/arena.tscn` — **GENERATED** by `tools/gen_world.py`. Do not hand-edit; change the generator and re-run:
@@ -29,13 +29,31 @@ Open-world creature-battle demo: 9 zones (ring road + spokes + alleys), 61 monst
   The FullBody .gltf files are git-ignored: re-running cut_head.py needs the pack zip extracted into assets/characters.
   Hair/eyebrow textures are greyscale — avatar.gd tints MI_Hair_* materials. `T_Ranger_Plate_BaseColor.png` is
   generated (`tools/make_armor_tex.py`); `tools/shrink_textures.py` downscales source PNGs to 1024 px.
-- Asset whitelist: `.gitignore` lists only used assets — regenerate from `python tools/used_assets.py .` after world changes.
+- Asset whitelist: `.gitignore` lists only used assets — run `python tools/used_assets.py . --write` after world changes.
 - Texture imports capped at 1024 px (`process/size_limit`) to keep the web build ~62 MB.
 - Web export preset "Web": scenes filter + `include_filter="scripts/*.gd, data/*.json"` (preloaded scripts and
   JSON read at runtime aren't detected as deps).
 - Input actions: move_*, lock_on, attack_strike (J/LMB), attack_ember (K/RMB), dodge (Space), interact (F), cam_left/right (Q/E).
 - HUD `ZONES` must match the zone centres in gen_world.py (incl. the 4 diagonal districts).
 - No `class_name` globals; scripts are preloaded.
+
+## Graphics, buildings, animation
+- `scripts/graphics.gd` (group "graphics"): quality tiers per renderer, `cycle()` / `set_tier()` / `changed`; stored in
+  `user://graphics.cfg`. Tests and tools set the static `forced_tier`. Compatibility gets its own tonemap and flat ambient.
+- `scripts/rt_reflections.gd`: ray-traced reflections (CompositorEffect, raytracing pipeline). Godot 4.7.2 quirks it works around:
+  hit shaders read zeros from buffers/textures (all lookups are in the raygen shader; the payload only says what was hit), and
+  `blas_create` rejects indexed geometry in RELEASE builds (geometry is un-indexed). Always run the exported exe after touching it.
+  "OpTypeAccelerationStructureKHR is not supported yet" in the log is harmless. New static meshes added at runtime aren't reflected.
+- `scripts/surface_fx.gd` upgrades shared imported materials by name (emissive windows, skin/creature SSS, leaf backlight).
+- Ground is one plane painted by `assets/generated/splat.png` (written by gen_world.py; `road()`, `plane()`, `paint_*`).
+  `assets/generated/detail.png` / `cobble.png` come from `tools/make_noise_tex.py`.
+- Buildings: `building()` / `house()` / `sci_hall()` in gen_world.py → `interior.gd` (group "interior", `contains(p)`),
+  `door.gd` (group "door"). New decoration uses the `deco` random stream; the main stream must not shift (save paths).
+  Water shores collide on layer 3 (mask 4) only, so the camera ignores them.
+- `scripts/hero_anim.gd`: the hero's AnimationTree. Use `act(clip, speed, moving)`, `use(tool)`, `roll`, `die`, `revive`;
+  don't call the AnimationPlayer directly. The body snaps to its facing; only the model turns smoothly.
+- Looks/perf check: `SHOTDIR=<dir> TIER=3 VIEWS=plaza,lake godot --path . -s tools/shots.gd [--rendering-method gl_compatibility]`.
+  Don't start several windowed runs at once when reading fps.
 
 ## Combat model
 - Player: `hp`, `take_damage(amount, dir) -> bool` (false when dodged / i-frames), signals hp_changed/hurt/dodged/died.
@@ -115,6 +133,7 @@ Separate, unrelated: Merkur-targeted slot prototype + RTP simulation (casino stu
 
 ## Testing
 `python tools/run_tests.py` runs every `tests/test_*.gd` headless (PASS/FAIL lines; any engine `ERROR:` fails the run).
+Test files run in parallel, each with its own save file. `test_world.gd` walks through every door and up every staircase.
 Tests use `tests/harness.gd` (`world()`, `ok()`, `eq()`) and a redirected save path. Run them before every commit.
 Single test: `godot --headless --path . -s res://tests/test_save.gd` (SceneTree script).
 Web check per milestone: `godot --headless --path . --export-release "Web" export/web/index.html`, then

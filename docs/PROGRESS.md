@@ -13,11 +13,12 @@ Plan: `docs/PLAN.md`. Spec: `docs/FABLE_BRIEF.md`.
 | Presentation pass (between M3 and M4) | **done** |
 | Phone layout pass + itch.io build | **done** |
 | Bars + controls screen | **done** |
+| Realism pass, bigger map, enterable buildings | **done** |
 | M4 Inventory & crafting | next |
 | M4.5 – M8 | not started |
 
 ## Standing issues
-- **Web build is 86 MB zipped** (149 MB `index.pck` + 39 MB wasm unzipped) after M2. Budget is 120 MB download.
+- **Web build is 90 MB zipped** (155 MB `index.pck` + 39 MB wasm unzipped) after the realism pass. Budget is 120 MB download.
   The character/outfit and district assets added most of it; M3+ assets must be budgeted (see PLAN risks).
 - Asset packs added so far: Kenney Voxel Pack (CC0, block tiles; `assets/voxel/`). The rest of the brief's list is
   fetched when the milestone that needs it starts.
@@ -25,8 +26,31 @@ Plan: `docs/PLAN.md`. Spec: `docs/FABLE_BRIEF.md`.
 ## Web export checks
 | Date | Build | Result |
 |---|---|---|
+| 2026-12-26 | Realism pass | Export OK, pack 155 MB (zip 90 MB), **PACK OK** (88 creatures, 11 resource fields, buildings, residents, shaders). In Chromium the intro flyover was seen rendering; the final build (sky tweak after that) boots with a clean console, but its frames weren't seen because the pane was hidden. |
 | 2026-11-17 | M3 | Export OK, pack 149 MB (zip about 86 MB). `tools/check_pack.gd` run against the exported pack: world loads, 65 creatures, 8 resource fields, mine generated, player model present (**PACK OK**). In Chromium the loading screen clears and the main loop runs with no game errors (only "zero-size framebuffer" WebGL warnings because the browser pane was hidden, so frames weren't visible). A "0.2 MB pack" seen once was a measuring mistake (the export command was piped through `head`, which returned before Godot finished writing). |
 | 2026-11-17 | M0 + M1 + M2 (`eeb024a`) | Export OK with no errors (Godot 4.7.2 templates installed from the official release). In Chromium (browser pane, served from `export/web` on localhost) the engine boots: WebGL 2 / Compatibility, single-threaded, no console errors. The exported `index.pck` also runs 600 frames headless in desktop Godot with zero errors, so every scene, script and `data/*.json` is in the pack. **Not seen:** in-browser gameplay frames (the pane was hidden, so the page didn't render). |
+
+---
+
+## Realism pass, bigger map, enterable buildings (2026-12-26)
+**Done**
+- Desktop renders with Forward+ in four tiers up to Ultra (SDFGI + hardware ray-traced reflections); web and phones keep
+  the Compatibility renderer with two tiers. F2 or the controls screen switches; it steps down by itself when slow.
+- Procedural-noise shaders for ground (roughness, normals, AO, puddles), water, grass and sky; emissive windows, lamps and
+  sci-fi trims; subsurface scattering on skin and creatures (Forward+).
+- Map from 9+1 to 15 zones with an outer road loop: Uptown, Abbey Hollow, Mirror Lake, Stonefields (second mine), Reactor Flats.
+- 41 enterable, furnished buildings with doors; city ones have stairs and a loft. 12 residents, 5 new chests.
+- Hero AnimationTree: idle/walk/jog/sprint blend, attacks on the upper body while running, lean and smooth turns, tools in
+  the hand. Sprint (Shift / full stick). Creatures ease their movement; shopkeepers look at you.
+- Windows export preset.
+
+**Verified:** all tests pass (`test_world.gd` is new, 23 checks). RTX 4060 Laptop at 1280x720: about 120-200 fps on Ultra,
+180-380 fps in Compatibility on the same machine. The exported Windows build starts with ray tracing on and logs no errors.
+Web: see "Web export checks". Not tried: real phones, AMD / Intel GPUs.
+
+**Decisions**
+- Ray tracing can't exist in WebGL, so it's a desktop-only tier rather than a reason to drop the web build.
+- Old saves keep working: every creature, chest and shop kept its node path.
 
 ---
 
