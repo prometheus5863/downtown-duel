@@ -3,7 +3,8 @@ extends RefCounted
 
 const Game := preload("res://scripts/game.gd")
 const SaveGame := preload("res://scripts/save_game.gd")
-const TEST_SAVE := "user://test_save.json"
+const Graphics := preload("res://scripts/graphics.gd")
+static var TEST_SAVE := "user://test_save_%d.json" % OS.get_process_id()      # own file: tests run in parallel
 
 var failed := 0
 var passed := 0
@@ -18,6 +19,7 @@ func _init(t: SceneTree, timeout := 240.0) -> void:
 		t.quit(1))
 	Game.override_path = TEST_SAVE          # never touch the real save
 	Game.load_on_start = false
+	Graphics.forced_tier = 0                # and never the real graphics setting
 	SaveGame.erase(TEST_SAVE)
 
 

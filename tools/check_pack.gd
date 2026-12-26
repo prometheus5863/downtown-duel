@@ -26,6 +26,11 @@ func _init() -> void:
 			fails.append("mine missing or empty")
 		if get_nodes_in_group("resource_field").size() < 5:
 			fails.append("resource fields missing")
+		if get_nodes_in_group("interior").size() < 40 or get_nodes_in_group("townsfolk").is_empty():
+			fails.append("buildings or residents missing")
+		for s in ["ground", "grass", "sky", "water"]:
+			if not ResourceLoader.exists("res://shaders/%s.gdshader" % s):
+				fails.append(s + " shader missing")
 		var p := arena.get_node_or_null("Player")
 		if p == null or p.get("_model") == null:
 			fails.append("player model missing")
@@ -34,4 +39,6 @@ func _init() -> void:
 		print("PACK OK")
 	else:
 		print("PACK FAIL: ", ", ".join(fails))
+	for i in 3:
+		await process_frame
 	quit(0 if fails.is_empty() else 1)

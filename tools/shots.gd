@@ -1,0 +1,61 @@
+extends SceneTree
+## Screenshots and frame times of the running world, for checking looks and performance (needs a window):
+##   SHOTDIR=<dir> TIER=3 VIEWS=plaza,lake godot --path . -s tools/shots.gd [--rendering-method gl_compatibility]
+## Each view puts the player somewhere and points the gameplay camera (yaw, pitch, arm length).
+
+const VIEWS := {
+	"plaza": [Vector3(3, 1.1, 14), 0.5, -0.12, 6.0], "street": [Vector3(18, 1.1, 30), 0.0, -0.1, 6.0],
+	"uptown": [Vector3(0, 1.1, -205), -1.4, -0.12, 6.0], "lake": [Vector3(-180, 1.15, 76), 1.4, -0.12, 6.0],
+	"village": [Vector3(-114, 1.1, -14), 1.2, -0.15, 6.0], "hollow": [Vector3(-206, 1.1, -112), 0.3, -0.12, 6.0],
+	"reactor": [Vector3(202, 1.1, 118), -0.9, -0.1, 6.0], "stones": [Vector3(-35, 1.1, 196), 3.14, -0.1, 6.0],
+	"grove": [Vector3(112, 1.1, 18), -1.5, -0.1, 6.0], "house": [Vector3(-130, 1.1, -36.5), 0.4, -0.25, 3.2],
+	"loft": [Vector3(-36.0, 1.1, -31.5), 0.2, -0.15, 4.0], "face": [Vector3(3, 1.1, 14), 2.6, 0.0, 3.0],
+	"hall": [Vector3(212, 1.1, 88), 0.4, -0.15, 5.0], "air": [Vector3(0, 60, 90), 0.0, -0.5, 6.0],
+	"wilds": [Vector3(-70, 1.1, -160), 0.8, -0.1, 6.0],
+}
+
+
+func _init() -> void:
+	var dir := OS.get_environment("SHOTDIR")
+	var gfx := preload("res://scripts/graphics.gd")
+	gfx.forced_tier = int(OS.get_environment("TIER")) if OS.get_environment("TIER") != "" else 3
+	var game := preload("res://scripts/game.gd")
+	game.override_path = "user://shots_save.json"
+	game.load_on_start = false
+	root.size = Vector2i(1280, 720)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var t0 := Time.get_ticks_msec()
+	var arena: Node = load("res://scenes/arena.tscn").instantiate()
+	root.add_child(arena)
+	print("load+ready ms ", Time.get_ticks_msec() - t0)
+	await process_frame
+	arena.get_node("HUD").hide_title()
+	arena.get_node("IntroCamera")._finish()
+	arena.get_node("Game").flags["seen_controls"] = true
+	arena.get_node("HUD").visible = OS.get_environment("HUD") != ""
+	print("tier: ", arena.get_node("Graphics").label(), "  renderer: ", RenderingServer.get_current_rendering_method())
+	var p: Node = arena.get_node("Player")
+	for i in 60:
+		await process_frame
+	var names := OS.get_environment("VIEWS")
+	for v in (names.split(",") if names != "" else VIEWS.keys()):
+		var d: Array = VIEWS[v]
+		p.global_position = d[0]
+		p.velocity = Vector3.ZERO
+		p.set_physics_process(d[0].y < 20.0)
+		p.cam_pivot.global_position = d[0] + Vector3.UP
+		p.cam_pivot.rotation = Vector3(0, d[1], 0)
+		p.spring_arm.rotation.x = d[2]
+		p.spring_arm.spring_length = d[3]
+		p.regen_rate = 9999.0
+		for i in 45:
+			await process_frame
+		var t := Time.get_ticks_usec()
+		for i in 40:
+			await process_frame
+		var ms := (Time.get_ticks_usec() - t) / 40000.0
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/%s.png" % [dir, v])
+		print("%-8s %6.2f ms  %4d fps   draws %d  tris %dk" % [v, ms, int(1000.0 / ms),
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
+	quit()
