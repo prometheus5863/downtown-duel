@@ -1,5 +1,6 @@
 """Lists every asset file the game actually uses (scenes -> models -> .bin/textures -> .import),
-   plus pack licenses. Used to keep the git repo small.  Run: python tools/used_assets.py ."""
+   plus pack licenses. Used to keep the git repo small.  Run: python tools/used_assets.py .
+   Add --write to replace the asset list in .gitignore."""
 import json, os, re, struct, sys
 P = sys.argv[1] if len(sys.argv) > 1 else "."
 used = set()
@@ -22,5 +23,12 @@ for root, _, files in os.walk(os.path.join(P, "assets")):
         if f.lower().startswith("license") and f.endswith(".txt") and ".gdignore" not in files:
             used.add(os.path.relpath(os.path.join(root, f), P).replace(os.sep, "/"))
 missing = [u for u in used if not os.path.exists(os.path.join(P, u))]
-for u in sorted(used): print(u)
+if "--write" in sys.argv:
+    gi = os.path.join(P, ".gitignore"); s = open(gi, encoding="utf8").read()
+    head, rest = s.split("!assets/**/\n", 1)
+    keep = [l for l in rest.splitlines() if not l.startswith("!assets/")]
+    esc = lambda u: re.sub(r"([\[\]*?])", r"\\\1", u)
+    open(gi, "w", encoding="utf8", newline="\n").write(head + "!assets/**/\n" + "".join(f"!{esc(u)}\n" for u in sorted(used)) + "\n".join(keep) + "\n")
+else:
+    for u in sorted(used): print(u)
 print(f"# {len(used)} files, {sum(os.path.getsize(os.path.join(P,u)) for u in used if u not in missing)//2**20} MB, missing={missing}", file=sys.stderr)
