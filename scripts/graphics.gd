@@ -145,6 +145,7 @@ func apply() -> void:
 		_sun.shadow_blur = 1.4 if tier >= 1 else 1.0
 		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if tier >= 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		_sun.directional_shadow_max_distance = 130.0 if high else 80.0
+		_sun.directional_shadow_pancake_size = 100.0        # towers cast from 60 m away: the default 20 cuts their shadow off near the camera
 		_sun.directional_shadow_blend_splits = high
 		RenderingServer.directional_soft_shadow_filter_set_quality([
 			RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW,
@@ -170,6 +171,7 @@ func apply() -> void:
 		e.adjustment_contrast = 1.0
 		_sun.shadow_enabled = tier > 0
 		_sun.directional_shadow_max_distance = 70.0
+		_sun.directional_shadow_pancake_size = 100.0        # towers cast from 60 m away: the default 20 cuts their shadow off near the camera
 		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		_sun.shadow_blur = 1.5
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
