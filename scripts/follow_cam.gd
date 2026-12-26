@@ -13,7 +13,7 @@ extends Node
 const Graphics := preload("res://scripts/graphics.gd")
 const PATH := "user://camera.cfg"
 
-const HARD_MASK := 1                 # world geometry (creatures share the layer and are skipped by type)
+var hard_mask := 1                   # world geometry (creatures share the layer and are skipped by type); inside a real house: its rooms
 const THIN := 1.1                    # m: colliders narrower than this don't move the camera
 const LENS := Vector2(0.26, 0.18)    # half size of the lens probe
 const MIN_DIST := 0.45
@@ -283,7 +283,7 @@ func _clear_length(from: Vector3, length: float) -> float:
 	out = maxf(out, MIN_DIST)
 	# never stop inside something that was skipped (a trunk, a post): step in front of it
 	var q := PhysicsPointQueryParameters3D.new()
-	q.collision_mask = HARD_MASK
+	q.collision_mask = hard_mask
 	for i in 6:
 		q.position = from + b.z * out
 		var inside := false
@@ -302,7 +302,7 @@ func _space() -> PhysicsDirectSpaceState3D:
 
 ## First thing on the way that should stop the camera; {} if none.
 func _ray(from: Vector3, to: Vector3) -> Dictionary:
-	var q := PhysicsRayQueryParameters3D.create(from, to, HARD_MASK)
+	var q := PhysicsRayQueryParameters3D.create(from, to, hard_mask)
 	for i in 10:
 		q.exclude = _ignore
 		var r := _space().intersect_ray(q)

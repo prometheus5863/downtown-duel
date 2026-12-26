@@ -10,7 +10,10 @@ for scn in ("scenes/arena.tscn", "scenes/player.tscn"):
 for root, _, files in os.walk(os.path.join(P, "scripts")):          # preload("res://assets/...") in scripts
     for f in files:
         if f.endswith(".gd"):
-            used.update(re.findall(r'"res://(assets/[^"%]+\.\w+)"', open(os.path.join(root, f), encoding="utf8").read()))
+            src = open(os.path.join(root, f), encoding="utf8").read()
+            used.update(re.findall(r'"res://(assets/[^"%]+\.\w+)"', src))
+            for pack, name in re.findall(r'"(Big|Blob|Flying)/(\w+)"', src):                                  # species ids (scripts/twin/wild.gd)
+                if os.path.exists(os.path.join(P, f"assets/monsters/{pack}/glTF/{name}.gltf")): used.add(f"assets/monsters/{pack}/glTF/{name}.gltf")
 for rel in list(used):
     d = os.path.dirname(rel)
     if rel.endswith(".gltf"):

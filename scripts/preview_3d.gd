@@ -71,7 +71,10 @@ func show_look(armor_id := "") -> void:
 		return
 	var m: Node3D = player.model_scene.instantiate()
 	_turn.add_child(m)
-	Avatar.dress(m, player.look_for(armor_id if armor_id != "" else player.gear.armor))
+	if player.dresser.is_valid():
+		player.dresser.call(m)
+	else:
+		Avatar.dress(m, player.look_for(armor_id if armor_id != "" else player.gear.armor))
 	_loop(m, ["Idle"])
 	_frame(1.85)
 

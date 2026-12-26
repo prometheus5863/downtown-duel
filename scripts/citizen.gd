@@ -17,6 +17,9 @@ var rig: PackedScene
 var look := {}
 var talking := false
 var display_name := ""
+var still := false                                 ## at home: stays where they are
+var rest := "Idle"                                 ## what they do between talks when at home
+var place: Node3D                                  ## the house they're in (real-size map)
 
 var _p := {}
 var _model: Node3D
@@ -24,6 +27,7 @@ var _anim: AnimationPlayer
 var _tag: Label3D
 var _v := Vector3.ZERO
 var _goal := Vector3.ZERO
+var _path := PackedVector2Array()                  ## corners on the way there (real-size map)
 var _why := ""
 var _wait := 0.0
 var _stuck := 0.0
@@ -45,7 +49,10 @@ func _ready() -> void:
 	display_name = _p.name
 	_model = rig.instantiate()
 	add_child(_model)
-	Avatar.dress(_model, look)
+	if crowd and crowd.dresser.is_valid():
+		crowd.dresser.call(_model, _p, _age)
+	else:
+		Avatar.dress(_model, look)
 	for ap in _model.find_children("*", "AnimationPlayer", true, false):
 		_anim = ap
 	var grown := clampf(0.42 + _age * 0.034, 0.5, 1.0)
@@ -61,7 +68,7 @@ func _ready() -> void:
 	_tag.visibility_range_end = 22.0
 	add_child(_tag)
 	update_tag()
-	_play("Idle")
+	_play(rest)
 	if _anim:
 		_anim.seek(randf(), true)
 
@@ -75,13 +82,19 @@ func update_tag() -> void:
 		_tag.modulate = Color(0.4, 0.95, 1.0)
 
 
+func _exit_tree() -> void:
+	if still and crowd and crowd.home.get(id) == self:
+		crowd.home.erase(id)
+
+
 func leave() -> void:
-	Avatar.undress(_model)                           # drops the tinted materials before the meshes go
+	if not crowd.dresser.is_valid():
+		Avatar.undress(_model)                       # drops the tinted materials before the meshes go
 	queue_free()
 
 
 func _town() -> Dictionary:
-	return world.sim.towns[_p.town]
+	return world.spot(_p.town)
 
 
 func _ground(at: Vector2) -> Vector3:
@@ -132,6 +145,7 @@ func _decide() -> void:
 	var i := Minds.choose(world.sim, _p, forces, 420 + _roll * 13)
 	_goal = _ground(spots[i])
 	_why = why[i]
+	_path = crowd.router.call(Vector2(global_position.x, global_position.z), spots[i]) if crowd.router.is_valid() else PackedVector2Array()
 	_stuck = 0.0
 
 
@@ -144,8 +158,9 @@ func _process(delta: float) -> void:
 		_anim.active = d2 < 55.0 * 55.0
 	if not near:
 		return
-	if talking:
-		_turn(to_player, delta * 6.0)
+	if talking or still:
+		if d2 < 9.0 and not rest.begins_with("Sitting"):
+			_turn(to_player, delta * (6.0 if talking else 3.0))
 		return
 	if _wait > 0.0:
 		_wait -= delta
@@ -160,8 +175,14 @@ func _process(delta: float) -> void:
 		_wait = 0.2 + fposmod(id * 0.37, 2.0)
 		return
 	var to := _goal - global_position
+	while not _path.is_empty():                       # along the streets, corner by corner
+		to = Vector3(_path[0].x, 0, _path[0].y) - global_position
+		if Vector2(to.x, to.z).length() > 1.0:
+			break
+		_path.remove_at(0)
+		to = _goal - global_position
 	to.y = 0.0
-	if to.length() < 0.9:
+	if _path.is_empty() and to.length() < 0.9:
 		_arrived()
 		return
 	var f := to.normalized()
@@ -273,7 +294,7 @@ func can_interact() -> bool:
 func talk_begin() -> Dictionary:
 	talking = true
 	_asked = false
-	_play("Idle_Talking")
+	_play("Idle_Talking" if rest == "Idle" else "Sitting_Talking")
 	var sim = world.sim
 	var hello := ""
 	var st: float = sim.standing(_p.town) + float(_p.k) * 0.5
@@ -296,7 +317,7 @@ func _voice() -> String:
 func talk_end(_r: String) -> void:
 	talking = false
 	_wait = 1.0
-	_play("Idle")
+	_play(rest)
 	update_tag()
 
 

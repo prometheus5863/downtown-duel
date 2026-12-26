@@ -112,6 +112,8 @@ var _indoor_t := 0.0
 var _jab := false
 var _model: Node3D
 var _parts := {}                        # wardrobe basename -> resource
+var dresser: Callable                   ## the real-size map dresses the hero itself
+var riding: Node3D = null               ## a vehicle of the real-size map (scripts/twin/vehicle.gd) while driving it
 
 
 func _ready() -> void:
@@ -236,6 +238,15 @@ func _physics_process(delta: float) -> void:
 	for k in cooldowns:
 		cooldowns[k] = maxf(cooldowns[k] - delta, 0.0)
 	_tool_cd = maxf(_tool_cd - delta, 0.0)
+
+	if riding:
+		riding.drive(delta, can_control and alive)
+		global_position = riding.seat()
+		velocity = riding.velocity
+		rotation.y = riding.rotation.y
+		_queued_attack = ""
+		rig.tick()
+		return
 
 	# Drop lock if the target died / was removed.
 	if locked and not _target_alive():
@@ -477,7 +488,7 @@ func equip(id: String) -> void:
 
 ## Re-dress the character for the equipped armor.
 func refresh_look() -> void:
-	if _model == null:
+	if _model == null or dresser.is_valid():
 		return
 	Avatar.dress(_model, look_for(gear.armor))
 

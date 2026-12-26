@@ -19,6 +19,9 @@ var player: Node
 var world: Node
 var is_open := false
 var tab := "map"
+var action := "atlas"
+var key := "M"
+var hidden: Array = []                             ## pages left out (the real-size map has its own map)
 
 var _root: Control
 var _panel: PanelContainer
@@ -63,6 +66,7 @@ func _ready() -> void:
 		var b := UI.button(TABS[i][1], UI.TEAL, str(i + 1), 18)
 		b.custom_minimum_size = Vector2(104, 44)
 		b.pressed.connect(show_tab.bind(TABS[i][0]))
+		b.visible = not TABS[i][0] in hidden
 		bar.add_child(b)
 		_tabs[TABS[i][0]] = b
 	_title = UI.label("", 18, UI.GOLD)
@@ -70,7 +74,7 @@ func _ready() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_title.clip_text = true
 	bar.add_child(_title)
-	var x := UI.button("Close", UI.DIM, "M", 18)
+	var x := UI.button("Close", UI.DIM, key, 18)
 	x.custom_minimum_size = Vector2(110, 44)
 	x.pressed.connect(close)
 	bar.add_child(x)
@@ -94,14 +98,15 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _veil.visible:
 		return
-	if event.is_action_pressed("atlas") or (is_open and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
+	if event.is_action_pressed(action) or (is_open and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
 		get_viewport().set_input_as_handled()
 		if is_open:
 			close()
 		else:
 			open()
 	elif is_open and event is InputEventKey and event.pressed and not event.echo and event.keycode >= KEY_1 and event.keycode <= KEY_5:
-		show_tab(TABS[event.keycode - KEY_1][0])
+		if not TABS[event.keycode - KEY_1][0] in hidden:
+			show_tab(TABS[event.keycode - KEY_1][0])
 
 
 func open() -> void:

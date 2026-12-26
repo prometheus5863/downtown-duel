@@ -13,10 +13,13 @@ const Citizen := preload("res://scripts/citizen.gd")
 @export var cloth_f: Array[Texture2D] = []
 
 var limit := 12
+var dresser: Callable                              ## real-size map: func(model, person, age) puts everyday clothes on them
+var router: Callable                               ## real-size map: func(from, to) -> corners of the way along the streets
 var _world: Node
 var _player: Node3D
 var _land: Node
 var _town := ""
+var home := {}                                     ## people at home while the player is in their house (real-size map): id -> citizen
 var _out := {}                                     ## person id -> citizen
 var _todo: Array = []
 var _t := 0.0
@@ -71,7 +74,7 @@ func refresh() -> void:
 	var list := []
 	for id in sim.folk(_town):
 		var p: Dictionary = sim.s.people[id]
-		if sim.age_of(p) < 5:
+		if sim.age_of(p) < 5 or home.has(id):
 			continue
 		var v: float = sim.rnd(id, 400)
 		if _out.has(id):
@@ -95,6 +98,13 @@ func refresh() -> void:
 	_todo = want.keys().filter(func(id): return not _out.has(id))
 
 
+## Somebody goes home: off the street.
+func call_in(id: int) -> void:
+	_todo.erase(id)
+	if _out.has(id):
+		_remove(id)
+
+
 func _remove(id: int) -> void:
 	_out[id].leave()
 	_out.erase(id)
@@ -110,7 +120,7 @@ func _spawn(id: int) -> void:
 	c.land = _land
 	c.player = _player
 	c.rig = rig
-	c.look = look_of(_world.sim, _world.sim.s.people[id])
+	c.look = look_of(_world.sim, _world.sim.s.people[id]) if not dresser.is_valid() else {}
 	add_child(c)
 	var at := c.start_spot() as Vector3
 	c.global_position = at

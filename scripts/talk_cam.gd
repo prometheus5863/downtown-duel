@@ -87,6 +87,10 @@ func _shot(s: Node3D, close: bool) -> Transform3D:
 		eye = s.global_position - fwd * (1.0 + size * 0.9) + right * (0.4 + size * 0.3) + Vector3.UP * (size * 0.6 + 0.4)
 	else:                                             # everyone else / normal framing: over the hero's right shoulder
 		eye = player.global_position - fwd * 1.9 + right * 1.05 + Vector3.UP * (1.3 + size * 0.2)
+	var from := player.global_position + Vector3.UP * 0.6                       # not behind a wall
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, eye, player.rig.hard_mask))
+	if hit:
+		eye = from.lerp(hit.position, 0.86)
 	var aim := head + right * ((size * 0.2 + 0.2) if close else (size * 0.35 + 0.35))
 	var t := Transform3D(Basis.IDENTITY, eye)
 	return t.looking_at(aim, Vector3.UP)

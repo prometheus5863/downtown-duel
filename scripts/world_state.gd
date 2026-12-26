@@ -25,6 +25,8 @@ var clock := 0.0
 var tracked := 0                                  ## a person the player is looking for (shown on the minimap)
 var hop := {}                                     ## while travelling ahead: {left, total}
 var player: Node3D
+var pace := 1.0                                   ## months pass this many times slower than MONTH
+var spots := {}                                   ## where the towns stand on the real-size map (data/twin/towns.json); empty = where the simulation has them
 
 var _queue: Array = []
 var _base_sky := {}
@@ -58,8 +60,8 @@ func _process(delta: float) -> void:
 		return
 	if _queue.is_empty():
 		clock += delta
-		if clock >= MONTH:
-			clock -= MONTH
+		if clock >= MONTH * pace:
+			clock -= MONTH * pace
 			for w in [sim, shadow]:
 				w.begin()
 				for part in Sim.PARTS:
@@ -102,11 +104,16 @@ func skip_months(n: int) -> void:
 
 # ------------------------------------------------------------------ places
 
+## position, streets and houses of a town on the map being played
+func spot(t: String) -> Dictionary:
+	return spots.get(t, sim.towns[t])
+
+
 func town_at(pos: Vector3, margin := 20.0) -> String:
 	var best := ""
 	var d := 1e9
-	for t in sim.towns:
-		var T: Dictionary = sim.towns[t]
+	for t in (sim.towns if spots.is_empty() else spots):
+		var T: Dictionary = spot(t)
 		var k := Vector2(pos.x - T.pos[0], pos.z - T.pos[1]).length() - float(T.r)
 		if k < d:
 			d = k
@@ -167,7 +174,7 @@ func sell(t: String, g: String, n := 1) -> String:
 # ------------------------------------------------------------------ deals: a price, a clock and somebody's temper
 
 func seconds_left(d: Dictionary) -> float:
-	return (int(d.until) - int(sim.s.month)) * MONTH - clock
+	return (int(d.until) - int(sim.s.month)) * MONTH * pace - clock
 
 
 func deals_at(t: String) -> Array:

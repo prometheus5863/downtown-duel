@@ -401,6 +401,10 @@ assets/**
 !assets/generated/detail.png.import
 !assets/generated/land.png
 !assets/generated/land.png.import
+!assets/generated/leaves.png
+!assets/generated/leaves.png.import
+!assets/generated/shop_signs.png
+!assets/generated/shop_signs.png.import
 !assets/generated/splat.png
 !assets/generated/splat.png.import
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/License_Standard.txt
@@ -867,6 +871,12 @@ assets/**
 !assets/outfits/T_Regular_Male_Normal.png.import
 !assets/outfits/T_Regular_Male_Roughness.png
 !assets/outfits/T_Regular_Male_Roughness.png.import
+!assets/people/man.bin
+!assets/people/man.gltf
+!assets/people/man.gltf.import
+!assets/people/woman.bin
+!assets/people/woman.gltf
+!assets/people/woman.gltf.import
 !assets/stylized-nature/License_Standard.txt
 !assets/stylized-nature/glTF/Bark_DeadTree.png
 !assets/stylized-nature/glTF/Bark_DeadTree.png.import
@@ -1065,3 +1075,6 @@ assets/**
 
 # obsolete
 tools/gen_city.py
+
+# downloaded map data (sources: docs/WORLD.md)
+geo_raw/

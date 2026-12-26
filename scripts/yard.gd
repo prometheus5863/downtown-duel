@@ -62,7 +62,7 @@ func _show() -> Dictionary:
 				var p: Dictionary = sim.s.people[w]
 				lines.append("%s, %d · %s" % [p.name, sim.age_of(p), sim.jobs[p.job].name if p.job != "" else "child" if sim.age_of(p) < 16 else "retired"])
 		lines.append("")
-	var per := 6
+	var per := 6 if h.who.size() < 3 else 4
 	var items: Array = h.items.duplicate()
 	items.sort_custom(func(a, b): return int(a[3] != "") > int(b[3] != ""))        # the ones with a story first
 	for it in items.slice(_page * per, _page * per + per):
