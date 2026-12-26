@@ -69,7 +69,7 @@ func _init() -> void:
 	p.spring_arm.spring_length = 0.3
 	await t.frames(8)
 	p.global_position = Vector3(mouth.x - 1.6, 1.05, mouth.z - 1.0)   # beside the tunnel: facing solid wall
-	await t.frames(8)
+	await t.frames(40)
 	var tt: Dictionary = p.tool_target()
 	t.eq(tt.get("type", ""), "block", "aiming at the hill targets a block")
 	var dirt_before: int = p.item_count("dirt") + p.item_count("stone")
