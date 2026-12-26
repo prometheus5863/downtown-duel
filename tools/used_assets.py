@@ -7,6 +7,10 @@ used = set()
 for scn in ("scenes/arena.tscn", "scenes/player.tscn"):
     for m in re.finditer(r'path="res://(assets/[^"]+)"', open(os.path.join(P, scn)).read()):
         used.add(m.group(1))
+for root, _, files in os.walk(os.path.join(P, "scripts")):          # preload("res://assets/...") in scripts
+    for f in files:
+        if f.endswith(".gd"):
+            used.update(re.findall(r'"res://(assets/[^"%]+\.\w+)"', open(os.path.join(root, f), encoding="utf8").read()))
 for rel in list(used):
     d = os.path.dirname(rel)
     if rel.endswith(".gltf"):

@@ -137,5 +137,272 @@
   "respawn": 75,
   "skill": "gathering",
   "collider": null
+ },
+ "limestone": {
+  "name": "Limestone",
+  "model": "assets/stylized-nature/glTF/Rock_Medium_2.gltf",
+  "tool": "pick",
+  "tier": 1,
+  "hits": 4,
+  "drops": {
+   "limestone": [
+    2,
+    3
+   ]
+  },
+  "respawn": 120,
+  "skill": "mining",
+  "collider": [
+   1.8,
+   1.4,
+   1.8
+  ],
+  "tint": "f4ecd8"
+ },
+ "silver_vein": {
+  "name": "Silver Vein",
+  "model": "assets/stylized-nature/glTF/Rock_Medium_1.gltf",
+  "tool": "pick",
+  "tier": 4,
+  "hits": 5,
+  "drops": {
+   "silver_ore": [
+    1,
+    2
+   ],
+   "stone": [
+    1,
+    1
+   ]
+  },
+  "respawn": 220,
+  "skill": "mining",
+  "collider": [
+   1.8,
+   1.4,
+   1.8
+  ],
+  "tint": "dfe8ff"
+ },
+ "gold_vein": {
+  "name": "Gold Gravel",
+  "model": "assets/stylized-nature/glTF/Rock_Medium_3.gltf",
+  "tool": "pick",
+  "tier": 3,
+  "hits": 5,
+  "drops": {
+   "gold_ore": [
+    1,
+    1
+   ],
+   "stone": [
+    1,
+    1
+   ]
+  },
+  "respawn": 260,
+  "skill": "mining",
+  "collider": [
+   1.8,
+   1.4,
+   1.8
+  ],
+  "tint": "f0c840"
+ },
+ "crystal_vein": {
+  "name": "Crystal Outcrop",
+  "model": "assets/stylized-nature/glTF/Rock_Medium_1.gltf",
+  "tool": "pick",
+  "tier": 5,
+  "hits": 6,
+  "drops": {
+   "crystal": [
+    1,
+    1
+   ]
+  },
+  "respawn": 320,
+  "skill": "mining",
+  "collider": [
+   1.8,
+   1.4,
+   1.8
+  ],
+  "tint": "70e8ff"
+ },
+ "sal_tree": {
+  "name": "Sal Tree",
+  "model": "assets/stylized-nature/glTF/CommonTree_5.gltf",
+  "tool": "axe",
+  "tier": 1,
+  "hits": 5,
+  "drops": {
+   "wood": [
+    3,
+    5
+   ]
+  },
+  "respawn": 150,
+  "skill": "lumber",
+  "collider": [
+   0.8,
+   4,
+   0.8
+  ],
+  "scale": 1.25
+ },
+ "wheat": {
+  "name": "Wheat",
+  "model": "assets/stylized-nature/glTF/Grass_Wispy_Tall.gltf",
+  "tool": "hand",
+  "tier": 0,
+  "hits": 1,
+  "drops": {
+   "wheat": [
+    2,
+    4
+   ]
+  },
+  "respawn": 70,
+  "skill": "gathering",
+  "collider": null,
+  "tint": "ffe070",
+  "scale": 0.8
+ },
+ "paddy": {
+  "name": "Rice Paddy",
+  "model": "assets/stylized-nature/glTF/Grass_Wispy_Tall.gltf",
+  "tool": "hand",
+  "tier": 0,
+  "hits": 1,
+  "drops": {
+   "rice": [
+    2,
+    4
+   ]
+  },
+  "respawn": 70,
+  "skill": "gathering",
+  "collider": null,
+  "tint": "a8e060",
+  "scale": 0.55
+ },
+ "cane": {
+  "name": "Sugar Cane",
+  "model": "assets/stylized-nature/glTF/Grass_Wispy_Tall.gltf",
+  "tool": "hand",
+  "tier": 0,
+  "hits": 1,
+  "drops": {
+   "sugarcane": [
+    2,
+    4
+   ]
+  },
+  "respawn": 70,
+  "skill": "gathering",
+  "collider": null,
+  "tint": "90c850",
+  "scale": 1.5
+ },
+ "vegetables": {
+  "name": "Vegetables",
+  "model": "assets/stylized-nature/glTF/Plant_1.gltf",
+  "tool": "hand",
+  "tier": 0,
+  "hits": 1,
+  "drops": {
+   "vegetables": [
+    2,
+    4
+   ]
+  },
+  "respawn": 70,
+  "skill": "gathering",
+  "collider": null,
+  "scale": 0.7
+ },
+ "mango_tree": {
+  "name": "Mango Tree",
+  "model": "assets/stylized-nature/glTF/CommonTree_1.gltf",
+  "tool": "hand",
+  "tier": 0,
+  "hits": 1,
+  "drops": {
+   "mango": [
+    2,
+    4
+   ]
+  },
+  "respawn": 110,
+  "skill": "gathering",
+  "collider": [
+   0.8,
+   4,
+   0.8
+  ],
+  "tint": "fff0a0",
+  "scale": 0.65
+ },
+ "litchi_tree": {
+  "name": "Litchi Tree",
+  "model": "assets/stylized-nature/glTF/CommonTree_4.gltf",
+  "tool": "hand",
+  "tier": 0,
+  "hits": 1,
+  "drops": {
+   "litchi": [
+    2,
+    4
+   ]
+  },
+  "respawn": 110,
+  "skill": "gathering",
+  "collider": [
+   0.8,
+   4,
+   0.8
+  ],
+  "tint": "ffc0b0",
+  "scale": 0.65
+ },
+ "apple_tree": {
+  "name": "Apple Tree",
+  "model": "assets/stylized-nature/glTF/CommonTree_2.gltf",
+  "tool": "hand",
+  "tier": 0,
+  "hits": 1,
+  "drops": {
+   "apple": [
+    2,
+    4
+   ]
+  },
+  "respawn": 110,
+  "skill": "gathering",
+  "collider": [
+   0.8,
+   4,
+   0.8
+  ],
+  "tint": "ffd8c0",
+  "scale": 0.65
+ },
+ "fish_trap": {
+  "name": "Fish Trap",
+  "model": "assets/stylized-nature/glTF/Plant_7_Big.gltf",
+  "tool": "hand",
+  "tier": 0,
+  "hits": 1,
+  "drops": {
+   "fish": [
+    1,
+    3
+   ]
+  },
+  "respawn": 80,
+  "skill": "gathering",
+  "collider": null,
+  "scale": 1.4
  }
 }

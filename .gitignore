@@ -73,6 +73,12 @@ assets/**
 !assets/characters/T_Superhero_Male_Normal.png.import
 !assets/characters/T_Superhero_Male_Roughness.png
 !assets/characters/T_Superhero_Male_Roughness.png.import
+!assets/city/Exports/glTF (Godot)/Brick_RedWhite_DoubleWindow.bin
+!assets/city/Exports/glTF (Godot)/Brick_RedWhite_DoubleWindow.gltf
+!assets/city/Exports/glTF (Godot)/Brick_RedWhite_DoubleWindow.gltf.import
+!assets/city/Exports/glTF (Godot)/Brick_Window_CurvedDouble.bin
+!assets/city/Exports/glTF (Godot)/Brick_Window_CurvedDouble.gltf
+!assets/city/Exports/glTF (Godot)/Brick_Window_CurvedDouble.gltf.import
 !assets/city/Exports/glTF (Godot)/Building_Large_2.bin
 !assets/city/Exports/glTF (Godot)/Building_Large_2.gltf
 !assets/city/Exports/glTF (Godot)/Building_Large_2.gltf.import
@@ -91,6 +97,9 @@ assets/**
 !assets/city/Exports/glTF (Godot)/Door_1.bin
 !assets/city/Exports/glTF (Godot)/Door_1.gltf
 !assets/city/Exports/glTF (Godot)/Door_1.gltf.import
+!assets/city/Exports/glTF (Godot)/Metal_Window.bin
+!assets/city/Exports/glTF (Godot)/Metal_Window.gltf
+!assets/city/Exports/glTF (Godot)/Metal_Window.gltf.import
 !assets/city/Exports/glTF (Godot)/Prop_Bollard.bin
 !assets/city/Exports/glTF (Godot)/Prop_Bollard.gltf
 !assets/city/Exports/glTF (Godot)/Prop_Bollard.gltf.import
@@ -314,6 +323,9 @@ assets/**
 !assets/fantasy-props/Exports/glTF/Table_Plate.bin
 !assets/fantasy-props/Exports/glTF/Table_Plate.gltf
 !assets/fantasy-props/Exports/glTF/Table_Plate.gltf.import
+!assets/fantasy-props/Exports/glTF/Torch_Metal.bin
+!assets/fantasy-props/Exports/glTF/Torch_Metal.gltf
+!assets/fantasy-props/Exports/glTF/Torch_Metal.gltf.import
 !assets/fantasy-props/Exports/glTF/Vase_2.bin
 !assets/fantasy-props/Exports/glTF/Vase_2.gltf
 !assets/fantasy-props/Exports/glTF/Vase_2.gltf.import
@@ -330,10 +342,14 @@ assets/**
 !assets/fantasy-props/Exports/glTF/Workbench_Drawers.gltf
 !assets/fantasy-props/Exports/glTF/Workbench_Drawers.gltf.import
 !assets/fantasy-props/License_Standard.txt
+!assets/generated/atlas.png
+!assets/generated/atlas.png.import
 !assets/generated/cobble.png
 !assets/generated/cobble.png.import
 !assets/generated/detail.png
 !assets/generated/detail.png.import
+!assets/generated/land.png
+!assets/generated/land.png.import
 !assets/generated/splat.png
 !assets/generated/splat.png.import
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/License_Standard.txt
@@ -370,6 +386,9 @@ assets/**
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_Chimney.bin
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_Chimney.gltf
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_Chimney.gltf.import
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_ExteriorBorder_Straight1.bin
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_ExteriorBorder_Straight1.gltf
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_ExteriorBorder_Straight1.gltf.import
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_MetalFence_Ornament.bin
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_MetalFence_Ornament.gltf
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_MetalFence_Ornament.gltf.import
@@ -397,12 +416,18 @@ assets/**
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_Front_Brick8.bin
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_Front_Brick8.gltf
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_Front_Brick8.gltf.import
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_Log.bin
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_Log.gltf
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_Log.gltf.import
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_6x6.bin
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_6x6.gltf
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_6x6.gltf.import
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_6x8.bin
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_6x8.gltf
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_6x8.gltf.import
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_8x10.bin
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_8x10.gltf
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_8x10.gltf.import
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_8x12.bin
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_8x12.gltf
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Roof_RoundTiles_8x12.gltf.import
@@ -665,6 +690,8 @@ assets/**
 !assets/monsters/Blob/glTF/Alien.gltf.import
 !assets/monsters/Blob/glTF/Birb.gltf
 !assets/monsters/Blob/glTF/Birb.gltf.import
+!assets/monsters/Blob/glTF/Cactoro.gltf
+!assets/monsters/Blob/glTF/Cactoro.gltf.import
 !assets/monsters/Blob/glTF/Cat.gltf
 !assets/monsters/Blob/glTF/Cat.gltf.import
 !assets/monsters/Blob/glTF/Chicken.gltf
@@ -721,6 +748,8 @@ assets/**
 !assets/monsters/Flying/glTF/Goleling_Evolved.gltf.import
 !assets/monsters/Flying/glTF/Hywirl.gltf
 !assets/monsters/Flying/glTF/Hywirl.gltf.import
+!assets/monsters/Flying/glTF/Pigeon.gltf
+!assets/monsters/Flying/glTF/Pigeon.gltf.import
 !assets/monsters/Flying/glTF/Squidle.gltf
 !assets/monsters/Flying/glTF/Squidle.gltf.import
 !assets/monsters/Flying/glTF/Tribal.gltf
@@ -886,9 +915,15 @@ assets/**
 !assets/stylized-nature/glTF/Pine_5.bin
 !assets/stylized-nature/glTF/Pine_5.gltf
 !assets/stylized-nature/glTF/Pine_5.gltf.import
+!assets/stylized-nature/glTF/Plant_1.bin
+!assets/stylized-nature/glTF/Plant_1.gltf
+!assets/stylized-nature/glTF/Plant_1.gltf.import
 !assets/stylized-nature/glTF/Plant_1_Big.bin
 !assets/stylized-nature/glTF/Plant_1_Big.gltf
 !assets/stylized-nature/glTF/Plant_1_Big.gltf.import
+!assets/stylized-nature/glTF/Plant_7.bin
+!assets/stylized-nature/glTF/Plant_7.gltf
+!assets/stylized-nature/glTF/Plant_7.gltf.import
 !assets/stylized-nature/glTF/Plant_7_Big.bin
 !assets/stylized-nature/glTF/Plant_7_Big.gltf
 !assets/stylized-nature/glTF/Plant_7_Big.gltf.import

@@ -25,7 +25,7 @@ func walk(from: Vector3, to: Vector3) -> Vector3:
 		left.y = 0.0
 		if left.length() < 0.1:
 			break
-		fall = 0.0 if p.is_on_floor() else fall - 0.33
+		fall = -1.0 if p.is_on_floor() else fall - 0.33        # pressed to the ground, or a slope stops it
 		p.velocity = left.normalized() * 6.0 + Vector3.UP * fall
 		p.move_and_slide()
 	return p.global_position
@@ -36,6 +36,7 @@ func _run() -> void:
 	p = arena.get_node("Player")
 	var hud: Node = arena.get_node("HUD")
 	var gfx: Node = arena.get_node("Graphics")
+	var land: Node = get_first_node_in_group("terrain")
 
 	# ---- buildings
 	p.set_physics_process(false)
@@ -44,6 +45,7 @@ func _run() -> void:
 	var doors := get_nodes_in_group("door")
 	var shut: Array[String] = []
 	var no_door := 0
+	await physics_frame                            # move_and_slide takes the step of the frame it is called in
 	for i in get_nodes_in_group("interior"):
 		var mine: Node3D = null
 		for d in doors:
@@ -52,7 +54,9 @@ func _run() -> void:
 		if mine:
 			var gap: Vector3 = mine.to_global(mine.opening) + Vector3.UP * 1.1
 			var out: Vector3 = mine.global_basis.z
-			var at := walk(gap + out * 4.0 - Vector3.UP * (gap.y - 1.1), gap - out * 1.6)
+			var from := gap + out * 4.0
+			from.y = land.height_at(from.x, from.z) + 1.1       # hill towns stand on plateaus
+			var at := walk(from, gap - out * 1.6)
 			if not i.contains(at) or (at - gap).dot(-out) < 0.8:
 				shut.append("%s at %s: got to %s" % [i.get_path(), gap, at])
 		else:                                      # open halls: some way out from the middle
@@ -65,6 +69,12 @@ func _run() -> void:
 			if not found:
 				shut.append("%s has no way out" % i.get_path())
 	t.ok(get_nodes_in_group("interior").size() >= 40, "the map has enterable buildings", str(get_nodes_in_group("interior").size()))
+	var inside := get_nodes_in_group("interior")
+	for a in inside.size():
+		for b in range(a + 1, inside.size()):
+			var gap2 := Vector2(inside[a].center.x - inside[b].center.x, inside[a].center.z - inside[b].center.z).length()
+			if gap2 < minf(inside[a].half.x, inside[a].half.z) + minf(inside[b].half.x, inside[b].half.z):
+				shut.append("%s overlaps %s" % [inside[a].get_path(), inside[b].get_path()])
 	t.ok(shut.is_empty(), "every building can be walked into", "\n".join(shut))
 	print("     (%d interiors, %d without a door leaf)" % [get_nodes_in_group("interior").size(), no_door])
 	var stuck: Array[String] = []
@@ -97,8 +107,23 @@ func _run() -> void:
 	await create_timer(0.5).timeout
 	t.ok(not door.is_open, "and closes behind them")
 
+	# ---- the land
+	t.ok(land.height_at(-235, -420) > 30.0 and land.height_at(0, 0) == 0.0 and land.height_at(-60, 306) == 0.0, "Nainital is up in the hills, Haldwani and the farm on the plain")
+	await physics_frame                            # move_and_slide takes the step of the frame it is called in
+	p.collision_mask = 1
+	var up := walk(Vector3(-45, land.height_at(-45, -300) + 1.2, -300), Vector3(-120, 0, -335))
+	t.ok(Vector2(up.x + 120, up.z + 335).length() < 1.0 and absf(up.y - 1.0 - land.height_at(up.x, up.z)) < 0.5, "the hill road can be walked", str(up))
+	p.collision_mask = mask
+	var kinds := {}
+	for f in get_nodes_in_group("resource_field"):
+		kinds[f.kind] = true
+		for q in f.points:
+			if absf(land.height_at(q.x, q.z) - q.y) > 0.35:
+				t.ok(false, "deposits stand on the ground", "%s %s" % [f.get_path(), q])
+	t.ok(kinds.size() >= 18, "eighteen kinds of resource on the map", str(kinds.size()))
+
 	# ---- map
-	t.eq(hud.ZONES.size(), 15, "fifteen zones on the map")
+	t.eq(hud.ZONES.size(), 22, "twenty-two zones on the map")
 	var bare: Array[String] = []
 	for z in hud.ZONES:
 		var near := 0

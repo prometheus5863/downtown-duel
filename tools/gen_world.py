@@ -7,13 +7,16 @@
    Every building is enterable: walls with a door gap, doors that open, furniture, city lofts with a staircase.
    Run:  python3 tools/gen_world.py <project_dir>
    Edit the zone sections below and re-run instead of hand-placing nodes."""
-import sys, json, math, random, struct, os
+import sys, json, math, random, struct, os, re, zlib, base64
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 P = sys.argv[1]
+sys.path.insert(0, os.path.join(P, "tools"))
+import terrain as TR
 random.seed(7)
 deco = random.Random(21)        # for everything added later: keeps the original layout (and save paths) stable
-WORLD = 270                     # half-size of the walkable square (minimap.gd WORLD must match)
+WORLD = 570                     # half-size of the walkable square (must match terrain.py)
+OLD_WORLD = 270                 # half-size of the original map; its layout and random streams must not change
 
 A = "assets/"
 CITY = A + "city/Exports/glTF (Godot)/"
@@ -47,17 +50,21 @@ def bounds(rel):
     _bcache[rel] = (mn, mx); return mn, mx
 
 ext, subs, nodes = [], [], []
+_ext, _subs = {}, set()
 def ext_id(rel, typ="PackedScene"):
-    for rid, r, t in ext:
-        if r == rel: return rid
-    rid = f"e{len(ext)}"; ext.append((rid, rel, typ)); return rid
+    if rel not in _ext: _ext[rel] = f"e{len(ext)}"; ext.append((_ext[rel], rel, typ))
+    return _ext[rel]
 def sub(sid, body):
-    if sid not in [s for s, _ in subs]: subs.append((sid, body))
+    if sid not in _subs: _subs.add(sid); subs.append((sid, body))
     return sid
 f3 = lambda v: f"Vector3({v[0]:.3f}, {v[1]:.3f}, {v[2]:.3f})"
 def rot2(x, z, yaw):   # rotate local xz by yaw (Godot Y rotation)
     return (x*math.cos(yaw) + z*math.sin(yaw), -x*math.sin(yaw) + z*math.cos(yaw))
 
+BASE_Y = {}                     # town group -> height of its plateau
+def base_y(parent):
+    return next((y for g, y in BASE_Y.items() if parent == g or parent.startswith(g + "/")), 0.0)
+PLACED = []                     # (x, z, radius) of everything put down, for finding free lots
 _names = {}
 def uname(base):
     _names[base] = _names.get(base, 0) + 1
@@ -70,6 +77,7 @@ def group(name, parent="."):
 def place(parent, rel, x, z, yaw=0.0, y=0.0, scale=1.0, collide=None, name=None):
     """collide: None | 'box' (model bounds) | (sx,sy,sz,cx,cy,cz) custom local box"""
     nm = name or uname(os.path.basename(rel).split(".")[0])
+    if y < 2: PLACED.append((x, z, 1.0))
     s = f'[node name="{nm}" parent="{parent}" instance=ExtResource("{ext_id(rel)}")]\nposition = {f3((x, y, z))}\n'
     if yaw: s += f"rotation = Vector3(0, {yaw:.5f}, 0)\n"
     if scale != 1.0: s += f"scale = Vector3({scale}, {scale}, {scale})\n"
@@ -87,7 +95,7 @@ def place(parent, rel, x, z, yaw=0.0, y=0.0, scale=1.0, collide=None, name=None)
     return f"{parent}/{nm}"
 
 # ---- ground painting: (channel, draw function) into the splat map; later paint covers earlier paint
-SPLAT, SPLAT_M = 2048, 600.0     # pixels, metres
+SPLAT, SPLAT_M = 3072, 1200.0     # pixels, metres
 PAINT = {"m_road": "R", "m_dirt": "R", "m_cobble": "G", "m_asphalt": "B", "m_street": "B", "m_grove": "A", "m_moss": "A"}
 paint = {c: Image.new("L", (SPLAT, SPLAT), 0) for c in "RGBA"}
 def px(x, z): return ((x / SPLAT_M + 0.5) * SPLAT, (z / SPLAT_M + 0.5) * SPLAT)
@@ -162,7 +170,7 @@ def interior(parent, cx, cy, cz, hx, h, hz, yaw):
     """Furniture group of a building; scripts/interior.gd hides it when far away."""
     nm = uname("Interior")
     nodes.append(f'[node name="{nm}" type="Node3D" parent="{parent}"]\nscript = ExtResource("{ext_id("scripts/interior.gd", "Script")}")\n'
-                 f'center = {f3((cx, cy, cz))}\nhalf = {f3((hx, h, hz))}\nyaw = {yaw:.5f}\n')
+                 f'center = {f3((cx, cy + base_y(parent), cz))}\nhalf = {f3((hx, h, hz))}\nyaw = {yaw:.5f}\n')
     return f"{parent}/{nm}"
 
 def furnish(parent, cx, cy, cz, yaw, items):
@@ -202,23 +210,27 @@ def sign(parent, text, x, z, y=7.0):
                  f'billboard = 1\ntext = "{text}"\nfont_size = 160\noutline_size = 36\nmodulate = Color(1, 0.95, 0.8, 1)\n')
 
 monsters = []
+MON_Y = {}
 ZONE_LEVEL = {"Lake": 3, "Hollow": 5, "Stonefields": 6, "Uptown": 7, "Reactor": 8, "Quarry": 2, "Village": 1, "Downtown": 2, "Training": 3, "Quarter": 3, "Bazaar": 4, "Grove": 4, "Lab": 5,
-              "Ruins": 5, "Skyport": 6}       # wild creature level (a befriended one starts at this level)
+              "Ruins": 5, "Skyport": 6,
+              "Nainital": 7, "Bhimtal": 6, "Kaladhungi": 4, "Farm": 2, "Lalkuan": 5, "Pantnagar": 4, "Chorgalia": 6, "Wildlife": 7}       # wild creature level (a befriended one starts at this level)
 ZONE_HOSTILE = {"Lake": False, "Hollow": True, "Stonefields": True, "Uptown": True, "Reactor": True, "Quarry": False, "Downtown": True, "Village": False, "Training": False, "Grove": True, "Lab": True,
-                "Ruins": True, "Bazaar": False, "Quarter": False, "Skyport": True}
+                "Ruins": True, "Bazaar": False, "Quarter": False, "Skyport": True,
+                "Nainital": False, "Bhimtal": False, "Kaladhungi": False, "Farm": False, "Lalkuan": False, "Pantnagar": False, "Chorgalia": False, "Wildlife": True}
 def monster(parent, name, x, z, model=None, scale=1.0, hp=80, height=None, radius=0.5,
-            wander=6.0, speed=2.0, boss=False, color=(0.85, 0.2, 0.2), aggressive=None, alpha=""):
+            wander=6.0, speed=2.0, boss=False, color=(0.85, 0.2, 0.2), aggressive=None, alpha="", y=0.0):
     if model and height is None:
         mn, mx = bounds(model); height = max(mx[1], 1.0) * scale
     if aggressive is None:
         aggressive = ZONE_HOSTILE.get(parent.split("/")[-1], True)
+    MON_Y[(name, round(x, 2))] = y
     monsters.append((parent, name, x, z, model, scale, hp, height or 2.0, radius, wander, speed, boss, color, aggressive, alpha))
 
 def emit_monsters():
     out = ""
     for parent, nm, x, z, model, scale, hp, h, r, w, spd, boss, c, aggr, alpha in monsters:
         node = uname(nm.replace(" ", ""))
-        out += f'[node name="{node}" type="CharacterBody3D" parent="{parent}"]\nposition = Vector3({x:.2f}, 0.05, {z:.2f})\n'
+        out += f'[node name="{node}" type="CharacterBody3D" parent="{parent}"]\nposition = Vector3({x:.2f}, {MON_Y[(nm, round(x, 2))] + 0.05:.2f}, {z:.2f})\n'
         out += f'script = ExtResource("{ext_id("scripts/enemy.gd", "Script")}")\ndisplay_name = "{nm}"\nmax_hp = {hp}\n'
         out += f'height = {h:.2f}\nradius = {r:.2f}\nwander_radius = {w}\nmove_speed = {spd}\n'
         if model: out += f'model_scene = ExtResource("{ext_id(model)}")\nmodel_scale = {scale}\n'
@@ -246,6 +258,11 @@ pbr("m_wood", (0.16, 0.095, 0.055), 0.7)
 pbr("m_ceiling", (0.62, 0.58, 0.52), 0.92)
 pbr("m_plate", (0.42, 0.44, 0.47), 0.7)
 pbr("m_lamp", (1, 0.85, 0.6), 0.4, 0.0, (1, 0.66, 0.32), 3.2)
+pbr("m_temple", (0.62, 0.55, 0.46), 0.85)
+pbr("m_brass", (0.85, 0.6, 0.22), 0.3, 0.9)
+pbr("m_saffron", (0.95, 0.42, 0.06), 0.8)
+pbr("m_brickdark", (0.24, 0.13, 0.1), 0.9)
+pbr("m_tank", (0.03, 0.03, 0.035), 0.5)
 pbr("m_neon", (0.6, 1, 1), 0.4, 0.0, (0.25, 0.85, 1), 2.6)
 
 W = group("World")
@@ -378,7 +395,7 @@ road(R, [(18, 56), (18, 110)], 8)
 VX, VZ = -122, -18
 V = group("Village", W)
 plane(V, "Square", VX, VZ, 30, 30, "m_cobble", 0.02)
-sign(V, "OAKVALE VILLAGE", VX + 12, VZ, 8)
+sign(V, "KUSUMKHERA", VX + 12, VZ, 8)
 
 def house(cx, cz, w, d, yaw, style, parent=None, loot=None):
     """Modular medieval house you can walk into: wall ring (door front-centre, windows), corner posts, tiled roof,
@@ -461,7 +478,7 @@ place(V, MED + "Prop_Wagon.gltf", VX + 7, VZ + 3, 0.3, collide="box")
 npc(V, "Merchant Tobin", VX - 7.6, VZ, math.pi / 2,
     [CHR + "Superhero_Male_Head.gltf", CHR + "Hair_Buzzed.gltf", CHR + "Hair_Beard.gltf", OUT + "Male_Peasant.gltf"],
     OUT + "T_Peasant_2_BaseColor.png", (0.45, 0.3, 0.18), max_price=30, stock=("weapon", "armor", "charm", "treat", "tool"),
-    greeting="Welcome to Oakvale! Starter gear here. Fancier stuff in the Neon Bazaar and the Old Quarter.")
+    greeting="Welcome to Kusumkhera! Starter gear here. Fancier stuff in the Bhotia Bazaar and the Purani Mandi.")
 # Creature Ledger (party storage + rest). Interim spot; M5 moves it into the Sanctuary.
 nodes.append('[node name="Ledger" type="Node3D" parent="%s"]\nposition = Vector3(%.2f, 0.03, %.2f)\nrotation = Vector3(0, %.5f, 0)\n'
              'script = ExtResource("%s")\nmodel_scene = ExtResource("%s")\n'
@@ -481,7 +498,7 @@ for (dx, dz), nm, mdl, sc, hp in [((0,-4),"Clucky",B+"Chicken.gltf",0.45,40), ((
 TX, TZ = -18, -116
 T = group("Training", W)
 plane(T, "Yard", TX, TZ, 28, 28, "m_dirt", 0.02)
-sign(T, "TRAINING GROUNDS", TX, TZ + 15, 8)
+sign(T, "PANCHAKKI AKHARA", TX, TZ + 15, 8)
 n = 13
 for i in range(n):        # fence ring, gap on the south side for the road
     a = -13 + 2.06*i + 1.03
@@ -504,7 +521,7 @@ monster(T, "Ninja Sensei", TX - 5, TZ + 6, BG + "Ninja.gltf", 0.6, 220, wander=4
 GX, GZ = 124, 18
 G = group("Grove", W)
 plane(G, "Meadow", GX, GZ, 64, 64, "m_grove", 0.01)
-sign(G, "WILD GROVE", GX - 20, GZ, 9)
+sign(G, "GAULAPAR GROVE", GX - 20, GZ, 9)
 def scatter(models, count, rmin, rmax, scale=(0.8, 1.3), collide=None, avoid_road=True):
     placed = 0; tries = 0
     while placed < count and tries < count * 20:
@@ -535,7 +552,7 @@ monster(G, "MUSHROOM KING", GX + 2, GZ, BG + "MushroomKing.gltf", 1.0, 600, radi
 # ================================================================ RESEARCH LAB (south)
 LX, LZ = 18, 122
 L = group("Lab", W)
-sign(L, "RESEARCH LAB", LX, LZ - 12, 9)
+sign(L, "UNIVERSITY LAB", LX, LZ - 12, 9)
 NXT, NZT = 5, 4
 WALLS = ["WallAstra_Straight", "WallAstra_Straight_Window", "WallBand_Straight", "WallAstra_Straight_Divided"]
 for i in range(NXT):
@@ -610,7 +627,7 @@ def ring(parent, cx, cz, models, count, rmin, rmax, scale=(0.8, 1.3), collide=No
 IX, IZ = -92, -92
 I = group("Ruins", W)
 plane(I, "Moss", IX, IZ, 54, 54, "m_moss", 0.012)
-sign(I, "IVY RUINS", IX, IZ + 14, 9)
+sign(I, "BITHORIA RUINS", IX, IZ + 14, 9)
 IVY_ROADS = (0.785, 2.32, 5.69)     # directions (rad) of the three roads into the ruins: Downtown, Oakvale, Training
 for rel, ang, dist in [("Building_Small_1", 1.55, 20), ("Building_Medium_2_001", 3.3, 21), ("Building_Large_2", 4.5, 23)]:
     x, z = IX + math.cos(ang) * dist, IZ + math.sin(ang) * dist
@@ -641,7 +658,7 @@ for (dx, dz), nm, mdl, sc, hp in [((-6, 4), "Ruin Monkey", BG + "Monkroose.gltf"
 # ---------------------------------------------------------------- NEON BAZAAR (NE): sci-fi market in a city block
 NX, NZ = 92, -90
 N = group("Bazaar", W)
-sign(N, "NEON BAZAAR", NX, NZ + 15, 10)
+sign(N, "BHOTIA BAZAAR", NX, NZ + 15, 10)
 tiles = ["Platform_Metal", "Platform_DarkPlates", "Platform_Squares", "Platform_3Plates"]
 for i in range(6):
     for j in range(6):
@@ -675,7 +692,7 @@ Q = group("Quarter", W)
 plane(Q, "Cobbles", QX, QZ, 40, 40, "m_cobble", 0.012)
 plane(Q, "Street", QX, QZ, 8, 40, "m_street", 0.016)
 plane(Q, "CrossStreet", QX, QZ, 40, 8, "m_street", 0.017)
-sign(Q, "OLD QUARTER", QX, QZ - 14, 9)
+sign(Q, "PURANI MANDI", QX, QZ - 14, 9)
 house(QX - 11, QZ - 12, 8, 8, math.pi / 2, "brick", Q)
 house(QX + 13, QZ - 14, 6, 8, -math.pi / 2, "plaster", Q)
 house(QX - 11, QZ + 12, 6, 6, math.pi / 2, "plaster", Q)
@@ -709,7 +726,7 @@ for (dx, dz), nm, mdl, sc, hp in [((-6, -2), "Sparrowbit", B + "Birb.gltf", 0.5,
 SX, SZ = 94, 94
 SP = group("Skyport", W)
 plane(SP, "Field", SX, SZ, 50, 50, "m_dirt", 0.012)
-sign(SP, "SKYPORT", SX, SZ - 16, 10)
+sign(SP, "GAULAPAR SKYPORT", SX, SZ - 16, 10)
 for dx, dz in [(0, 0), (-12, 8), (11, -9)]:
     place(SP, SCI + "Platforms/Platform_Round1.gltf", SX + dx, SZ + dz, y=0.03)
     for k in range(4):
@@ -749,10 +766,9 @@ for (ax, az), (bx, bz) in [((-56, -56), (IX, IZ)), ((56, -56), (NX, NZ)), ((-56,
 
 # ================================================================ world edge
 E = group("Edge", W)
-for i in range(70):   # pine ring hides the end of the world
-    a = i / 70 * math.tau + random.uniform(-0.03, 0.03); r = random.uniform(WORLD + 22, WORLD + 34)
-    place(E, NAT + random.choice(["Pine_1","Pine_2","Pine_3","Pine_4","Pine_5"]) + ".gltf",
-          math.cos(a)*r, math.sin(a)*r, random.random()*math.tau, scale=round(random.uniform(1.4, 2.2), 2))
+for i in range(70):   # (the pine ring that hid the old edge is gone; the random stream must still advance the same way)
+    random.uniform(-0.03, 0.03); random.uniform(OLD_WORLD + 22, OLD_WORLD + 34)
+    random.choice(["Pine_1","Pine_2","Pine_3","Pine_4","Pine_5"]); random.random(); random.uniform(1.4, 2.2)
 BW = WORLD
 for nm, (x, z, sx, sz) in {"N":(0,-BW,2*BW,1),"S":(0,BW,2*BW,1),"E":(BW,0,1,2*BW),"W":(-BW,0,1,2*BW)}.items():
     sid = sub(f"wall_{sx}_{sz}", f'[sub_resource type="BoxShape3D" id="ID"]\nsize = Vector3({sx}, 6, {sz})\n')
@@ -767,7 +783,8 @@ BLOCK_TILES = json.load(open(os.path.join(P, "data/blocks.json")))
 def field(parent, kind, pts):
     """Resource field (scripts/resource_field.gd): pts = [(x, z), ...] in world space; yaw is random."""
     nm = uname("Field_" + kind)
-    ps = ", ".join(f"{x:.2f}, 0, {z:.2f}" for x, z in pts)
+    ys_ = [ground(x, z) if "HMAP" in globals() else 0 for x, z in pts]
+    ps = ", ".join(f"{x:.2f}, {y:.2f}, {z:.2f}" for (x, z), y in zip(pts, ys_))
     ys = ", ".join(f"{random.random() * math.tau:.3f}" for _ in pts)
     nodes.append(f'[node name="{nm}" type="Node3D" parent="{parent}"]\nscript = ExtResource("{ext_id("scripts/resource_field.gd", "Script")}")\n'
                  f'kind = "{kind}"\nmodel_scene = ExtResource("{ext_id(RES[kind]["model"])}")\n'
@@ -788,7 +805,7 @@ def cluster(cx, cz, n, r, keep_out=()):
 QX0, QZ0, QSIZE = -82, 25, (24, 11, 24)
 Qy = group("Quarry", W)
 plane(Qy, "QuarryFloor", QX0, QZ0, 34, 34, "m_dirt", 0.011)
-sign(Qy, "PEBBLE HILL QUARRY", QX0, QZ0 - 16, 13)
+sign(Qy, "LAMACHAUR QUARRY", QX0, QZ0 - 16, 13)
 tiles = ", ".join(f'ExtResource("{ext_id("assets/voxel/tiles/" + BLOCK_TILES[b]["tile"] + ".png", "Texture2D")}")' for b in BLOCKS)
 nodes.append(f'[node name="Mine" type="Node3D" parent="{Qy}"]\nposition = Vector3({QX0 - QSIZE[0] // 2}, 0, {QZ0 - QSIZE[2] // 2})\n'
              f'script = ExtResource("{ext_id("scripts/mine.gd", "Script")}")\nmine_id = "pebble_hill"\n'
@@ -843,7 +860,7 @@ def folk(parent, name, x, z, yaw, look, lines, route=(), clip="Idle"):
          f'parts = Array[PackedScene]([{ps}])\nhair_color = Color({hair[0]}, {hair[1]}, {hair[2]}, 1)\nclip = "{clip}"\n'
          f'lines = Array[String]([{", ".join(chr(34) + q(t) + chr(34) for t in lines)}])\n')
     if tex: s += f'outfit_tex = ExtResource("{ext_id(tex, "Texture2D")}")\n'
-    if route: s += "route = PackedVector3Array(" + ", ".join(f"{rx:.2f}, 0.03, {rz:.2f}" for rx, rz in route) + ")\n"
+    if route: s += "route = PackedVector3Array(" + ", ".join(f"{rx:.2f}, {base_y(parent) + 0.03:.2f}, {rz:.2f}" for rx, rz in route) + ")\n"
     nodes.append(s)
 
 MH, FH = CHR + "Superhero_Male_Head.gltf", CHR + "Superhero_Female_Head.gltf"
@@ -879,7 +896,7 @@ road(R, [(OX - 24, OZ - 8), (-140, 188), (-172, 118), (-164, 76)], 6)
 U = group("Uptown", W)
 paint_rect("B", UX, UZ, 104, 17)
 paint_rect("B", 57, UZ + 20, 9, 34)
-sign(U, "UPTOWN", UX - 44, UZ - 10, 10)
+sign(U, "KATHGODAM", UX - 44, UZ - 10, 10)
 building(U, CITY + "Building_Large_2.gltf", UX - 32, UZ - 19, 0.0, "library", dict(coins=80, xp=30))
 building(U, CITY + "Building_Medium_2_001.gltf", UX - 6, UZ - 17, 0.0, "cafe")
 building(U, CITY + "Building_Large_2.gltf", UX + 21, UZ - 19, 0.0, "office", dict(coins=110, xp=40))
@@ -906,7 +923,7 @@ for (dx, dz), nm, mdl, sc, hp in [((-36, 2), "Night Ninja", BG + "Ninja.gltf", 0
 H_ = group("Hollow", W)
 paint_disc("A", HX, HZ, 36); paint_disc("G", HX, HZ, 11)
 road_disc = [(HX + math.cos(a) * 18, HZ + math.sin(a) * 18) for a in [k / 24 * math.tau for k in range(25)]]
-sign(H_, "ABBEY HOLLOW", HX, HZ + 14, 9)
+sign(H_, "FATEHPUR HOLLOW", HX, HZ + 14, 9)
 house(HX, HZ - 26, 8, 12, 0.0, "brick", H_, dict(coins=90, xp=35))
 for ang, w, d, st in [(0.55, 6, 8, "plaster"), (2.6, 6, 6, "brick"), (3.55, 8, 8, "plaster"), (5.75, 6, 6, "plaster")]:
     x, z = HX + math.cos(ang) * 22, HZ + math.sin(ang) * 22
@@ -931,7 +948,7 @@ for (dx, dz), nm, mdl, sc, hp in [((6, 5), "Lantern Ghost", FL + "Ghost.gltf", 0
 K_ = group("Lake", W)
 LRX, LRZ = 34, 27
 paint_disc("A", MX, MZ, 50, 44); paint_disc("R", MX, MZ, LRX + 2.5, LRZ + 2.5)
-sign(K_, "MIRROR LAKE", MX + 38, MZ + 8, 8)
+sign(K_, "KAMALWAGANJA LAKE", MX + 38, MZ + 8, 8)
 wm = sub("water_mat", f'[sub_resource type="ShaderMaterial" id="ID"]\nshader = ExtResource("{ext_id("shaders/water.gdshader", "Shader")}")\n'
          f'shader_parameter/detail = ExtResource("{ext_id("assets/generated/detail.png", "Texture2D")}")\nshader_parameter/radius = Vector2(1, 1)\n')
 wmesh = sub("water_mesh", f'[sub_resource type="CylinderMesh" id="ID"]\nmaterial = SubResource("{wm}")\ntop_radius = 1.0\nbottom_radius = 1.0\nheight = 0.02\nradial_segments = 72\nrings = 1\ncap_bottom = false\n')
@@ -966,7 +983,7 @@ for (dx, dz), nm, mdl, sc, hp in [((40, -8), "Reed Frog", BG + "Frog.gltf", 0.6,
 # ---------------------------------------------------------------- STONEFIELDS (S): boulders and a deeper mine
 O_ = group("Stonefields", W)
 paint_disc("R", OX, OZ - 4, 30, 26)
-sign(O_, "STONEFIELDS", OX, OZ - 18, 11)
+sign(O_, "GAULA STONEYARDS", OX, OZ - 18, 11)
 MS = (26, 13, 26)
 nodes.append(f'[node name="Mine2" type="Node3D" parent="{O_}"]\nposition = Vector3({OX - MS[0] // 2}, 0, {OZ - 2})\n'
              f'script = ExtResource("{ext_id("scripts/mine.gd", "Script")}")\nmine_id = "stonefields"\nsize = Vector3i({MS[0]}, {MS[1]}, {MS[2]})\nseed_value = 23\nentrance = Vector3i(0, 0, -1)\n'
@@ -983,7 +1000,7 @@ for (dx, dz), nm, mdl, sc, hp in [((-15, -14), "Cragling", FL + "Goleling_Evolve
 # ---------------------------------------------------------------- REACTOR FLATS (E): three sci-fi halls around a glowing core
 F_ = group("Reactor", W)
 paint_disc("B", RX, RZ, 27)
-sign(F_, "REACTOR FLATS", RX - 6, RZ - 15, 11)
+sign(F_, "GAULAPAR POWER FLATS", RX - 6, RZ - 15, 11)
 sci_hall(F_, RX, RZ - 26 + 1, 5, 3, [("S", 2)], [("Prop_Computer", -7, -4.4, 0.0), ("Prop_Computer", -4.5, -4.4, 0.0), ("Prop_Computer", 6, -4.4, 0.0), ("Prop_Crate3", 8, 2, 0.3), ("Prop_Barrel_Large", -8, 3.5, 0), ("Prop_ItemHolder", 0, -3.5, 0)],
          dict(coins=120, xp=45, dx=8, dz=-3.5, yaw=-1.57))
 sci_hall(F_, RX + 21, RZ + 10, 3, 4, [("W", 1)], [("Prop_Computer", 4, -5.5, 0.0), ("Prop_Chest", -3.5, 6, math.pi), ("Prop_Crate4", 4, 5.5, 0.4), ("Prop_Fan_Small", 4.6, 0, -1.57)])
@@ -1010,9 +1027,9 @@ for dx, dz in [(12, -5), (12, 6), (-3, -13), (-3, 13), (-13, 1)]: lamp(V, VX + d
 for dx, dz in [(-5.6, -12), (5.6, 12), (-12, 5.6), (12, -5.6)]: lamp(Q, QX + dx, QZ + dz)
 for dx, dz in [(-12, -12), (12, -12), (12, 12), (-12, 12)]: lamp(N, NX + dx, NZ + dz, "m_neon", (0.4, 0.85, 1))
 folk(D, "Officer Dale", 9, 7, 0, 5, ["Evening. Every building on this block is open now: just walk up to the door.", "The stairs inside go up to the lofts. People leave all sorts of things up there."], [(9, 7), (9, -9), (-9, -9), (-9, 9)])
-folk(D, "Courier Mina", -20, 24, 0, 1, ["I run parcels up to Uptown, north past the Training Grounds. Bring a strong team, it's rough up there.", "The outer road goes all the way around: Uptown, Reactor Flats, Stonefields, Mirror Lake, Abbey Hollow."], [(-20, 20), (20, 20), (20, 16), (-20, 16)])
+folk(D, "Courier Mina", -20, 24, 0, 1, ["I run parcels up to Kathgodam, north past the Panchakki Akhara. Bring a strong team, it's rough up there.", "The outer road goes all the way around: Kathgodam, Gaulapar, the stoneyards, Kamalwaganja Lake, Fatehpur. Beyond that the real road trips start: Nainital, Bhimtal, Motahaldu, Lalkuan."], [(-20, 20), (20, 20), (20, 16), (-20, 16)])
 folk(V, "Granny Wren", VX + 4.5, VZ - 7.4, 2.6, 1, ["Clucky and Bok follow anyone who smells of berries, dear.", "My door's always open. Mind the cauldron."])
-folk(V, "Farmer Odo", VX - 2, VZ + 2, 0, 2, ["Road west of here leads round to Mirror Lake. Prettiest water you ever saw.", "Berries to the east, herbs to the north."], [(VX + 2, VZ + 8), (VX + 2, VZ - 8), (VX - 3, VZ - 8), (VX - 3, VZ + 8)])
+folk(V, "Farmer Odo", VX - 2, VZ + 2, 0, 2, ["Road west of here leads round to Kamalwaganja Lake. Prettiest water you ever saw.", "Berries to the east, herbs to the north."], [(VX + 2, VZ + 8), (VX + 2, VZ - 8), (VX - 3, VZ - 8), (VX - 3, VZ + 8)])
 folk(V, "Little Pip", VX + 10, VZ + 7, 3.6, 0, ["Watch this!", "Barkley taught me this one."], clip="Dance")
 folk(T, "Coach Bram", TX - 1, TZ + 9, math.pi, 2, ["Hold Shift to sprint. You can strike while you run, too.", "Watch for the red mark, roll through it, then punish."])
 folk(Q, "Scholar Ines", QX + 2.6, QZ - 5, 0, 3, ["Brick outside, marble inside. They polish the floors so well you can see yourself."], [(QX + 2.6, QZ - 14), (QX + 2.6, QZ + 14)])
@@ -1028,10 +1045,11 @@ def wild(models, n, scale, collide, pad):
     done = tries = 0
     while done < n and tries < n * 60:
         tries += 1
-        x, z = deco.uniform(-WORLD - 14, WORLD + 14), deco.uniform(-WORLD - 14, WORLD + 14)
+        x, z = deco.uniform(-OLD_WORLD - 14, OLD_WORLD + 14), deco.uniform(-OLD_WORLD - 14, OLD_WORLD + 14)
         # clumps: only where a slow wave is high, so there are groves and clearings
         if math.sin(x * 0.041 + 1.3) * math.cos(z * 0.036 - 0.6) + math.sin((x + z) * 0.019) * 0.6 < deco.uniform(-0.5, 0.7): continue
         if blocked(x, z, pad): continue
+        if TR.line1(x, z, TR.GAULA) < 15 or TR.line1(x, z, TR.SUKHI) < 9: done += 1; continue
         place(WL, NAT + deco.choice(models) + ".gltf", x, z, deco.random() * math.tau, scale=round(deco.uniform(*scale), 2), collide=collide)
         done += 1
 wild(["Pine_1", "Pine_2", "Pine_3", "Pine_4", "Pine_5"], 130, (1.0, 1.9), (0.7, 4, 0.7, 0, 2, 0), 1)
@@ -1039,18 +1057,19 @@ wild(["CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTre
 wild(["Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3"], 50, (0.7, 2.2), (1.7, 1.6, 1.7, 0, 0.7, 0), 0)
 wild(["Bush_Common", "Bush_Common_Flowers", "Fern_1", "Plant_1_Big", "Flower_3_Group", "Flower_4_Group"], 130, (0.8, 1.5), None, -1)
 
+exec(compile(open(os.path.join(P, "tools/outer_world.py"), encoding="utf8").read(), "outer_world.py", "exec"))
+
 def save_splat():
-    for (ax, az), (bx, bz), w, m in roads:       # roads go under the painted plazas
-        ln = math.hypot(bx - ax, bz - az); ch = np.asarray(paint["G"], np.uint8), np.asarray(paint["B"], np.uint8)
-        t = Image.new("L", (SPLAT, SPLAT), 0); d = ImageDraw.Draw(t); r = w / 2 / SPLAT_M * SPLAT
-        d.line([px(ax, az), px(bx, bz)], fill=255, width=round(2 * r))
+    t = Image.new("L", (SPLAT, SPLAT), 0); d = ImageDraw.Draw(t)      # roads go under the painted plazas
+    for (ax, az), (bx, bz), w, m in roads:
+        r = w / 2 / SPLAT_M * SPLAT; d.line([px(ax, az), px(bx, bz)], fill=255, width=round(2 * r))
         for q in ((ax, az), (bx, bz)):
             c = px(*q); d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=255)
-        mask = (np.asarray(t) > 0) & (ch[0] == 0) & (ch[1] == 0)
-        paint["R"] = Image.fromarray(np.where(mask, 255, np.asarray(paint["R"])).astype(np.uint8))
-    out = [paint[c].filter(ImageFilter.GaussianBlur(5 if c == "A" else 1.6)) for c in "RGBA"]
+    mask = (np.asarray(t) > 0) & (np.asarray(paint["G"]) == 0) & (np.asarray(paint["B"]) == 0)
+    paint["R"] = Image.fromarray(np.where(mask, 255, np.asarray(paint["R"])).astype(np.uint8))
+    out = [paint[c].filter(ImageFilter.GaussianBlur(5 if c == "A" else 1.3)) for c in "RGBA"]
     os.makedirs(os.path.join(P, "assets/generated"), exist_ok=True)
-    Image.merge("RGBA", out).save(os.path.join(P, "assets/generated/splat.png"), optimize=True)
+    Image.merge("RGBA", out).save(os.path.join(P, "assets/generated/splat.png"), compress_level=6)
 
 # ---------------------------------------------------------------- Alphas (data/alphas.json)
 ALPHAS = {k: v for k, v in json.load(open(os.path.join(P, "data/alphas.json"))).items() if not k.startswith("_")}
@@ -1073,9 +1092,9 @@ mon_nodes = emit_monsters()
 ext_id("scenes/player.tscn"); ext_id("scripts/hud.gd", "Script"); ext_id("scripts/intro_camera.gd", "Script")
 ext_id("scripts/game.gd", "Script")
 sub("capsule_mesh", '[sub_resource type="CapsuleMesh" id="ID"]\n')
-sub("floor_shape", '[sub_resource type="BoxShape3D" id="ID"]\nsize = Vector3(600, 1, 600)\n')
+sub("floor_shape", '[sub_resource type="BoxShape3D" id="ID"]\nsize = Vector3(1400, 1, 1400)\n')
 GROUND_SH, GRASS_SH, SKY_SH = (ext_id(f"shaders/{n}.gdshader", "Shader") for n in ("ground", "grass", "sky"))
-SPLAT_T, DETAIL, COBBLE = (ext_id(f"assets/generated/{n}.png", "Texture2D") for n in ("splat", "detail", "cobble"))
+SPLAT_T, DETAIL, COBBLE, LAND_T = (ext_id(f"assets/generated/{n}.png", "Texture2D") for n in ("splat", "detail", "cobble", "land"))
 GRASS_GD, GFX = ext_id("scripts/grass_field.gd", "Script"), ext_id("scripts/graphics.gd", "Script")
 save_splat()
 hdr = "\n".join(f'[ext_resource type="{t}" path="res://{r}" id="{rid}"]' for rid, r, t in ext)
@@ -1122,10 +1141,11 @@ shader_parameter/splat = ExtResource("{SPLAT_T}")
 shader_parameter/detail = ExtResource("{DETAIL}")
 shader_parameter/cobble = ExtResource("{COBBLE}")
 shader_parameter/splat_size = {SPLAT_M}
+shader_parameter/land = ExtResource("{LAND_T}")
 
 [sub_resource type="PlaneMesh" id="ground_mesh"]
 material = SubResource("ground_mat")
-size = Vector2(1600, 1600)
+size = Vector2(3000, 3000)
 subdivide_width = 40
 subdivide_depth = 40
 
@@ -1134,6 +1154,7 @@ shader = ExtResource("{GRASS_SH}")
 shader_parameter/splat = ExtResource("{SPLAT_T}")
 shader_parameter/detail = ExtResource("{DETAIL}")
 shader_parameter/splat_size = {SPLAT_M}
+shader_parameter/land = ExtResource("{LAND_T}")
 
 [node name="Arena" type="Node3D"]
 

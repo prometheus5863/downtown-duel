@@ -1,0 +1,2582 @@
+{
+"_doc": "Written by tools/gen_world.py. Towns with what their surroundings can give (0..1), and every deposit on the map.",
+"towns": {
+"haldwani": {
+"name": "Haldwani",
+"pos": [
+0,
+0
+],
+"r": 56,
+"y": 0,
+"why": "The mandi city of the foothills: the hills sell here and the plains buy.",
+"market": [
+5,
+11
+],
+"walk": [
+[
+18,
+18
+],
+[
+18,
+-18
+],
+[
+-18,
+-18
+],
+[
+-18,
+18
+]
+],
+"land": {
+"wheat": 0.372,
+"rice": 0.0,
+"sugarcane": 0.0,
+"vegetables": 0.3632,
+"mango": 0.8266,
+"litchi": 0.8266,
+"apple": 0.0,
+"milk": 0.0108,
+"wood": 0.1505,
+"herbs": 0.0,
+"berries": 0.0,
+"mushroom": 0.0207,
+"fish": 0.0,
+"stone": 0.0032,
+"limestone": 0.0,
+"iron_ore": 0.0,
+"copper_ore": 0.0,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.0
+}
+},
+"kathgodam": {
+"name": "Kathgodam",
+"pos": [
+40,
+-205
+],
+"r": 50,
+"y": 0,
+"why": "The last railway station. Its name means timber depot.",
+"market": [
+28,
+-199.6
+],
+"walk": [
+[
+-2,
+-201.4
+],
+[
+82,
+-201.4
+],
+[
+82,
+-208.6
+],
+[
+-2,
+-208.6
+]
+],
+"land": {
+"wheat": 0.1675,
+"rice": 0.0,
+"sugarcane": 0.0,
+"vegetables": 0.0415,
+"mango": 0.3723,
+"litchi": 0.3723,
+"apple": 0.0223,
+"milk": 0.0001,
+"wood": 0.5207,
+"herbs": 0.0429,
+"berries": 0.036,
+"mushroom": 0.1611,
+"fish": 0.0052,
+"stone": 0.0249,
+"limestone": 0.0033,
+"iron_ore": 0.0,
+"copper_ore": 0.0,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.0034
+}
+},
+"kusumkhera": {
+"name": "Kusumkhera",
+"pos": [
+-122,
+-18
+],
+"r": 30,
+"y": 0,
+"why": "Orchards and homes west of the city.",
+"market": [
+-123,
+-7.6
+],
+"walk": [
+[
+-120,
+-10
+],
+[
+-120,
+-26
+],
+[
+-125,
+-26
+],
+[
+-125,
+-10
+]
+],
+"land": {
+"wheat": 0.4056,
+"rice": 0.0,
+"sugarcane": 0.0,
+"vegetables": 0.3737,
+"mango": 0.9013,
+"litchi": 0.9013,
+"apple": 0.0,
+"milk": 0.0082,
+"wood": 0.0849,
+"herbs": 0.0,
+"berries": 0.0,
+"mushroom": 0.0087,
+"fish": 0.0,
+"stone": 0.0,
+"limestone": 0.0,
+"iron_ore": 0.0006,
+"copper_ore": 0.0,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.0
+}
+},
+"mandi": {
+"name": "Purani Mandi",
+"pos": [
+-90,
+92
+],
+"r": 26,
+"y": 0,
+"why": "The old grain market.",
+"market": [
+-93,
+89
+],
+"walk": [
+[
+-87.4,
+78
+],
+[
+-87.4,
+106
+],
+[
+-89.6,
+106
+],
+[
+-89.6,
+78
+]
+],
+"land": {
+"wheat": 0.3837,
+"rice": 0.0006,
+"sugarcane": 0.0008,
+"vegetables": 0.6084,
+"mango": 0.8515,
+"litchi": 0.8509,
+"apple": 0.0,
+"milk": 0.0594,
+"wood": 0.1292,
+"herbs": 0.0,
+"berries": 0.0,
+"mushroom": 0.0227,
+"fish": 0.0,
+"stone": 0.0,
+"limestone": 0.0,
+"iron_ore": 0.0,
+"copper_ore": 0.0,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.0
+}
+},
+"bhotia": {
+"name": "Bhotia Bazaar",
+"pos": [
+92,
+-90
+],
+"r": 26,
+"y": 0,
+"why": "Hill traders bring salt and wool over the passes.",
+"market": [
+92,
+-81
+],
+"walk": [
+[
+97.5,
+-90.0
+],
+[
+96.4,
+-86.8
+],
+[
+93.7,
+-84.8
+],
+[
+90.3,
+-84.8
+],
+[
+87.6,
+-86.8
+],
+[
+86.5,
+-90.0
+],
+[
+87.6,
+-93.2
+],
+[
+90.3,
+-95.2
+],
+[
+93.7,
+-95.2
+],
+[
+96.4,
+-93.2
+]
+],
+"land": {
+"wheat": 0.2953,
+"rice": 0.0,
+"sugarcane": 0.0,
+"vegetables": 0.1384,
+"mango": 0.6563,
+"litchi": 0.6563,
+"apple": 0.0002,
+"milk": 0.001,
+"wood": 0.2975,
+"herbs": 0.0007,
+"berries": 0.0005,
+"mushroom": 0.0447,
+"fish": 0.0,
+"stone": 0.0525,
+"limestone": 0.0002,
+"iron_ore": 0.0,
+"copper_ore": 0.0001,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.0
+}
+},
+"gaulapar": {
+"name": "Gaulapar",
+"pos": [
+212,
+112
+],
+"r": 34,
+"y": 0,
+"why": "Across the river: power and machines.",
+"market": [
+223,
+109
+],
+"walk": [
+[
+220.0,
+112.0
+],
+[
+218.5,
+116.7
+],
+[
+214.5,
+119.6
+],
+[
+209.5,
+119.6
+],
+[
+205.5,
+116.7
+],
+[
+204.0,
+112.0
+],
+[
+205.5,
+107.3
+],
+[
+209.5,
+104.4
+],
+[
+214.5,
+104.4
+],
+[
+218.5,
+107.3
+]
+],
+"land": {
+"wheat": 0.2019,
+"rice": 0.0005,
+"sugarcane": 0.0006,
+"vegetables": 0.1363,
+"mango": 0.4477,
+"litchi": 0.4472,
+"apple": 0.0003,
+"milk": 0.0115,
+"wood": 0.488,
+"herbs": 0.002,
+"berries": 0.0019,
+"mushroom": 0.252,
+"fish": 0.0,
+"stone": 0.0832,
+"limestone": 0.0005,
+"iron_ore": 0.0,
+"copper_ore": 0.0008,
+"silver_ore": 0.0001,
+"gold_ore": 0.0,
+"crystal": 0.0
+}
+},
+"fatehpur": {
+"name": "Fatehpur",
+"pos": [
+-210,
+-122
+],
+"r": 36,
+"y": 0,
+"why": "A hamlet the forest is taking back.",
+"market": [
+-204,
+-114
+],
+"walk": [
+[
+-201.5,
+-122.0
+],
+[
+-203.1,
+-117.0
+],
+[
+-207.4,
+-113.9
+],
+[
+-212.6,
+-113.9
+],
+[
+-216.9,
+-117.0
+],
+[
+-218.5,
+-122.0
+],
+[
+-216.9,
+-127.0
+],
+[
+-212.6,
+-130.1
+],
+[
+-207.4,
+-130.1
+],
+[
+-203.1,
+-127.0
+]
+],
+"land": {
+"wheat": 0.2413,
+"rice": 0.0,
+"sugarcane": 0.0,
+"vegetables": 0.0936,
+"mango": 0.5361,
+"litchi": 0.5361,
+"apple": 0.0008,
+"milk": 0.0004,
+"wood": 0.3916,
+"herbs": 0.0023,
+"berries": 0.0024,
+"mushroom": 0.0064,
+"fish": 0.0,
+"stone": 0.0004,
+"limestone": 0.0023,
+"iron_ore": 0.0226,
+"copper_ore": 0.0,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.0
+}
+},
+"nainital": {
+"name": "Nainital",
+"pos": [
+-235,
+-470
+],
+"r": 52,
+"y": 38.0,
+"why": "A lake town in a bowl of hills, 1,938 m up.",
+"market": [
+-211.5,
+-464
+],
+"walk": [
+[
+-215.0,
+-470.0
+],
+[
+-216.5,
+-459.3
+],
+[
+-220.9,
+-450.2
+],
+[
+-227.3,
+-444.1
+],
+[
+-235.0,
+-442.0
+],
+[
+-242.7,
+-444.1
+],
+[
+-249.1,
+-450.2
+],
+[
+-253.5,
+-459.3
+],
+[
+-255.0,
+-470.0
+],
+[
+-253.5,
+-480.7
+],
+[
+-249.1,
+-489.8
+],
+[
+-242.7,
+-495.9
+],
+[
+-235.0,
+-498.0
+],
+[
+-227.3,
+-495.9
+],
+[
+-220.9,
+-489.8
+],
+[
+-216.5,
+-480.7
+]
+],
+"land": {
+"wheat": 0.0009,
+"rice": 0.0,
+"sugarcane": 0.0,
+"vegetables": 0.1543,
+"mango": 0.0019,
+"litchi": 0.0019,
+"apple": 0.6962,
+"milk": 0.0,
+"wood": 0.5019,
+"herbs": 0.8023,
+"berries": 0.6911,
+"mushroom": 0.0335,
+"fish": 0.1702,
+"stone": 0.146,
+"limestone": 0.9509,
+"iron_ore": 0.0005,
+"copper_ore": 0.0,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.2203
+}
+},
+"bhimtal": {
+"name": "Bhimtal",
+"pos": [
+95,
+-375
+],
+"r": 48,
+"y": 22.0,
+"why": "The biggest lake in the hills, with an island in it.",
+"market": [
+93,
+-352.5
+],
+"walk": [
+[
+119.0,
+-375.0
+],
+[
+117.2,
+-367.7
+],
+[
+112.0,
+-361.6
+],
+[
+104.2,
+-357.4
+],
+[
+95.0,
+-356.0
+],
+[
+85.8,
+-357.4
+],
+[
+78.0,
+-361.6
+],
+[
+72.8,
+-367.7
+],
+[
+71.0,
+-375.0
+],
+[
+72.8,
+-382.3
+],
+[
+78.0,
+-388.4
+],
+[
+85.8,
+-392.6
+],
+[
+95.0,
+-394.0
+],
+[
+104.2,
+-392.6
+],
+[
+112.0,
+-388.4
+],
+[
+117.2,
+-382.3
+]
+],
+"land": {
+"wheat": 0.012,
+"rice": 0.0,
+"sugarcane": 0.0,
+"vegetables": 0.167,
+"mango": 0.0267,
+"litchi": 0.0267,
+"apple": 0.5983,
+"milk": 0.0,
+"wood": 0.4604,
+"herbs": 0.7261,
+"berries": 0.4989,
+"mushroom": 0.0734,
+"fish": 0.1681,
+"stone": 0.1283,
+"limestone": 0.0906,
+"iron_ore": 0.0,
+"copper_ore": 0.0008,
+"silver_ore": 0.0055,
+"gold_ore": 0.0001,
+"crystal": 0.1085
+}
+},
+"kaladhungi": {
+"name": "Kaladhungi",
+"pos": [
+-345,
+-100
+],
+"r": 42,
+"y": 0.0,
+"why": "Old iron country at the forest's edge.",
+"market": [
+-344,
+-93
+],
+"walk": [
+[
+-335.0,
+-100.0
+],
+[
+-336.9,
+-94.7
+],
+[
+-341.9,
+-91.4
+],
+[
+-348.1,
+-91.4
+],
+[
+-353.1,
+-94.7
+],
+[
+-355.0,
+-100.0
+],
+[
+-353.1,
+-105.3
+],
+[
+-348.1,
+-108.6
+],
+[
+-341.9,
+-108.6
+],
+[
+-336.9,
+-105.3
+]
+],
+"land": {
+"wheat": 0.1944,
+"rice": 0.0,
+"sugarcane": 0.0,
+"vegetables": 0.0359,
+"mango": 0.4319,
+"litchi": 0.4319,
+"apple": 0.0,
+"milk": 0.0001,
+"wood": 0.4805,
+"herbs": 0.0002,
+"berries": 0.0002,
+"mushroom": 0.0003,
+"fish": 0.0,
+"stone": 0.0,
+"limestone": 0.0001,
+"iron_ore": 0.182,
+"copper_ore": 0.0,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.0
+}
+},
+"motahaldu": {
+"name": "Motahaldu",
+"pos": [
+-72,
+306
+],
+"r": 54,
+"y": 0.0,
+"why": "Farms and canals. Haldwani's first township stood here.",
+"market": [
+-38,
+292
+],
+"walk": [
+[
+-71,
+306.5
+],
+[
+-49,
+305.5
+],
+[
+-35,
+305.5
+],
+[
+-49,
+304
+],
+[
+-79,
+305.5
+]
+],
+"land": {
+"wheat": 0.5432,
+"rice": 0.3113,
+"sugarcane": 0.408,
+"vegetables": 0.5392,
+"mango": 0.4857,
+"litchi": 0.3879,
+"apple": 0.0,
+"milk": 0.5001,
+"wood": 0.2525,
+"herbs": 0.0,
+"berries": 0.0,
+"mushroom": 0.0317,
+"fish": 0.0,
+"stone": 0.0003,
+"limestone": 0.0,
+"iron_ore": 0.0,
+"copper_ore": 0.0,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.0
+}
+},
+"lalkuan": {
+"name": "Lalkuan",
+"pos": [
+-35,
+455
+],
+"r": 50,
+"y": 0.0,
+"why": "Railway junction and mills, where the springs come up.",
+"market": [
+-41,
+463
+],
+"walk": [
+[
+-21,
+415
+],
+[
+-21,
+495
+],
+[
+-26,
+460
+],
+[
+-46,
+458
+],
+[
+-26,
+452
+]
+],
+"land": {
+"wheat": 0.6927,
+"rice": 0.5533,
+"sugarcane": 0.6898,
+"vegetables": 0.2307,
+"mango": 0.0473,
+"litchi": 0.0242,
+"apple": 0.0,
+"milk": 0.4774,
+"wood": 0.2681,
+"herbs": 0.0,
+"berries": 0.0,
+"mushroom": 0.0977,
+"fish": 0.0003,
+"stone": 0.0003,
+"limestone": 0.0,
+"iron_ore": 0.0,
+"copper_ore": 0.0,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.0
+}
+},
+"pantnagar": {
+"name": "Pantnagar",
+"pos": [
+-222,
+506
+],
+"r": 48,
+"y": 0.0,
+"why": "The farming university and its wide wheat fields.",
+"market": [
+-219,
+504
+],
+"walk": [
+[
+-202.5,
+500.0
+],
+[
+-204.3,
+505.6
+],
+[
+-209.1,
+509.0
+],
+[
+-214.9,
+509.0
+],
+[
+-219.7,
+505.6
+],
+[
+-221.5,
+500.0
+],
+[
+-219.7,
+494.4
+],
+[
+-214.9,
+491.0
+],
+[
+-209.1,
+491.0
+],
+[
+-204.3,
+494.4
+]
+],
+"land": {
+"wheat": 0.4723,
+"rice": 0.3612,
+"sugarcane": 0.4723,
+"vegetables": 0.0534,
+"mango": 0.003,
+"litchi": 0.001,
+"apple": 0.0,
+"milk": 0.0774,
+"wood": 0.4587,
+"herbs": 0.0,
+"berries": 0.0,
+"mushroom": 0.0681,
+"fish": 0.0,
+"stone": 0.0,
+"limestone": 0.0,
+"iron_ore": 0.0,
+"copper_ore": 0.0,
+"silver_ore": 0.0,
+"gold_ore": 0.0,
+"crystal": 0.0
+}
+},
+"chorgalia": {
+"name": "Chorgalia",
+"pos": [
+445,
+150
+],
+"r": 42,
+"y": 0.0,
+"why": "Forest village in the sal woods.",
+"market": [
+452,
+156
+],
+"walk": [
+[
+454.0,
+150.0
+],
+[
+452.3,
+155.3
+],
+[
+447.8,
+158.6
+],
+[
+442.2,
+158.6
+],
+[
+437.7,
+155.3
+],
+[
+436.0,
+150.0
+],
+[
+437.7,
+144.7
+],
+[
+442.2,
+141.4
+],
+[
+447.8,
+141.4
+],
+[
+452.3,
+144.7
+]
+],
+"land": {
+"wheat": 0.0869,
+"rice": 0.0079,
+"sugarcane": 0.0093,
+"vegetables": 0.0131,
+"mango": 0.1789,
+"litchi": 0.1747,
+"apple": 0.0129,
+"milk": 0.0001,
+"wood": 0.6528,
+"herbs": 0.0663,
+"berries": 0.0532,
+"mushroom": 0.5355,
+"fish": 0.0,
+"stone": 0.0108,
+"limestone": 0.0031,
+"iron_ore": 0.0,
+"copper_ore": 0.0435,
+"silver_ore": 0.0006,
+"gold_ore": 0.0029,
+"crystal": 0.0001
+}
+}
+},
+"roads": [
+[
+"haldwani",
+"kathgodam"
+],
+[
+"haldwani",
+"kusumkhera"
+],
+[
+"haldwani",
+"mandi"
+],
+[
+"haldwani",
+"bhotia"
+],
+[
+"haldwani",
+"gaulapar"
+],
+[
+"haldwani",
+"motahaldu"
+],
+[
+"kusumkhera",
+"mandi"
+],
+[
+"kusumkhera",
+"fatehpur"
+],
+[
+"fatehpur",
+"kaladhungi"
+],
+[
+"fatehpur",
+"kathgodam"
+],
+[
+"kathgodam",
+"bhotia"
+],
+[
+"kathgodam",
+"nainital"
+],
+[
+"kathgodam",
+"bhimtal"
+],
+[
+"bhimtal",
+"nainital"
+],
+[
+"motahaldu",
+"lalkuan"
+],
+[
+"motahaldu",
+"kaladhungi"
+],
+[
+"lalkuan",
+"pantnagar"
+],
+[
+"lalkuan",
+"chorgalia"
+],
+[
+"gaulapar",
+"chorgalia"
+],
+[
+"kathgodam",
+"gaulapar"
+],
+[
+"mandi",
+"motahaldu"
+]
+],
+"deposits": [
+{
+"kind": "apple",
+"x": 535.1,
+"z": -465.5,
+"size": 14.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 5
+},
+{
+"kind": "apple",
+"x": 36.1,
+"z": -428.1,
+"size": 14.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 5
+},
+{
+"kind": "apple",
+"x": 415.8,
+"z": -542.5,
+"size": 13.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 5
+},
+{
+"kind": "apple",
+"x": 437.5,
+"z": -522.3,
+"size": 13.3,
+"grade": 100.0,
+"origin": "living",
+"nodes": 5
+},
+{
+"kind": "apple",
+"x": 231.0,
+"z": -337.6,
+"size": 12.9,
+"grade": 100.0,
+"origin": "living",
+"nodes": 5
+},
+{
+"kind": "apple",
+"x": 268.1,
+"z": -412.3,
+"size": 7.4,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "berries",
+"x": 253.0,
+"z": -379.8,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "berries",
+"x": -78.8,
+"z": -465.0,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "berries",
+"x": 86.0,
+"z": -488.5,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "berries",
+"x": 391.1,
+"z": -301.7,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "berries",
+"x": -375.5,
+"z": -482.1,
+"size": 9.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "berries",
+"x": 28.4,
+"z": -535.5,
+"size": 9.7,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "berries",
+"x": 325.9,
+"z": -367.7,
+"size": 9.4,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "berries",
+"x": -76.8,
+"z": -536.4,
+"size": 7.6,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "copper_ore",
+"x": 514.8,
+"z": -445.8,
+"size": 207.01,
+"grade": 0.86,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "copper_ore",
+"x": 484.8,
+"z": -519.0,
+"size": 199.16,
+"grade": 0.87,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "copper_ore",
+"x": 531.5,
+"z": -149.1,
+"size": 46.17,
+"grade": 1.2,
+"origin": "vein",
+"nodes": 6
+},
+{
+"kind": "copper_ore",
+"x": 472.5,
+"z": -543.2,
+"size": 43.8,
+"grade": 1.2,
+"origin": "vein",
+"nodes": 6
+},
+{
+"kind": "copper_ore",
+"x": 525.8,
+"z": -56.8,
+"size": 28.81,
+"grade": 1.3,
+"origin": "vein",
+"nodes": 5
+},
+{
+"kind": "copper_ore",
+"x": 523.5,
+"z": -125.8,
+"size": 28.16,
+"grade": 1.3,
+"origin": "vein",
+"nodes": 5
+},
+{
+"kind": "copper_ore",
+"x": 497.1,
+"z": -60.4,
+"size": 20.56,
+"grade": 1.4,
+"origin": "vein",
+"nodes": 5
+},
+{
+"kind": "copper_ore",
+"x": 461.6,
+"z": -521.5,
+"size": 19.11,
+"grade": 1.4,
+"origin": "vein",
+"nodes": 5
+},
+{
+"kind": "crystal",
+"x": -5.5,
+"z": -475.9,
+"size": 10.6,
+"grade": 0.27,
+"origin": "vein",
+"nodes": 4
+},
+{
+"kind": "crystal",
+"x": 449.7,
+"z": -478.3,
+"size": 6.61,
+"grade": 0.3,
+"origin": "vein",
+"nodes": 4
+},
+{
+"kind": "crystal",
+"x": 523.3,
+"z": -343.7,
+"size": 4.65,
+"grade": 0.32,
+"origin": "vein",
+"nodes": 3
+},
+{
+"kind": "crystal",
+"x": 460.2,
+"z": -431.0,
+"size": 3.13,
+"grade": 0.35,
+"origin": "vein",
+"nodes": 3
+},
+{
+"kind": "crystal",
+"x": 501.0,
+"z": -370.8,
+"size": 2.25,
+"grade": 0.37,
+"origin": "vein",
+"nodes": 3
+},
+{
+"kind": "crystal",
+"x": -23.9,
+"z": -480.1,
+"size": 1.25,
+"grade": 0.41,
+"origin": "vein",
+"nodes": 2
+},
+{
+"kind": "fish",
+"x": 127.1,
+"z": 448.9,
+"size": 9.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "fish",
+"x": 116.5,
+"z": 409.9,
+"size": 8.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "fish",
+"x": 194.7,
+"z": 537.3,
+"size": 8.2,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "fish",
+"x": 142.5,
+"z": 387.0,
+"size": 2.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 3
+},
+{
+"kind": "fish",
+"x": 161.9,
+"z": 282.0,
+"size": 2.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 3
+},
+{
+"kind": "gold_ore",
+"x": 453.5,
+"z": -456.4,
+"size": 6.58,
+"grade": 0.00045,
+"origin": "vein",
+"nodes": 4
+},
+{
+"kind": "gold_ore",
+"x": 311.3,
+"z": -469.8,
+"size": 5.79,
+"grade": 0.00046,
+"origin": "vein",
+"nodes": 4
+},
+{
+"kind": "gold_ore",
+"x": 410.3,
+"z": -462.4,
+"size": 3.86,
+"grade": 0.0005,
+"origin": "vein",
+"nodes": 3
+},
+{
+"kind": "gold_ore",
+"x": 487.8,
+"z": -478.2,
+"size": 3.43,
+"grade": 0.00052,
+"origin": "vein",
+"nodes": 3
+},
+{
+"kind": "gold_ore",
+"x": 333.1,
+"z": -484.9,
+"size": 2.05,
+"grade": 0.00057,
+"origin": "vein",
+"nodes": 3
+},
+{
+"kind": "gold_ore",
+"x": 370.1,
+"z": -443.3,
+"size": 1.12,
+"grade": 0.00064,
+"origin": "vein",
+"nodes": 2
+},
+{
+"kind": "gold_ore",
+"x": 391.0,
+"z": -148.8,
+"size": 0.82,
+"grade": 0.0002,
+"origin": "placer",
+"nodes": 2
+},
+{
+"kind": "gold_ore",
+"x": 369.4,
+"z": -422.0,
+"size": 0.79,
+"grade": 0.00069,
+"origin": "vein",
+"nodes": 2
+},
+{
+"kind": "gold_ore",
+"x": 421.5,
+"z": -215.2,
+"size": 0.7,
+"grade": 0.0002,
+"origin": "placer",
+"nodes": 2
+},
+{
+"kind": "gold_ore",
+"x": 340.5,
+"z": -168.5,
+"size": 0.39,
+"grade": 0.0002,
+"origin": "placer",
+"nodes": 2
+},
+{
+"kind": "gold_ore",
+"x": 148.9,
+"z": 470.3,
+"size": 0.27,
+"grade": 0.0002,
+"origin": "placer",
+"nodes": 2
+},
+{
+"kind": "gold_ore",
+"x": 501.7,
+"z": -240.1,
+"size": 0.21,
+"grade": 0.0002,
+"origin": "placer",
+"nodes": 2
+},
+{
+"kind": "gold_ore",
+"x": 163.4,
+"z": 515.2,
+"size": 0.16,
+"grade": 0.0002,
+"origin": "placer",
+"nodes": 2
+},
+{
+"kind": "gold_ore",
+"x": 144.7,
+"z": 322.7,
+"size": 0.09,
+"grade": 0.0002,
+"origin": "placer",
+"nodes": 2
+},
+{
+"kind": "herbs",
+"x": 153.9,
+"z": -312.4,
+"size": 9.2,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "herbs",
+"x": 49.7,
+"z": -316.8,
+"size": 9.1,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "herbs",
+"x": -306.5,
+"z": -431.3,
+"size": 8.9,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "herbs",
+"x": -164.0,
+"z": -485.1,
+"size": 8.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "herbs",
+"x": 261.4,
+"z": -310.7,
+"size": 8.7,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "herbs",
+"x": 389.2,
+"z": -370.6,
+"size": 8.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "herbs",
+"x": -271.1,
+"z": -353.9,
+"size": 8.4,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "herbs",
+"x": -317.5,
+"z": -511.1,
+"size": 7.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "herbs",
+"x": 485.8,
+"z": 4.9,
+"size": 7.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "iron_ore",
+"x": -412.8,
+"z": -177.7,
+"size": 1350.24,
+"grade": 28.0,
+"origin": "vein",
+"nodes": 9
+},
+{
+"kind": "iron_ore",
+"x": -444.1,
+"z": -234.5,
+"size": 807.3,
+"grade": 31.0,
+"origin": "vein",
+"nodes": 9
+},
+{
+"kind": "iron_ore",
+"x": -500.0,
+"z": -99.3,
+"size": 417.45,
+"grade": 35.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "iron_ore",
+"x": -459.8,
+"z": -128.3,
+"size": 247.37,
+"grade": 39.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "iron_ore",
+"x": -439.0,
+"z": -214.4,
+"size": 223.03,
+"grade": 40.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "iron_ore",
+"x": -459.3,
+"z": -99.0,
+"size": 194.66,
+"grade": 41.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "iron_ore",
+"x": -473.6,
+"z": -141.7,
+"size": 185.81,
+"grade": 41.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "iron_ore",
+"x": -502.1,
+"z": -135.9,
+"size": 161.88,
+"grade": 42.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "iron_ore",
+"x": -355.5,
+"z": -230.9,
+"size": 77.26,
+"grade": 49.0,
+"origin": "vein",
+"nodes": 6
+},
+{
+"kind": "iron_ore",
+"x": -439.7,
+"z": -121.3,
+"size": 66.44,
+"grade": 51.0,
+"origin": "vein",
+"nodes": 6
+},
+{
+"kind": "iron_ore",
+"x": -385.5,
+"z": -178.1,
+"size": 63.82,
+"grade": 51.0,
+"origin": "vein",
+"nodes": 6
+},
+{
+"kind": "iron_ore",
+"x": -390.3,
+"z": -146.3,
+"size": 34.39,
+"grade": 58.0,
+"origin": "vein",
+"nodes": 5
+},
+{
+"kind": "iron_ore",
+"x": -486.0,
+"z": -200.4,
+"size": 28.06,
+"grade": 60.0,
+"origin": "vein",
+"nodes": 5
+},
+{
+"kind": "limestone",
+"x": -218.0,
+"z": -324.2,
+"size": 15153.6,
+"grade": 40.0,
+"origin": "vein",
+"nodes": 9
+},
+{
+"kind": "limestone",
+"x": -103.4,
+"z": -480.7,
+"size": 694.2,
+"grade": 74.0,
+"origin": "vein",
+"nodes": 9
+},
+{
+"kind": "limestone",
+"x": -133.5,
+"z": -327.9,
+"size": 686.12,
+"grade": 74.0,
+"origin": "vein",
+"nodes": 9
+},
+{
+"kind": "limestone",
+"x": -292.9,
+"z": -416.7,
+"size": 673.16,
+"grade": 74.0,
+"origin": "vein",
+"nodes": 9
+},
+{
+"kind": "limestone",
+"x": -109.0,
+"z": -346.5,
+"size": 425.84,
+"grade": 82.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "limestone",
+"x": -330.8,
+"z": -385.1,
+"size": 356.14,
+"grade": 85.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "limestone",
+"x": 276.8,
+"z": -488.8,
+"size": 266.17,
+"grade": 90.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "limestone",
+"x": -302.2,
+"z": -401.2,
+"size": 265.42,
+"grade": 90.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "limestone",
+"x": -161.8,
+"z": -341.8,
+"size": 213.91,
+"grade": 94.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "limestone",
+"x": 251.0,
+"z": -487.8,
+"size": 185.25,
+"grade": 96.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "limestone",
+"x": 253.4,
+"z": -522.2,
+"size": 154.47,
+"grade": 100.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "limestone",
+"x": 281.4,
+"z": -465.7,
+"size": 41.68,
+"grade": 130.0,
+"origin": "vein",
+"nodes": 6
+},
+{
+"kind": "litchi",
+"x": -519.4,
+"z": -184.4,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "litchi",
+"x": -529.5,
+"z": -289.5,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "litchi",
+"x": -529.7,
+"z": 248.5,
+"size": 9.6,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "litchi",
+"x": -502.0,
+"z": 195.9,
+"size": 1.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 3
+},
+{
+"kind": "mango",
+"x": -482.0,
+"z": -322.7,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mango",
+"x": -507.0,
+"z": -327.3,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mango",
+"x": 468.6,
+"z": 281.2,
+"size": 8.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mango",
+"x": 525.5,
+"z": 293.2,
+"size": 8.7,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mango",
+"x": -403.9,
+"z": 20.0,
+"size": 1.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 3
+},
+{
+"kind": "mushroom",
+"x": 309.5,
+"z": 39.6,
+"size": 8.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mushroom",
+"x": 488.6,
+"z": 221.3,
+"size": 7.4,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mushroom",
+"x": 400.4,
+"z": 243.5,
+"size": 7.4,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mushroom",
+"x": 476.5,
+"z": 53.7,
+"size": 6.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mushroom",
+"x": 462.8,
+"z": 260.2,
+"size": 6.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mushroom",
+"x": 82.2,
+"z": -284.5,
+"size": 5.3,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mushroom",
+"x": 354.5,
+"z": 178.7,
+"size": 5.1,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "mushroom",
+"x": -67.1,
+"z": 513.8,
+"size": 3.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 3
+},
+{
+"kind": "rice",
+"x": 322.3,
+"z": 486.4,
+"size": 8.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "rice",
+"x": 506.0,
+"z": 370.9,
+"size": 8.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "rice",
+"x": 455.4,
+"z": 340.9,
+"size": 8.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "rice",
+"x": 55.2,
+"z": 465.3,
+"size": 8.1,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "rice",
+"x": -508.0,
+"z": 534.8,
+"size": 7.2,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "rice",
+"x": -330.5,
+"z": 538.3,
+"size": 6.9,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "silver_ore",
+"x": 366.6,
+"z": -470.8,
+"size": 12.16,
+"grade": 0.025,
+"origin": "vein",
+"nodes": 4
+},
+{
+"kind": "silver_ore",
+"x": 323.3,
+"z": -394.5,
+"size": 10.51,
+"grade": 0.026,
+"origin": "vein",
+"nodes": 4
+},
+{
+"kind": "silver_ore",
+"x": 298.2,
+"z": -421.3,
+"size": 10.35,
+"grade": 0.026,
+"origin": "vein",
+"nodes": 4
+},
+{
+"kind": "silver_ore",
+"x": 347.8,
+"z": -431.1,
+"size": 2.71,
+"grade": 0.034,
+"origin": "vein",
+"nodes": 3
+},
+{
+"kind": "silver_ore",
+"x": 259.7,
+"z": -462.8,
+"size": 2.16,
+"grade": 0.035,
+"origin": "vein",
+"nodes": 3
+},
+{
+"kind": "silver_ore",
+"x": 392.4,
+"z": -467.2,
+"size": 0.91,
+"grade": 0.042,
+"origin": "vein",
+"nodes": 2
+},
+{
+"kind": "stone",
+"x": 435.3,
+"z": -244.8,
+"size": 580.88,
+"grade": 93.0,
+"origin": "vein",
+"nodes": 9
+},
+{
+"kind": "stone",
+"x": 315.4,
+"z": -196.6,
+"size": 505.45,
+"grade": 95.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "stone",
+"x": 280.4,
+"z": -196.1,
+"size": 453.49,
+"grade": 98.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "stone",
+"x": 306.9,
+"z": -223.0,
+"size": 439.01,
+"grade": 98.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "stone",
+"x": -169.2,
+"z": -324.5,
+"size": 400.66,
+"grade": 100.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "stone",
+"x": 113.3,
+"z": 367.8,
+"size": 357.77,
+"grade": 100.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "stone",
+"x": 130.5,
+"z": 301.5,
+"size": 316.59,
+"grade": 100.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "stone",
+"x": 149.9,
+"z": 339.8,
+"size": 288.6,
+"grade": 110.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "stone",
+"x": -143.3,
+"z": -309.6,
+"size": 287.74,
+"grade": 110.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "stone",
+"x": 65.8,
+"z": -483.1,
+"size": 285.62,
+"grade": 110.0,
+"origin": "vein",
+"nodes": 8
+},
+{
+"kind": "stone",
+"x": 311.1,
+"z": -164.7,
+"size": 208.04,
+"grade": 110.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "stone",
+"x": 119.1,
+"z": 316.5,
+"size": 198.14,
+"grade": 120.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "stone",
+"x": 292.2,
+"z": -164.0,
+"size": 197.3,
+"grade": 120.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "stone",
+"x": 52.1,
+"z": -452.9,
+"size": 139.26,
+"grade": 120.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "stone",
+"x": 153.0,
+"z": -512.3,
+"size": 138.83,
+"grade": 120.0,
+"origin": "vein",
+"nodes": 7
+},
+{
+"kind": "sugarcane",
+"x": -397.7,
+"z": 537.5,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "sugarcane",
+"x": 437.2,
+"z": 537.1,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "sugarcane",
+"x": 476.8,
+"z": 449.8,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "sugarcane",
+"x": -428.9,
+"z": 502.5,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "sugarcane",
+"x": -409.6,
+"z": 358.2,
+"size": 7.2,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "sugarcane",
+"x": 444.6,
+"z": 466.8,
+"size": 7.1,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "vegetables",
+"x": -103.0,
+"z": 358.7,
+"size": 6.3,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "vegetables",
+"x": 34.7,
+"z": 366.8,
+"size": 5.3,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "vegetables",
+"x": 280.4,
+"z": -538.1,
+"size": 3.8,
+"grade": 100.0,
+"origin": "living",
+"nodes": 3
+},
+{
+"kind": "vegetables",
+"x": -297.9,
+"z": -4.1,
+"size": 1.7,
+"grade": 100.0,
+"origin": "living",
+"nodes": 3
+},
+{
+"kind": "vegetables",
+"x": -153.7,
+"z": 295.1,
+"size": 1.1,
+"grade": 100.0,
+"origin": "living",
+"nodes": 2
+},
+{
+"kind": "wheat",
+"x": 521.1,
+"z": 506.7,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wheat",
+"x": -495.2,
+"z": 451.8,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wheat",
+"x": -534.4,
+"z": 346.2,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wheat",
+"x": 439.1,
+"z": 485.7,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wheat",
+"x": 442.1,
+"z": 404.8,
+"size": 10.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wheat",
+"x": -482.5,
+"z": 333.8,
+"size": 9.9,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wheat",
+"x": 23.2,
+"z": 285.2,
+"size": 5.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 500.1,
+"z": 175.7,
+"size": 7.9,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 200.2,
+"z": -309.5,
+"size": 7.7,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 273.6,
+"z": 31.0,
+"size": 7.7,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 336.7,
+"z": 22.5,
+"size": 7.7,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 294.0,
+"z": 364.1,
+"size": 7.6,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 379.6,
+"z": 113.2,
+"size": 7.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 275.4,
+"z": 350.6,
+"size": 7.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 226.1,
+"z": 392.4,
+"size": 7.5,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -122.9,
+"z": 525.4,
+"size": 7.4,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 252.5,
+"z": 405.9,
+"size": 7.3,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -405.6,
+"z": 390.4,
+"size": 7.3,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -300.2,
+"z": 459.6,
+"size": 7.3,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -297.6,
+"z": 431.1,
+"size": 7.3,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 141.5,
+"z": -423.8,
+"size": 7.2,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -378.9,
+"z": 422.5,
+"size": 7.2,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -116.5,
+"z": -396.5,
+"size": 7.1,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -321.9,
+"z": -166.5,
+"size": 7.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -443.6,
+"z": -23.3,
+"size": 7.0,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -143.7,
+"z": -492.1,
+"size": 6.9,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -140.7,
+"z": 536.7,
+"size": 6.4,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": -105.9,
+"z": -368.2,
+"size": 6.4,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+},
+{
+"kind": "wood",
+"x": 292.8,
+"z": 230.1,
+"size": 6.3,
+"grade": 100.0,
+"origin": "living",
+"nodes": 4
+}
+]
+}
