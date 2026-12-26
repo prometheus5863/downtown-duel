@@ -37,6 +37,10 @@ var _retarget_t := 0.0
 var _job: Node                     # resource field being worked
 var _job_i := -1
 var _job_t := 0.0
+var _anchor := 0.0                 # yaw the formation is laid out along (the camera's, while the player walks)
+var _walking := false
+var _blocking_t := 0.0
+var _v := Vector3.ZERO
 const WORK_RANGE := 16.0
 
 
@@ -44,6 +48,7 @@ func _init(h: CharacterBody3D, p: Node3D) -> void:
 	host = h
 	player = p
 	hold_pos = h.global_position
+	_anchor = p.cam_pivot.global_rotation.y
 	for id in Data.creature(h.species).get("moves", []):
 		_cd[id] = 0.0
 
@@ -63,7 +68,9 @@ func tick(delta: float) -> void:
 	var to_p := player.global_position - host.global_position
 	to_p.y = 0.0
 	if to_p.length() > TELEPORT:
+		_anchor = player.cam_pivot.global_rotation.y
 		host.global_position = _slot()
+		host.reset_physics_interpolation()
 		target = null
 		state = "follow"
 	var move := Vector3.ZERO
@@ -96,8 +103,9 @@ func tick(delta: float) -> void:
 					move = _work(delta)
 				else:
 					move = _idle_move(delta)
-	host.velocity.x = move.x
-	host.velocity.z = move.z
+	_v = move if state == "lunge" else _v.move_toward(move, 40.0 * delta)
+	host.velocity.x = _v.x
+	host.velocity.z = _v.z
 	host.move_and_slide()
 
 
@@ -302,26 +310,42 @@ func _idle_move(delta: float) -> Vector3:
 	return _formation(delta)
 
 
-## Slot behind the player: left, right, then further back.
+## Slots are beside the player as seen by the camera, never behind them: that is where the camera looks through.
+const SLOTS := [Vector2(-2.2, 0.0), Vector2(2.2, 0.0), Vector2(-3.4, -1.6)]      ## x = right, y = towards the camera
+
+
 func _slot() -> Vector3:
-	var idx: int = maxi(player.party.find(host), 0)
-	var back: Vector3 = player.global_transform.basis.z * Vector3(1, 0, 1)
-	if back.length() < 0.1:
-		back = Vector3.BACK
-	var angle: float = [-0.7, 0.7, 0.0][idx % 3]
-	var p: Vector3 = player.global_position + back.normalized().rotated(Vector3.UP, angle) * (2.4 + 0.6 * idx)
+	var s: Vector2 = SLOTS[maxi(player.party.find(host), 0) % SLOTS.size()]
+	var side: float = s.x + signf(s.x) * host.radius
+	var p: Vector3 = player.global_position + Vector3(side, 0, s.y).rotated(Vector3.UP, _anchor)
 	p.y = host.global_position.y
 	return p
 
 
+## The formation only turns with the camera while the player walks, so looking around doesn't make everyone run
+## in circles. Standing still, a companion steps aside only if it blocks the view.
+func _update_anchor(delta: float) -> void:
+	var yaw: float = player.cam_pivot.global_rotation.y
+	if Vector2(player.velocity.x, player.velocity.z).length() > 1.0:
+		_anchor = lerp_angle(_anchor, yaw, 1.0 - exp(-3.0 * delta))
+		return
+	var to := (host.global_position - player.global_position).rotated(Vector3.UP, -yaw)
+	_blocking_t = _blocking_t + delta if to.z > 0.3 and absf(to.x) < host.radius + 0.6 else 0.0
+	if _blocking_t > 0.35:
+		_anchor = yaw
+
+
 func _formation(delta: float) -> Vector3:
+	_update_anchor(delta)
 	var to := _slot() - host.global_position
 	to.y = 0.0
 	var d := to.length()
-	if d > 0.9:
+	_walking = d > (0.35 if _walking else 1.3)            # start late, stop close: no stop-and-go twitching
+	if _walking:
 		host._face(to, delta * 8.0)
 		host._play(host.WALK)
-		return to.normalized() * clampf(d * 2.2, 2.0, 9.0)
+		var lead: Vector3 = player.velocity * Vector3(1, 0, 1)      # match the player's pace, or it trails into the view
+		return (lead + to.normalized() * clampf(d * 2.6, 1.2, 9.0)).limit_length(13.0)
 	host._face(player.global_position - host.global_position, delta * 3.0)
 	host._play(host.IDLE)
 	return Vector3.ZERO

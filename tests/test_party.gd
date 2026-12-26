@@ -109,6 +109,9 @@ func _init() -> void:
 	t.eq(int(p.hp), p.max_hp, "rest heals the player")
 
 	# ---- hold / return ----
+	for e in get_nodes_in_group("enemy"):          # nobody to fight: on hold it would defend its post
+		if e.global_position.distance_to(clucky.global_position) < 20.0:
+			e.global_position += Vector3(0, 0, 300)
 	p.command_party("hold")
 	var held: Vector3 = clucky.global_position
 	p.global_position += Vector3(-10, 0, 0)
