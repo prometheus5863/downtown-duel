@@ -1,0 +1,1145 @@
+{
+ "_doc": "Invented people: names, personality types (share of the population in percent), jobs, voices and storylines. {a} {b} = the people in the story, {t} {u} = their towns.",
+ "men": [
+  "Aarav",
+  "Vikram",
+  "Mohan",
+  "Ganesh",
+  "Harish",
+  "Deepak",
+  "Naveen",
+  "Pankaj",
+  "Rajan",
+  "Suresh",
+  "Kamal",
+  "Dinesh",
+  "Bhuwan",
+  "Lalit",
+  "Girish",
+  "Pawan",
+  "Rohit",
+  "Arjun",
+  "Kabir",
+  "Imran",
+  "Faisal",
+  "Manoj",
+  "Tarun",
+  "Umesh",
+  "Yogesh",
+  "Nandan",
+  "Prakash",
+  "Kundan",
+  "Hemant",
+  "Jagat",
+  "Sohan",
+  "Trilok",
+  "Kishan",
+  "Bharat",
+  "Anil",
+  "Sameer",
+  "Irfan",
+  "Gurpreet",
+  "Jaspal",
+  "Chetan"
+ ],
+ "women": [
+  "Anita",
+  "Bhavna",
+  "Deepa",
+  "Geeta",
+  "Hema",
+  "Janaki",
+  "Kamla",
+  "Lata",
+  "Meena",
+  "Nirmala",
+  "Pushpa",
+  "Radha",
+  "Sarita",
+  "Tara",
+  "Uma",
+  "Vimla",
+  "Asha",
+  "Champa",
+  "Durga",
+  "Ganga",
+  "Kavita",
+  "Leela",
+  "Maya",
+  "Neha",
+  "Pooja",
+  "Rekha",
+  "Sunita",
+  "Usha",
+  "Basanti",
+  "Khashti",
+  "Farah",
+  "Zoya",
+  "Simran",
+  "Harleen",
+  "Nanda",
+  "Sheela",
+  "Kiran",
+  "Mansi",
+  "Ritu",
+  "Jyoti"
+ ],
+ "last": [
+  "Bisht",
+  "Rawat",
+  "Negi",
+  "Mehra",
+  "Joshi",
+  "Pant",
+  "Tiwari",
+  "Pandey",
+  "Bora",
+  "Karki",
+  "Bhatt",
+  "Sah",
+  "Arya",
+  "Adhikari",
+  "Rana",
+  "Khan",
+  "Ansari",
+  "Singh",
+  "Gill",
+  "Kaur",
+  "Gupta",
+  "Verma",
+  "Saxena",
+  "Bhandari",
+  "Nayal",
+  "Dhami",
+  "Kharayat",
+  "Rautela"
+ ],
+ "mbti": {
+  "ISFJ": {
+   "freq": 13.8,
+   "role": "keeper of small things"
+  },
+  "ESFJ": {
+   "freq": 12.3,
+   "role": "host of every feast"
+  },
+  "ISTJ": {
+   "freq": 11.6,
+   "role": "keeper of the ledger"
+  },
+  "ISFP": {
+   "freq": 8.8,
+   "role": "quiet maker"
+  },
+  "ESTJ": {
+   "freq": 8.7,
+   "role": "organiser"
+  },
+  "ESFP": {
+   "freq": 8.5,
+   "role": "life of the bazaar"
+  },
+  "ENFP": {
+   "freq": 8.1,
+   "role": "starter of things"
+  },
+  "ISTP": {
+   "freq": 5.4,
+   "role": "fixer"
+  },
+  "INFP": {
+   "freq": 4.4,
+   "role": "dreamer"
+  },
+  "ESTP": {
+   "freq": 4.3,
+   "role": "risk taker"
+  },
+  "INTP": {
+   "freq": 3.3,
+   "role": "asker of why"
+  },
+  "ENTP": {
+   "freq": 3.2,
+   "role": "arguer"
+  },
+  "ENFJ": {
+   "freq": 2.5,
+   "role": "teacher of teachers"
+  },
+  "INTJ": {
+   "freq": 2.1,
+   "role": "planner"
+  },
+  "ENTJ": {
+   "freq": 1.8,
+   "role": "builder of roads"
+  },
+  "INFJ": {
+   "freq": 1.5,
+   "role": "listener"
+  }
+ },
+ "jobs": {
+  "farmer": {
+   "name": "Farmer",
+   "goods": [
+    "wheat",
+    "rice",
+    "vegetables",
+    "sugarcane"
+   ],
+   "like": [
+    -0.1,
+    -0.5,
+    0,
+    0.5
+   ]
+  },
+  "orchardist": {
+   "name": "Orchard keeper",
+   "goods": [
+    "mango",
+    "litchi",
+    "apple",
+    "berries"
+   ],
+   "like": [
+    -0.5,
+    -0.2,
+    -0.3,
+    0.2
+   ]
+  },
+  "herder": {
+   "name": "Herder",
+   "goods": [
+    "milk",
+    "eggs",
+    "honey",
+    "wool"
+   ],
+   "like": [
+    0,
+    -0.4,
+    -0.6,
+    -0.1
+   ]
+  },
+  "fisher": {
+   "name": "Fisher",
+   "goods": [
+    "fish"
+   ],
+   "like": [
+    -0.6,
+    -0.2,
+    0.1,
+    -0.6
+   ]
+  },
+  "forester": {
+   "name": "Forester",
+   "goods": [
+    "wood",
+    "herbs",
+    "mushroom"
+   ],
+   "like": [
+    -0.7,
+    0.1,
+    0.1,
+    -0.4
+   ]
+  },
+  "miner": {
+   "name": "Miner",
+   "goods": [
+    "stone",
+    "limestone",
+    "iron_ore",
+    "copper_ore",
+    "silver_ore",
+    "gold_ore",
+    "crystal"
+   ],
+   "like": [
+    -0.1,
+    -0.5,
+    0.7,
+    0.1
+   ]
+  },
+  "artisan": {
+   "name": "Artisan",
+   "goods": [
+    "bread",
+    "mithai",
+    "sugar",
+    "cloth",
+    "tools",
+    "medicine",
+    "paper",
+    "cement",
+    "jewellery",
+    "machines",
+    "circuits"
+   ],
+   "like": [
+    -0.2,
+    0.3,
+    0.3,
+    -0.2
+   ]
+  },
+  "trader": {
+   "name": "Trader",
+   "goods": [],
+   "like": [
+    0.9,
+    0.1,
+    0.4,
+    -0.1
+   ]
+  },
+  "teacher": {
+   "name": "Teacher",
+   "goods": [],
+   "like": [
+    0.2,
+    0.8,
+    -0.1,
+    0.4
+   ]
+  },
+  "healer": {
+   "name": "Healer",
+   "goods": [],
+   "like": [
+    -0.1,
+    0.3,
+    -0.9,
+    0.2
+   ]
+  },
+  "warden": {
+   "name": "Creature warden",
+   "goods": [],
+   "like": [
+    -0.3,
+    0.3,
+    -0.5,
+    -0.2
+   ]
+  }
+ },
+ "voice": {
+  "SJ": [
+   "Everything in its place, and it's a good day.",
+   "My father did it this way. It still works.",
+   "I keep my word. I expect the same."
+  ],
+  "SP": [
+   "Let's see what today throws at us.",
+   "Hands first, talk later.",
+   "You learn a thing by doing it wrong once."
+  ],
+  "NF": [
+   "People only want to be understood, I think.",
+   "I had the strangest dream about the river.",
+   "It matters how we treat each other. It adds up."
+  ],
+  "NT": [
+   "I've been working out why prices jump before the rains.",
+   "Most problems are badly asked questions.",
+   "Give me a week and I'll make it run twice as fast."
+  ]
+ },
+ "stories": [
+  {
+   "id": "apprentice",
+   "title": "The apprentice",
+   "cast": "none",
+   "need": {
+    "min": 15,
+    "max": 26
+   },
+   "chapters": [
+    {
+     "text": "{a} of {t} wants to learn a craft, but has no tools to start with.",
+     "wait": 4,
+     "ask": {
+      "kind": "goods",
+      "id": "wood",
+      "n": 6,
+      "text": "{a} needs 6 wood for a first workbench."
+     },
+     "good": {
+      "text": "{a} built a workbench and made something that nearly works.",
+      "fx": {
+       "a_skill": 0.4,
+       "a_hap": 10
+      }
+     },
+     "bad": {
+      "text": "{a} put the idea away for now.",
+      "fx": {
+       "a_hap": -8
+      }
+     }
+    },
+    {
+     "text": "{a}'s first pieces are finished. Nobody has bought one.",
+     "wait": 4,
+     "ask": {
+      "kind": "coins",
+      "n": 30,
+      "text": "Buy {a}'s first piece for 30 coins."
+     },
+     "good": {
+      "text": "{a} sold the first piece and told the whole town.",
+      "fx": {
+       "a_skill": 0.5,
+       "a_hap": 15,
+       "a_wealth": 30
+      }
+     },
+     "bad": {
+      "text": "{a} gave the pieces away to family.",
+      "fx": {
+       "a_hap": -5
+      }
+     }
+    },
+    {
+     "text": "A workshop in {t} has offered {a} a place, if someone will vouch.",
+     "wait": 3,
+     "ask": {
+      "kind": "talk",
+      "text": "Vouch for {a}: talk to {a} again."
+     },
+     "good": {
+      "text": "{a} is a master of the craft in {t} now.",
+      "fx": {
+       "a_skill": 1,
+       "a_hap": 20,
+       "a_job": "artisan",
+       "a_rep": 0.2
+      }
+     },
+     "bad": {
+      "text": "{a} went back to the old work.",
+      "fx": {
+       "a_hap": -5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "lovers",
+   "title": "Two towns apart",
+   "cast": "far",
+   "need": {
+    "min": 19,
+    "max": 38,
+    "single": 1
+   },
+   "chapters": [
+    {
+     "text": "{a} of {t} met {b} of {u} at the fair. Neither has slept well since.",
+     "wait": 3,
+     "ask": {
+      "kind": "talk",
+      "text": "Carry {a}'s letter: talk to {b} in {u}."
+     },
+     "good": {
+      "text": "{b} read the letter twice and wrote back.",
+      "fx": {
+       "aff": 40,
+       "a_hap": 12,
+       "b_hap": 12
+      }
+     },
+     "bad": {
+      "text": "{a}'s letter never reached {b}.",
+      "fx": {
+       "aff": 8
+      }
+     }
+    },
+    {
+     "text": "{b}'s family in {u} thinks {t} is too far away.",
+     "wait": 4,
+     "ask": {
+      "kind": "goods",
+      "id": "mithai",
+      "n": 2,
+      "text": "Bring 2 Bal Mithai so the families sit down together."
+     },
+     "good": {
+      "text": "Two families from {t} and {u} ate, argued, and laughed.",
+      "fx": {
+       "aff": 35,
+       "t_peace": 3
+      }
+     },
+     "bad": {
+      "text": "The families of {a} and {b} still aren't speaking.",
+      "fx": {
+       "aff": -12
+      }
+     }
+    },
+    {
+     "text": "{a} has asked {b} to marry.",
+     "wait": 2,
+     "ask": {
+      "kind": "goods",
+      "id": "cloth",
+      "n": 1,
+      "text": "Bring cloth for the wedding clothes."
+     },
+     "good": {
+      "text": "{a} and {b} are married. Two towns danced.",
+      "fx": {
+       "marry": 1,
+       "t_peace": 5,
+       "a_hap": 25,
+       "b_hap": 25
+      }
+     },
+     "bad": {
+      "text": "{a} and {b} will wait another season.",
+      "fx": {
+       "aff": 10
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "feud",
+   "title": "The short weight",
+   "cast": "rival",
+   "need": {
+    "min": 22,
+    "max": 65
+   },
+   "chapters": [
+    {
+     "text": "{a} says {b} sold short weight at the market in {t}. {b} says {a} is lying.",
+     "wait": 3,
+     "ask": {
+      "kind": "talk",
+      "text": "Hear {b}'s side: talk to {b}."
+     },
+     "good": {
+      "text": "The scale in {t} was wrong, not {b}.",
+      "fx": {
+       "aff": 25,
+       "t_peace": 4
+      }
+     },
+     "bad": {
+      "text": "Half of {t} took sides.",
+      "fx": {
+       "aff": -30,
+       "t_peace": -6
+      }
+     }
+    },
+    {
+     "text": "{a} and {b} still won't share a road. Goods rot while they wait.",
+     "wait": 4,
+     "ask": {
+      "kind": "coins",
+      "n": 40,
+      "text": "Pay 40 coins for a new, honest scale."
+     },
+     "good": {
+      "text": "A new scale hangs in {t}, and both {a} and {b} use it.",
+      "fx": {
+       "aff": 40,
+       "t_peace": 6,
+       "a_rep": 0.15,
+       "b_rep": 0.15
+      }
+     },
+     "bad": {
+      "text": "{a} trades elsewhere now.",
+      "fx": {
+       "aff": -20,
+       "t_peace": -4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "river",
+   "title": "The river that hides",
+   "cast": "none",
+   "need": {
+    "min": 18,
+    "max": 55,
+    "letter": "N"
+   },
+   "chapters": [
+    {
+     "text": "Streams sink into the gravel below the hills. {a} means to find where they come up again.",
+     "wait": 4,
+     "ask": {
+      "kind": "goods",
+      "id": "bread",
+      "n": 3,
+      "text": "Pack 3 Roti & Bread for the road."
+     },
+     "good": {
+      "text": "{a} followed the dry bed for nine days, counting springs.",
+      "fx": {
+       "t_know": 2,
+       "a_hap": 12
+      }
+     },
+     "bad": {
+      "text": "{a} turned back hungry.",
+      "fx": {
+       "a_hap": -6
+      }
+     }
+    },
+    {
+     "text": "{a} has drawn a map of the hidden water, but needs it copied.",
+     "wait": 4,
+     "ask": {
+      "kind": "goods",
+      "id": "paper",
+      "n": 2,
+      "text": "Bring 2 paper to copy the map."
+     },
+     "good": {
+      "text": "Copies of {a}'s map hang in every town on the plain.",
+      "fx": {
+       "t_know": 4,
+       "a_rep": 0.25,
+       "t_food": 8
+      }
+     },
+     "bad": {
+      "text": "{a}'s only map got wet.",
+      "fx": {
+       "a_hap": -10
+      }
+     }
+    },
+    {
+     "text": "If the map is right, one deep well could water three villages.",
+     "wait": 5,
+     "ask": {
+      "kind": "goods",
+      "id": "stone",
+      "n": 8,
+      "text": "Bring 8 stone to line the well."
+     },
+     "good": {
+      "text": "The new well came in sweet. They named it after {a}.",
+      "fx": {
+       "t_food": 20,
+       "t_health": 8,
+       "a_rep": 0.3,
+       "a_hap": 25
+      }
+     },
+     "bad": {
+      "text": "{a}'s well caved in before it reached water.",
+      "fx": {
+       "a_hap": -12
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "fever",
+   "title": "The rains bring fever",
+   "cast": "friend",
+   "need": {
+    "min": 20,
+    "max": 70
+   },
+   "chapters": [
+    {
+     "text": "Fever is going round {t}. {a} hasn't left {b}'s bedside.",
+     "wait": 2,
+     "ask": {
+      "kind": "goods",
+      "id": "herbs",
+      "n": 5,
+      "text": "Bring 5 herbs."
+     },
+     "good": {
+      "text": "The herbs broke the fever in {t}. {b} asked for food.",
+      "fx": {
+       "t_health": 10,
+       "b_hp": 30,
+       "aff": 20
+      }
+     },
+     "bad": {
+      "text": "The fever took its time leaving {t}, and {b} is weak.",
+      "fx": {
+       "t_health": -8,
+       "b_hp": -25
+      }
+     }
+    },
+    {
+     "text": "{a} wants to turn the old store room into a clinic.",
+     "wait": 4,
+     "ask": {
+      "kind": "goods",
+      "id": "cloth",
+      "n": 2,
+      "text": "Bring 2 cloth for beds."
+     },
+     "good": {
+      "text": "{t} has a clinic, and {a} runs it.",
+      "fx": {
+       "t_health": 12,
+       "a_job": "healer",
+       "a_rep": 0.25,
+       "a_hap": 15
+      }
+     },
+     "bad": {
+      "text": "The store room in {t} is still a store room.",
+      "fx": {
+       "a_hap": -5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "debt",
+   "title": "What is owed",
+   "cast": "none",
+   "need": {
+    "min": 20,
+    "max": 60,
+    "poor": 1
+   },
+   "chapters": [
+    {
+     "text": "{a} borrowed for seed, and the seed failed. The lender wants the field.",
+     "wait": 3,
+     "ask": {
+      "kind": "coins",
+      "n": 60,
+      "text": "Lend {a} 60 coins."
+     },
+     "good": {
+      "text": "{a} kept the field.",
+      "fx": {
+       "a_wealth": 60,
+       "a_hap": 20
+      }
+     },
+     "bad": {
+      "text": "{a} lost the field.",
+      "fx": {
+       "a_wealth": -30,
+       "a_hap": -20
+      }
+     }
+    },
+    {
+     "text": "A good month at last. {a} is wondering whom to pay back first.",
+     "wait": 4,
+     "ask": {
+      "kind": "talk",
+      "text": "Tell {a} to pass it on: talk to {a}."
+     },
+     "good": {
+      "text": "{a} started a fund that lends seed without interest.",
+      "fx": {
+       "t_fair": 8,
+       "t_peace": 4,
+       "a_rep": 0.3
+      }
+     },
+     "bad": {
+      "text": "{a} paid the lender and kept quiet.",
+      "fx": {
+       "a_hap": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gone",
+   "title": "The one who left",
+   "cast": "child",
+   "need": {
+    "min": 38,
+    "max": 75,
+    "child": 1
+   },
+   "chapters": [
+    {
+     "text": "{a} of {t} hasn't heard from {b} since {b} left home.",
+     "wait": 4,
+     "ask": {
+      "kind": "talk",
+      "text": "Find {b} in {u} and pass on the message."
+     },
+     "good": {
+      "text": "{b} didn't say much, but asked about the mango tree.",
+      "fx": {
+       "aff": 30,
+       "a_hap": 15
+      }
+     },
+     "bad": {
+      "text": "No word came to {a}.",
+      "fx": {
+       "aff": -10,
+       "a_hap": -10
+      }
+     }
+    },
+    {
+     "text": "{b} is thinking of coming home, and is ashamed of having nothing to bring.",
+     "wait": 3,
+     "ask": {
+      "kind": "goods",
+      "id": "mithai",
+      "n": 1,
+      "text": "Give {a}'s family a sweet to open the door with."
+     },
+     "good": {
+      "text": "{b} came home. {a} pretended not to cry.",
+      "fx": {
+       "b_home": 1,
+       "aff": 40,
+       "a_hap": 30,
+       "b_hap": 20
+      }
+     },
+     "bad": {
+      "text": "{b} stayed in {u}.",
+      "fx": {
+       "a_hap": -8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "engine",
+   "title": "It almost works",
+   "cast": "none",
+   "need": {
+    "min": 20,
+    "max": 60,
+    "letter": "N"
+   },
+   "chapters": [
+    {
+     "text": "{a} is building a pump that needs no animal to turn it.",
+     "wait": 4,
+     "ask": {
+      "kind": "goods",
+      "id": "iron_ore",
+      "n": 4,
+      "text": "Bring 4 iron ore."
+     },
+     "good": {
+      "text": "{a}'s pump coughed, ran for a minute, and flooded the lane.",
+      "fx": {
+       "t_know": 3,
+       "a_skill": 0.4,
+       "a_hap": 10
+      }
+     },
+     "bad": {
+      "text": "{a}'s pump is still a drawing.",
+      "fx": {
+       "a_hap": -5
+      }
+     }
+    },
+    {
+     "text": "The second pump runs. The third would run a mill.",
+     "wait": 5,
+     "ask": {
+      "kind": "goods",
+      "id": "copper_ore",
+      "n": 4,
+      "text": "Bring 4 copper ore."
+     },
+     "good": {
+      "text": "A mill in {t} runs all night without tiring anyone.",
+      "fx": {
+       "t_know": 6,
+       "t_tools": 4,
+       "a_rep": 0.25,
+       "a_hap": 20
+      }
+     },
+     "bad": {
+      "text": "{a} sold the pump for scrap.",
+      "fx": {
+       "a_hap": -15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tree",
+   "title": "The old Haldu tree",
+   "cast": "rival",
+   "need": {
+    "min": 25,
+    "max": 70,
+    "letter": "F"
+   },
+   "chapters": [
+    {
+     "text": "{b} has a paper that says the old grove by {t} may be cut. {a} has sat down under the biggest tree.",
+     "wait": 3,
+     "ask": {
+      "kind": "talk",
+      "text": "Talk {b} round."
+     },
+     "good": {
+      "text": "{b} agreed to cut dead wood only.",
+      "fx": {
+       "t_forest": 0.08,
+       "t_peace": 3,
+       "aff": 15
+      }
+     },
+     "bad": {
+      "text": "A third of the grove by {t} came down.",
+      "fx": {
+       "t_forest": -0.12,
+       "t_wood": 20,
+       "aff": -25
+      }
+     }
+    },
+    {
+     "text": "{a} wants a nursery, so there is always a next grove.",
+     "wait": 5,
+     "ask": {
+      "kind": "goods",
+      "id": "wood",
+      "n": 4,
+      "text": "Bring 4 wood for the nursery beds."
+     },
+     "good": {
+      "text": "{a}'s nursery: a thousand saplings, each with a child's name on it.",
+      "fx": {
+       "t_forest": 0.12,
+       "a_job": "warden",
+       "a_rep": 0.2,
+       "a_hap": 15
+      }
+     },
+     "bad": {
+      "text": "{a}'s seedlings dried out in May.",
+      "fx": {
+       "a_hap": -8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sweet",
+   "title": "The sweet shop",
+   "cast": "friend",
+   "need": {
+    "min": 20,
+    "max": 60
+   },
+   "chapters": [
+    {
+     "text": "{a} has a grandmother's recipe for Bal Mithai, and no milk.",
+     "wait": 3,
+     "ask": {
+      "kind": "goods",
+      "id": "milk",
+      "n": 4,
+      "text": "Bring 4 milk."
+     },
+     "good": {
+      "text": "{a}'s first tray of Bal Mithai was gone before it cooled.",
+      "fx": {
+       "a_hap": 12,
+       "t_mithai": 6
+      }
+     },
+     "bad": {
+      "text": "{a} burnt the last of the sugar.",
+      "fx": {
+       "a_hap": -6
+      }
+     }
+    },
+    {
+     "text": "{a} and {b} want to open a shop together. {b} is good with money, {a} is not.",
+     "wait": 4,
+     "ask": {
+      "kind": "coins",
+      "n": 50,
+      "text": "Put 50 coins into the shop."
+     },
+     "good": {
+      "text": "The sweet shop in {t} opened. {a} cooks, {b} counts.",
+      "fx": {
+       "aff": 30,
+       "a_job": "artisan",
+       "a_wealth": 40,
+       "b_wealth": 30,
+       "a_hap": 20,
+       "t_mithai": 10
+      }
+     },
+     "bad": {
+      "text": "{a} and {b} couldn't raise the rent for a shop.",
+      "fx": {
+       "aff": -8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "herdmate",
+   "title": "Not for sale",
+   "cast": "none",
+   "need": {
+    "min": 25,
+    "max": 78
+   },
+   "chapters": [
+    {
+     "text": "{a}'s old Alpaking has stopped eating. A buyer from the plains has offered a good price for it.",
+     "wait": 3,
+     "ask": {
+      "kind": "goods",
+      "id": "apple",
+      "n": 3,
+      "text": "Bring 3 hill apples."
+     },
+     "good": {
+      "text": "The old Alpaking ate from {a}'s hand, then from everyone else's.",
+      "fx": {
+       "a_hap": 15,
+       "t_herd": 1
+      }
+     },
+     "bad": {
+      "text": "{a} sold it, and hasn't said the name since.",
+      "fx": {
+       "a_hap": -20,
+       "a_wealth": 40,
+       "t_herd": -1
+      }
+     }
+    },
+    {
+     "text": "Word got round. People bring {a} tired animals now.",
+     "wait": 4,
+     "ask": {
+      "kind": "goods",
+      "id": "wheat",
+      "n": 6,
+      "text": "Bring 6 wheat for feed."
+     },
+     "good": {
+      "text": "{t} has a sanctuary, with {a} asleep in the hay.",
+      "fx": {
+       "t_herd": 2,
+       "a_job": "warden",
+       "t_peace": 3,
+       "a_hap": 20
+      }
+     },
+     "bad": {
+      "text": "{a} had to turn some away.",
+      "fx": {
+       "a_hap": -8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "canal",
+   "title": "Whose water",
+   "cast": "rival",
+   "need": {
+    "min": 25,
+    "max": 70,
+    "job": "farmer"
+   },
+   "chapters": [
+    {
+     "text": "{a} opens the canal gate at night. So does {b}. By May the tail fields are dry.",
+     "wait": 3,
+     "ask": {
+      "kind": "talk",
+      "text": "Ask {b} to take turns."
+     },
+     "good": {
+      "text": "{a} and {b} take turns now, and write it on the gate.",
+      "fx": {
+       "aff": 20,
+       "t_food": 10,
+       "t_peace": 4
+      }
+     },
+     "bad": {
+      "text": "Both kept opening it. The canal ran dry.",
+      "fx": {
+       "aff": -20,
+       "t_food": -10,
+       "t_peace": -5
+      }
+     }
+    },
+    {
+     "text": "A shared gate needs a shared keeper, and someone has to pay for one.",
+     "wait": 4,
+     "ask": {
+      "kind": "coins",
+      "n": 45,
+      "text": "Pay the first season's wage: 45 coins."
+     },
+     "good": {
+      "text": "{t} has a water council. Even {b} shows up.",
+      "fx": {
+       "t_fair": 8,
+       "t_peace": 6,
+       "t_food": 12,
+       "a_rep": 0.2,
+       "b_rep": 0.2
+      }
+     },
+     "bad": {
+      "text": "The canal gate in {t} is broken again.",
+      "fx": {
+       "t_peace": -3
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

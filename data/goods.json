@@ -1,0 +1,616 @@
+{
+ "_doc": "Everything towns make, eat and trade. base = usual price in coins; food = nutrition per unit; heal = HP when you eat it; land = key in world.json towns.land; season = output by month (Jan..Dec); need = units a person uses each month; make = ingredients; age = first age it can be made in.",
+ "wheat": {
+  "name": "Wheat",
+  "base": 4,
+  "cat": "food",
+  "food": 1.0,
+  "land": "wheat",
+  "season": [
+   0,
+   0,
+   1,
+   5,
+   5,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "rice": {
+  "name": "Rice",
+  "base": 5,
+  "cat": "food",
+  "food": 1.1,
+  "land": "rice",
+  "season": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   5,
+   5,
+   1
+  ]
+ },
+ "vegetables": {
+  "name": "Vegetables",
+  "base": 4,
+  "cat": "food",
+  "food": 0.8,
+  "heal": 8,
+  "land": "vegetables",
+  "season": [
+   1.6,
+   1.6,
+   1.4,
+   1,
+   0.6,
+   0.5,
+   0.6,
+   0.6,
+   0.7,
+   1,
+   1.2,
+   1.4
+  ]
+ },
+ "mango": {
+  "name": "Mango",
+  "base": 6,
+  "cat": "food",
+  "food": 0.7,
+  "heal": 16,
+  "land": "mango",
+  "season": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   5,
+   4,
+   1,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "litchi": {
+  "name": "Litchi",
+  "base": 7,
+  "cat": "food",
+  "food": 0.6,
+  "heal": 16,
+  "land": "litchi",
+  "season": [
+   0,
+   0,
+   0,
+   0,
+   5,
+   6,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "apple": {
+  "name": "Hill Apple",
+  "base": 6,
+  "cat": "food",
+  "food": 0.7,
+  "heal": 14,
+  "land": "apple",
+  "season": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   4,
+   4,
+   2,
+   0,
+   0
+  ]
+ },
+ "berries": {
+  "name": "Berries",
+  "base": 5,
+  "cat": "food",
+  "food": 0.5,
+  "heal": 8,
+  "land": "berries",
+  "season": [
+   0,
+   0,
+   1,
+   3,
+   3,
+   2,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "mushroom": {
+  "name": "Mushroom",
+  "base": 5,
+  "cat": "food",
+  "food": 0.6,
+  "heal": 8,
+  "land": "mushroom",
+  "season": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   4,
+   4,
+   2,
+   1,
+   0,
+   0
+  ]
+ },
+ "fish": {
+  "name": "Fish",
+  "base": 8,
+  "cat": "food",
+  "food": 1.3,
+  "heal": 22,
+  "land": "fish",
+  "season": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "milk": {
+  "name": "Milk",
+  "base": 5,
+  "cat": "food",
+  "food": 0.9,
+  "heal": 14,
+  "land": "milk",
+  "season": [
+   1.2,
+   1.2,
+   1.1,
+   0.9,
+   0.8,
+   0.8,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "eggs": {
+  "name": "Eggs",
+  "base": 4,
+  "cat": "food",
+  "food": 0.8,
+  "heal": 12,
+  "season": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "honey": {
+  "name": "Honey",
+  "base": 9,
+  "cat": "food",
+  "food": 0.6,
+  "heal": 30,
+  "season": [
+   0,
+   1,
+   3,
+   3,
+   2,
+   0,
+   0,
+   0,
+   1,
+   2,
+   0,
+   0
+  ]
+ },
+ "bread": {
+  "name": "Roti & Bread",
+  "base": 7,
+  "cat": "food",
+  "food": 1.5,
+  "heal": 30,
+  "make": {
+   "wheat": 1.2
+  }
+ },
+ "mithai": {
+  "name": "Bal Mithai",
+  "base": 14,
+  "cat": "food",
+  "food": 1.2,
+  "heal": 55,
+  "make": {
+   "milk": 1.0,
+   "sugar": 0.6
+  },
+  "need": 0.03
+ },
+ "sugarcane": {
+  "name": "Sugar Cane",
+  "base": 3,
+  "cat": "raw",
+  "land": "sugarcane",
+  "season": [
+   3,
+   3,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   2
+  ]
+ },
+ "herbs": {
+  "name": "Herbs",
+  "base": 6,
+  "cat": "raw",
+  "land": "herbs",
+  "season": [
+   0,
+   0,
+   1,
+   2,
+   2,
+   1,
+   1,
+   1,
+   2,
+   2,
+   0,
+   0
+  ]
+ },
+ "wool": {
+  "name": "Wool",
+  "base": 8,
+  "cat": "raw",
+  "season": [
+   2,
+   1,
+   2,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   2
+  ]
+ },
+ "salt": {
+  "name": "Salt",
+  "base": 6,
+  "cat": "raw",
+  "need": 0.06,
+  "season": [
+   3,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   3
+  ]
+ },
+ "wood": {
+  "name": "Wood",
+  "base": 4,
+  "cat": "raw",
+  "land": "wood",
+  "season": [
+   1.2,
+   1.2,
+   1.2,
+   1.2,
+   1.1,
+   0.8,
+   0.5,
+   0.5,
+   0.8,
+   1.2,
+   1.2,
+   1.2
+  ],
+  "need": 0.22
+ },
+ "stone": {
+  "name": "Stone",
+  "base": 3,
+  "cat": "raw",
+  "land": "stone",
+  "season": [
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   1.4,
+   0.8,
+   0.2,
+   0.2,
+   0.4,
+   1.2,
+   1.4,
+   1.4
+  ],
+  "need": 0.05
+ },
+ "limestone": {
+  "name": "Limestone",
+  "base": 4,
+  "cat": "raw",
+  "land": "limestone",
+  "season": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "iron_ore": {
+  "name": "Iron Ore",
+  "base": 8,
+  "cat": "raw",
+  "land": "iron_ore",
+  "season": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "copper_ore": {
+  "name": "Copper Ore",
+  "base": 9,
+  "cat": "raw",
+  "land": "copper_ore",
+  "season": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "silver_ore": {
+  "name": "Silver Ore",
+  "base": 18,
+  "cat": "raw",
+  "land": "silver_ore",
+  "season": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "gold_ore": {
+  "name": "Gold Ore",
+  "base": 30,
+  "cat": "raw",
+  "land": "gold_ore",
+  "season": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   0.6,
+   0.2,
+   0.2,
+   1.4,
+   2,
+   1.6,
+   1.2
+  ]
+ },
+ "crystal": {
+  "name": "Crystal",
+  "base": 36,
+  "cat": "raw",
+  "land": "crystal",
+  "season": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ "sugar": {
+  "name": "Sugar",
+  "base": 9,
+  "cat": "made",
+  "make": {
+   "sugarcane": 2.0
+  },
+  "need": 0.06
+ },
+ "cloth": {
+  "name": "Cloth",
+  "base": 17,
+  "cat": "made",
+  "make": {
+   "wool": 1.4
+  },
+  "need": 0.07
+ },
+ "tools": {
+  "name": "Tools",
+  "base": 21,
+  "cat": "made",
+  "make": {
+   "iron_ore": 1.0,
+   "wood": 0.8
+  },
+  "need": 0.05
+ },
+ "jewellery": {
+  "name": "Jewellery",
+  "base": 60,
+  "cat": "made",
+  "make": {
+   "silver_ore": 1.0,
+   "gold_ore": 0.6
+  },
+  "need": 0.008
+ },
+ "medicine": {
+  "name": "Medicine",
+  "base": 23,
+  "cat": "made",
+  "make": {
+   "herbs": 2.0
+  },
+  "need": 0.04,
+  "heal": 70
+ },
+ "paper": {
+  "name": "Paper",
+  "base": 12,
+  "cat": "made",
+  "make": {
+   "wood": 1.6
+  },
+  "need": 0.04,
+  "age": 1
+ },
+ "cement": {
+  "name": "Cement",
+  "base": 12,
+  "cat": "made",
+  "make": {
+   "limestone": 1.6
+  },
+  "need": 0.04,
+  "age": 2
+ },
+ "machines": {
+  "name": "Machines",
+  "base": 52,
+  "cat": "made",
+  "make": {
+   "tools": 0.8,
+   "copper_ore": 1.4
+  },
+  "need": 0.012,
+  "age": 2
+ },
+ "circuits": {
+  "name": "Circuits",
+  "base": 80,
+  "cat": "made",
+  "make": {
+   "copper_ore": 0.8,
+   "crystal": 0.8
+  },
+  "need": 0.012,
+  "age": 4
+ }
+}

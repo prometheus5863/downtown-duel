@@ -16,7 +16,12 @@
   "flavour": "sour",
   "skills": [
    "lumber"
-  ]
+  ],
+  "gives": [
+   "crystal"
+  ],
+  "evolves_to": "Big/Alien",
+  "evolves_at": 8
  },
  "Blob/Birb": {
   "name": "Sparrowbit",
@@ -35,7 +40,13 @@
   "flavour": "sweet",
   "skills": [
    "gathering"
-  ]
+  ],
+  "gives": [
+   "berries",
+   "eggs"
+  ],
+  "evolves_to": "Big/Birb",
+  "evolves_at": 8
  },
  "Blob/Cactoro": {
   "name": "Cactoro",
@@ -55,7 +66,13 @@
   "skills": [
    "lumber",
    "gathering"
-  ]
+  ],
+  "gives": [
+   "mango",
+   "vegetables"
+  ],
+  "evolves_to": "Big/Cactoro",
+  "evolves_at": 8
  },
  "Blob/Cat": {
   "name": "Whiskit",
@@ -74,6 +91,9 @@
   "flavour": "savory",
   "skills": [
    "lumber"
+  ],
+  "gives": [
+   "fish"
   ]
  },
  "Blob/Chicken": {
@@ -93,6 +113,9 @@
   "flavour": "savory",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "eggs"
   ]
  },
  "Blob/Dog": {
@@ -112,6 +135,9 @@
   "flavour": "savory",
   "skills": [
    "mining"
+  ],
+  "gives": [
+   "milk"
   ]
  },
  "Blob/Fish": {
@@ -131,7 +157,12 @@
   "flavour": "savory",
   "skills": [
    "gathering"
-  ]
+  ],
+  "gives": [
+   "fish"
+  ],
+  "evolves_to": "Big/Fish",
+  "evolves_at": 8
  },
  "Blob/GreenBlob": {
   "name": "Gloop",
@@ -151,6 +182,9 @@
   "skills": [
    "lumber",
    "gathering"
+  ],
+  "gives": [
+   "vegetables"
   ]
  },
  "Blob/GreenSpikyBlob": {
@@ -171,6 +205,9 @@
   "skills": [
    "lumber",
    "gathering"
+  ],
+  "gives": [
+   "litchi"
   ]
  },
  "Blob/Mushnub": {
@@ -191,7 +228,12 @@
   "skills": [
    "lumber",
    "gathering"
-  ]
+  ],
+  "gives": [
+   "mushroom"
+  ],
+  "evolves_to": "Blob/Mushnub_Evolved",
+  "evolves_at": 8
  },
  "Blob/Mushnub_Evolved": {
   "name": "Elder Mushnub",
@@ -211,7 +253,12 @@
   "skills": [
    "lumber",
    "gathering"
-  ]
+  ],
+  "gives": [
+   "mushroom"
+  ],
+  "evolves_to": "Big/MushroomKing",
+  "evolves_at": 8
  },
  "Blob/Ninja": {
   "name": "Shadekin",
@@ -230,7 +277,12 @@
   "flavour": "sour",
   "skills": [
    "lumber"
-  ]
+  ],
+  "gives": [
+   "wood"
+  ],
+  "evolves_to": "Big/Ninja",
+  "evolves_at": 8
  },
  "Blob/Orc": {
   "name": "Grumblor",
@@ -249,7 +301,12 @@
   "flavour": "savory",
   "skills": [
    "mining"
-  ]
+  ],
+  "gives": [
+   "stone"
+  ],
+  "evolves_to": "Big/Orc",
+  "evolves_at": 8
  },
  "Blob/Pigeon": {
   "name": "Coo",
@@ -268,7 +325,12 @@
   "flavour": "bitter",
   "skills": [
    "gathering"
-  ]
+  ],
+  "gives": [
+   "eggs"
+  ],
+  "evolves_to": "Flying/Pigeon",
+  "evolves_at": 8
  },
  "Blob/PinkBlob": {
   "name": "Pinkle",
@@ -287,6 +349,9 @@
   "flavour": "sweet",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "milk"
   ]
  },
  "Blob/Wizard": {
@@ -306,6 +371,9 @@
   "flavour": "bitter",
   "skills": [
    "mining"
+  ],
+  "gives": [
+   "medicine"
   ]
  },
  "Blob/Yeti": {
@@ -325,7 +393,13 @@
   "flavour": "sweet",
   "skills": [
    "gathering"
-  ]
+  ],
+  "gives": [
+   "apple",
+   "wool"
+  ],
+  "evolves_to": "Big/Yeti",
+  "evolves_at": 8
  },
  "Big/Alien": {
   "name": "Voidwalker",
@@ -344,6 +418,9 @@
   "flavour": "sour",
   "skills": [
    "lumber"
+  ],
+  "gives": [
+   "crystal"
   ]
  },
  "Big/Birb": {
@@ -363,6 +440,10 @@
   "flavour": "sweet",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "berries",
+   "eggs"
   ]
  },
  "Big/BlueDemon": {
@@ -382,6 +463,10 @@
   "flavour": "savory",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "fish",
+   "rice"
   ]
  },
  "Big/Bunny": {
@@ -401,6 +486,10 @@
   "flavour": "sweet",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "vegetables",
+   "herbs"
   ]
  },
  "Big/Cactoro": {
@@ -421,6 +510,10 @@
   "skills": [
    "lumber",
    "gathering"
+  ],
+  "gives": [
+   "mango",
+   "vegetables"
   ]
  },
  "Big/Demon": {
@@ -440,6 +533,9 @@
   "flavour": "spicy",
   "skills": [
    "mining"
+  ],
+  "gives": [
+   "bread"
   ]
  },
  "Big/Dino": {
@@ -459,6 +555,9 @@
   "flavour": "savory",
   "skills": [
    "mining"
+  ],
+  "gives": [
+   "limestone"
   ]
  },
  "Big/Fish": {
@@ -478,6 +577,9 @@
   "flavour": "savory",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "fish"
   ]
  },
  "Big/Frog": {
@@ -497,6 +599,9 @@
   "flavour": "sour",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "fish"
   ]
  },
  "Big/Monkroose": {
@@ -516,6 +621,10 @@
   "flavour": "sweet",
   "skills": [
    "mining"
+  ],
+  "gives": [
+   "mango",
+   "berries"
   ]
  },
  "Big/MushroomKing": {
@@ -536,6 +645,10 @@
   "skills": [
    "lumber",
    "gathering"
+  ],
+  "gives": [
+   "mushroom",
+   "herbs"
   ]
  },
  "Big/Ninja": {
@@ -555,6 +668,9 @@
   "flavour": "sour",
   "skills": [
    "lumber"
+  ],
+  "gives": [
+   "wood"
   ]
  },
  "Big/Orc": {
@@ -574,7 +690,12 @@
   "flavour": "savory",
   "skills": [
    "mining"
-  ]
+  ],
+  "gives": [
+   "stone"
+  ],
+  "evolves_to": "Big/Orc_Skull",
+  "evolves_at": 12
  },
  "Big/Orc_Skull": {
   "name": "Skullcrusher",
@@ -593,6 +714,9 @@
   "flavour": "sour",
   "skills": [
    "lumber"
+  ],
+  "gives": [
+   "wood"
   ]
  },
  "Big/Tribal": {
@@ -612,6 +736,10 @@
   "flavour": "spicy",
   "skills": [
    "mining"
+  ],
+  "gives": [
+   "bread",
+   "herbs"
   ]
  },
  "Big/Yeti": {
@@ -631,6 +759,10 @@
   "flavour": "spicy",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "apple",
+   "wool"
   ]
  },
  "Flying/Alpaking": {
@@ -650,7 +782,13 @@
   "flavour": "sweet",
   "skills": [
    "gathering"
-  ]
+  ],
+  "gives": [
+   "milk",
+   "wool"
+  ],
+  "evolves_to": "Flying/Alpaking_Evolved",
+  "evolves_at": 12
  },
  "Flying/Alpaking_Evolved": {
   "name": "Alpaca Tycoon",
@@ -669,6 +807,10 @@
   "flavour": "sweet",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "milk",
+   "wool"
   ]
  },
  "Flying/Armabee": {
@@ -688,7 +830,12 @@
   "flavour": "sweet",
   "skills": [
    "mining"
-  ]
+  ],
+  "gives": [
+   "honey"
+  ],
+  "evolves_to": "Flying/Armabee_Evolved",
+  "evolves_at": 12
  },
  "Flying/Armabee_Evolved": {
   "name": "Queen Armabee",
@@ -707,6 +854,9 @@
   "flavour": "sweet",
   "skills": [
    "mining"
+  ],
+  "gives": [
+   "honey"
   ]
  },
  "Flying/Demon": {
@@ -726,7 +876,12 @@
   "flavour": "spicy",
   "skills": [
    "mining"
-  ]
+  ],
+  "gives": [
+   "bread"
+  ],
+  "evolves_to": "Big/Demon",
+  "evolves_at": 12
  },
  "Flying/Dragon": {
   "name": "Emberwing",
@@ -745,7 +900,12 @@
   "flavour": "spicy",
   "skills": [
    "mining"
-  ]
+  ],
+  "gives": [
+   "bread"
+  ],
+  "evolves_to": "Flying/Dragon_Evolved",
+  "evolves_at": 12
  },
  "Flying/Dragon_Evolved": {
   "name": "Sky Wyrm",
@@ -764,6 +924,9 @@
   "flavour": "spicy",
   "skills": [
    "mining"
+  ],
+  "gives": [
+   "bread"
   ]
  },
  "Flying/Ghost": {
@@ -783,7 +946,12 @@
   "flavour": "sour",
   "skills": [
    "lumber"
-  ]
+  ],
+  "gives": [
+   "herbs"
+  ],
+  "evolves_to": "Flying/Ghost_Skull",
+  "evolves_at": 12
  },
  "Flying/Ghost_Skull": {
   "name": "Bone Wisp",
@@ -802,6 +970,9 @@
   "flavour": "sour",
   "skills": [
    "lumber"
+  ],
+  "gives": [
+   "silver_ore"
   ]
  },
  "Flying/Glub": {
@@ -821,7 +992,12 @@
   "flavour": "sour",
   "skills": [
    "gathering"
-  ]
+  ],
+  "gives": [
+   "fish"
+  ],
+  "evolves_to": "Flying/Glub_Evolved",
+  "evolves_at": 12
  },
  "Flying/Glub_Evolved": {
   "name": "Glubzilla",
@@ -840,6 +1016,9 @@
   "flavour": "savory",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "fish"
   ]
  },
  "Flying/Goleling": {
@@ -859,7 +1038,13 @@
   "flavour": "savory",
   "skills": [
    "mining"
-  ]
+  ],
+  "gives": [
+   "iron_ore",
+   "crystal"
+  ],
+  "evolves_to": "Flying/Goleling_Evolved",
+  "evolves_at": 12
  },
  "Flying/Goleling_Evolved": {
   "name": "Scrap Golem",
@@ -878,6 +1063,10 @@
   "flavour": "savory",
   "skills": [
    "mining"
+  ],
+  "gives": [
+   "iron_ore",
+   "crystal"
   ]
  },
  "Flying/Hywirl": {
@@ -897,6 +1086,9 @@
   "flavour": "sweet",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "wheat"
   ]
  },
  "Flying/Pigeon": {
@@ -916,6 +1108,9 @@
   "flavour": "sweet",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "eggs"
   ]
  },
  "Flying/Squidle": {
@@ -935,6 +1130,9 @@
   "flavour": "sour",
   "skills": [
    "gathering"
+  ],
+  "gives": [
+   "fish"
   ]
  },
  "Flying/Tribal": {
@@ -954,6 +1152,12 @@
   "flavour": "spicy",
   "skills": [
    "mining"
-  ]
+  ],
+  "gives": [
+   "bread",
+   "herbs"
+  ],
+  "evolves_to": "Big/Tribal",
+  "evolves_at": 12
  }
 }

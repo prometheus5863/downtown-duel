@@ -49,7 +49,8 @@
  },
  "berries": {
   "name": "Berries",
-  "desc": "Sweet treat ingredient."
+  "desc": "Sweet treat ingredient.",
+  "heal": 8
  },
  "herbs": {
   "name": "Herbs",
@@ -57,6 +58,118 @@
  },
  "mushroom": {
   "name": "Mushroom",
-  "desc": "Savory treat ingredient."
+  "desc": "Savory treat ingredient.",
+  "heal": 8
+ },
+ "wheat": {
+  "name": "Wheat",
+  "desc": "The winter crop of the Terai."
+ },
+ "rice": {
+  "name": "Rice",
+  "desc": "Cut after the rains."
+ },
+ "vegetables": {
+  "name": "Vegetables",
+  "desc": "Eat it, or sell it at a market.",
+  "heal": 8
+ },
+ "mango": {
+  "name": "Mango",
+  "desc": "Summer in one bite.",
+  "heal": 16
+ },
+ "litchi": {
+  "name": "Litchi",
+  "desc": "The foothills are famous for them.",
+  "heal": 16
+ },
+ "apple": {
+  "name": "Hill Apple",
+  "desc": "From the orchards up the hill.",
+  "heal": 14
+ },
+ "fish": {
+  "name": "Fish",
+  "desc": "Fresh from the lake or river.",
+  "heal": 22
+ },
+ "milk": {
+  "name": "Milk",
+  "desc": "From the dairy.",
+  "heal": 14
+ },
+ "eggs": {
+  "name": "Eggs",
+  "desc": "Still warm.",
+  "heal": 12
+ },
+ "honey": {
+  "name": "Honey",
+  "desc": "The bees agreed to it.",
+  "heal": 30
+ },
+ "bread": {
+  "name": "Roti & Bread",
+  "desc": "Heals well.",
+  "heal": 30
+ },
+ "mithai": {
+  "name": "Bal Mithai",
+  "desc": "The hills' own sweet: roasted milk rolled in sugar balls.",
+  "heal": 55
+ },
+ "sugarcane": {
+  "name": "Sugar Cane",
+  "desc": "Mills turn it into sugar."
+ },
+ "wool": {
+  "name": "Wool",
+  "desc": "Down from the high pastures."
+ },
+ "salt": {
+  "name": "Salt",
+  "desc": "Carried over the passes in winter."
+ },
+ "limestone": {
+  "name": "Limestone",
+  "desc": "Burnt for lime and cement."
+ },
+ "sugar": {
+  "name": "Sugar",
+  "desc": "Milled from cane."
+ },
+ "cloth": {
+  "name": "Cloth",
+  "desc": "Woven wool."
+ },
+ "tools": {
+  "name": "Tools",
+  "desc": "Towns with tools work faster."
+ },
+ "jewellery": {
+  "name": "Jewellery",
+  "desc": "Silver and gold thread."
+ },
+ "medicine": {
+  "name": "Medicine",
+  "desc": "Heals a lot.",
+  "heal": 70
+ },
+ "paper": {
+  "name": "Paper",
+  "desc": "A town that writes learns."
+ },
+ "cement": {
+  "name": "Cement",
+  "desc": "Towns grow with it."
+ },
+ "machines": {
+  "name": "Machines",
+  "desc": "One does the work of ten."
+ },
+ "circuits": {
+  "name": "Circuits",
+  "desc": "The next age runs on these."
  }
 }

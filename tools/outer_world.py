@@ -351,8 +351,30 @@ WALKS = {"haldwani": [[18, 18], [18, -18], [-18, -18], [-18, 18]], "kathgodam": 
 OLD = {"haldwani": ("Haldwani", 0, 0, 56, "The mandi city of the foothills: the hills sell here and the plains buy."), "kathgodam": ("Kathgodam", UX, UZ, 50, "The last railway station. Its name means timber depot."), "kusumkhera": ("Kusumkhera", VX, VZ, 30, "Orchards and homes west of the city."),
        "mandi": ("Purani Mandi", QX, QZ, 26, "The old grain market."), "bhotia": ("Bhotia Bazaar", NX, NZ, 26, "Hill traders bring salt and wool over the passes."), "gaulapar": ("Gaulapar", RX, RZ, 34, "Across the river: power and machines."), "fatehpur": ("Fatehpur", HX, HZ, 36, "A hamlet the forest is taking back.")}
 _all = {k: v for k, v in OLD.items()}; _all.update({k: (t[0], t[1], t[2], t[3], t[5]) for k, t in TR.TOWNS.items()})
+# homes: free 7 x 6 m lots in and around every town, front side facing the middle (scripts/sim/homes.gd hands them out)
+_grid = {}
+for px_, pz_, r_ in PLACED: _grid.setdefault((int(px_ // 8), int(pz_ // 8)), []).append((px_, pz_, r_))
+def lot_free(x, z, ty):
+    if any(math.hypot(x - a, z - b) < 4.3 + min(r_, 3.0) for i in range(-2, 3) for j in range(-2, 3) for a, b, r_ in _grid.get((int(x // 8) + i, int(z // 8) + j), ())): return False
+    if any(TR.seg1(x, z, a, b) < w / 2 + 4.4 for a, b, w in _blk): return False
+    if TR.line1(x, z, TR.GAULA) < 30: return False
+    if any(abs(ground(x + u, z + v) - ty) > 0.12 for u in (-4, 0, 4) for v in (-3.5, 0, 3.5)): return False
+    return all(int(paint["B"].getpixel(tuple(int(q) for q in px(x + u, z + v)))) < 40 and int(paint["G"].getpixel(tuple(int(q) for q in px(x + u, z + v)))) < 40 for u in (-3, 0, 3) for v in (-3, 0, 3))
+PLOTS = {}; _st = random.getstate(); random.seed(77)
+for k, t in _all.items():
+    ty = TR.TOWNS[k][4] if k in TR.TOWNS else 0; lots = []; want = 22 if k == "haldwani" else 13
+    cands = [(random.uniform(9, t[3] + (34 if k == "haldwani" else 16)), random.random() * math.tau) for _ in range(5000)]
+    for r_, a in sorted(cands):
+        x, z = t[1] + math.cos(a) * r_, t[2] + math.sin(a) * r_
+        if len(lots) >= want: break
+        if any(math.hypot(x - u, z - v) < 9.4 for u, v, _ in lots) or any(math.hypot(x - u, z - v) < 5 for u, v in WALKS[k]) or math.hypot(x - MARKETS[k][0], z - MARKETS[k][1]) < 8 or not lot_free(x, z, ty): continue
+        lots.append((x, z, math.atan2(t[1] - x, t[2] - z)))
+    PLOTS[k] = [[round(x, 1), round(z, 1), round(y, 2)] for x, z, y in lots]
+    for x, z, y in lots: paint_rect("R", x, z, 5.6, 4.4, y, 120)
+random.setstate(_st)
+print("home plots:", {k: len(v) for k, v in PLOTS.items()})
 json.dump({"_doc": "Written by tools/gen_world.py. Towns with what their surroundings can give (0..1), and every deposit on the map.",
-           "towns": {k: {"name": t[0], "pos": [t[1], t[2]], "r": t[3], "y": TR.TOWNS[k][4] if k in TR.TOWNS else 0, "why": t[4], "market": [round(v, 1) for v in MARKETS[k]], "walk": WALKS[k], "land": TR.endowment(t[1], t[2])} for k, t in _all.items()},
+           "towns": {k: {"name": t[0], "pos": [t[1], t[2]], "r": t[3], "y": TR.TOWNS[k][4] if k in TR.TOWNS else 0, "why": t[4], "market": [round(v, 1) for v in MARKETS[k]], "walk": WALKS[k], "plots": PLOTS[k], "land": TR.endowment(t[1], t[2])} for k, t in _all.items()},
            "roads": [[k, m] for k, m in [("haldwani", "kathgodam"), ("haldwani", "kusumkhera"), ("haldwani", "mandi"), ("haldwani", "bhotia"), ("haldwani", "gaulapar"), ("haldwani", "motahaldu"), ("kusumkhera", "mandi"), ("kusumkhera", "fatehpur"), ("fatehpur", "kaladhungi"), ("fatehpur", "kathgodam"), ("kathgodam", "bhotia"),
                                             ("kathgodam", "nainital"), ("kathgodam", "bhimtal"), ("bhimtal", "nainital"), ("motahaldu", "lalkuan"), ("motahaldu", "kaladhungi"), ("lalkuan", "pantnagar"), ("lalkuan", "chorgalia"), ("gaulapar", "chorgalia"), ("kathgodam", "gaulapar"), ("mandi", "motahaldu")]],
            "deposits": DEPOSITS}, open(os.path.join(P, "data/world.json"), "w"), indent=0)
