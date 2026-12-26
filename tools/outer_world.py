@@ -87,6 +87,7 @@ def tower(parent, bx, bz, yaw, key, floors, style=0):
     box(parent, "TowerRoof", bx, top + 0.15, bz, w + 0.7, 0.5, d + 0.7, "m_iron", yaw, collide=False); solid(parent, uname("TowerCol"), bx, (H + top) / 2, bz, w, top - H, d, yaw)
     ox, oz = rot2(w * 0.25, 0, yaw); cyl(parent, "WaterTank", bx + ox, top + 0.4, bz + oz, 1.1, 1.1, 1.7, "m_tank")        # the black roof tank every Indian town has
 FACADES = {}
+tower = since(3, tower)
 
 def market(parent, tid, x, z, yaw):
     """A town's market stall (scripts/market.gd): sells what the simulation says the town has."""
@@ -270,12 +271,12 @@ for (ax, az), (bx, bz), w, _ in list(roads):
             building(g_, CITY + key + ".gltf", px_, pz_, yaw); tower(g_, px_, pz_, yaw, key, [2, 4, 0, 3][infill % 4], infill); PLACED.append((px_, pz_, 9)); infill += 1
         t += 21
 print("new city blocks:", infill)
-for (parent, wall), pts in FACADES.items(): scatter(parent, CITY + wall + ".gltf", pts, reach=420)
+for (parent, wall), pts in FACADES.items(): since(3, scatter)(parent, CITY + wall + ".gltf", pts, reach=420)
 
 # the look of each age, in every quarter: lanterns and carts early, wires and water tanks, then neon and sky pylons
 for tid, (mx_, mz_) in MARKETS.items():
     par = {"haldwani": D, "kathgodam": U, "kusumkhera": V, "mandi": Q, "bhotia": N, "gaulapar": F_, "fatehpur": H_, "nainital": NT, "bhimtal": BT, "kaladhungi": KL, "motahaldu": MH_, "lalkuan": LK, "pantnagar": PN, "chorgalia": CG}[tid]
-    g0 = growth(par, tid, 0, (0, 1)); g2 = growth(par, tid, 0, (3, 9)); g3 = growth(par, tid, 0, (4, 9))
+    g0 = growth(par, tid, 0, (0, 1)); g2 = growth(par, tid, 0, (3, 9)); g3 = growth(par, tid, 0, (5, 9))
     for s in (-1, 1): place(g0, FP + "Torch_Metal.gltf", mx_ + s * 3.4, mz_, 0, y=1.5, scale=1.6); box(g0, "Post", mx_ + s * 3.4, 0.8, mz_, 0.14, 1.6, 0.14, "m_wood", collide=False)
     for s in (-1, 1): box(g2, "Mast", mx_ + s * 4.2, 3.2, mz_, 0.12, 6.4, 0.12, "m_iron", collide=False)
     box(g2, "Wire", mx_, 6.3, mz_, 8.4, 0.04, 0.04, "m_iron", collide=False); box(g2, "Strip", mx_, 6.05, mz_, 7.6, 0.12, 0.12, "m_lamp", collide=False)
@@ -354,32 +355,50 @@ _all = {k: v for k, v in OLD.items()}; _all.update({k: (t[0], t[1], t[2], t[3], 
 # homes: free 7 x 6 m lots in and around every town, front side facing the middle (scripts/sim/homes.gd hands them out)
 _grid = {}
 for px_, pz_, r_ in PLACED: _grid.setdefault((int(px_ // 8), int(pz_ // 8)), []).append((px_, pz_, r_))
-def lot_free(x, z, ty):
-    if any(math.hypot(x - a, z - b) < 4.3 + min(r_, 3.0) for i in range(-2, 3) for j in range(-2, 3) for a, b, r_ in _grid.get((int(x // 8) + i, int(z // 8) + j), ())): return False
-    if any(TR.seg1(x, z, a, b) < w / 2 + 4.4 for a, b, w in _blk): return False
+def lot_free(x, z, yaw, ty):
+    """The yard is 7 x 6 m round (x, z), its house stands 3 m behind it."""
+    for lx, lz, need in ((0, 0.6, 3.6), (0, -3.0, 3.0), (-2.2, -2.6, 2.0), (2.2, -2.6, 2.0)):
+        ox, oz = rot2(lx, lz, yaw); u, v = x + ox, z + oz
+        if any(math.hypot(u - a, v - b) < need + (min(r_, 9.0) if r_ > 1.6 else r_ * 0.5) for i in range(-2, 3) for j in range(-2, 3) for a, b, r_ in _grid.get((int(u // 8) + i, int(v // 8) + j), ())): return False
+        if any(TR.seg1(u, v, a, b) < w / 2 + need for a, b, w in _blk): return False
     if TR.line1(x, z, TR.GAULA) < 30: return False
-    if any(abs(ground(x + u, z + v) - ty) > 0.12 for u in (-4, 0, 4) for v in (-3.5, 0, 3.5)): return False
-    return all(int(paint["B"].getpixel(tuple(int(q) for q in px(x + u, z + v)))) < 40 and int(paint["G"].getpixel(tuple(int(q) for q in px(x + u, z + v)))) < 40 for u in (-3, 0, 3) for v in (-3, 0, 3))
+    for lx in (-3.6, 0, 3.6):
+        for lz in (-4.6, -1.5, 1, 3.4):
+            ox, oz = rot2(lx, lz, yaw); q = tuple(int(c) for c in px(x + ox, z + oz))
+            if abs(ground(x + ox, z + oz) - ty) > 0.12 or any(paint[c].getpixel(q) > 40 for c in "RGB"): return False
+    return True
 PLOTS = {}; _st = random.getstate(); random.seed(77)
 for k, t in _all.items():
     ty = TR.TOWNS[k][4] if k in TR.TOWNS else 0; lots = []; want = 22 if k == "haldwani" else 13
-    cands = [(random.uniform(9, t[3] + (34 if k == "haldwani" else 16)), random.random() * math.tau) for _ in range(5000)]
+    cands = [(random.uniform(9, t[3] + (40 if k == "haldwani" else 24)), random.random() * math.tau) for _ in range(5000)]
     for r_, a in sorted(cands):
         x, z = t[1] + math.cos(a) * r_, t[2] + math.sin(a) * r_
         if len(lots) >= want: break
-        if any(math.hypot(x - u, z - v) < 9.4 for u, v, _ in lots) or any(math.hypot(x - u, z - v) < 5 for u, v in WALKS[k]) or math.hypot(x - MARKETS[k][0], z - MARKETS[k][1]) < 8 or not lot_free(x, z, ty): continue
+        if any(math.hypot(x - u, z - v) < 10.6 for u, v, _ in lots) or any(math.hypot(x - u, z - v) < 5 for u, v in WALKS[k]) or math.hypot(x - MARKETS[k][0], z - MARKETS[k][1]) < 8 or not lot_free(x, z, math.atan2(t[1] - x, t[2] - z), ty): continue
         lots.append((x, z, math.atan2(t[1] - x, t[2] - z)))
     PLOTS[k] = [[round(x, 1), round(z, 1), round(y, 2)] for x, z, y in lots]
-    for x, z, y in lots: paint_rect("R", x, z, 5.6, 4.4, y, 120)
+    for x, z, y in lots:
+        for lx, lz, sx, sz, v_ in ((0, 0.6, 5.8, 4.0, 150), (-0.35, 1.2, 1.3, 6.0, 230)): ox, oz = rot2(lx, lz, y); paint_rect("R", x + ox, z + oz, sx, sz, y, v_)
 random.setstate(_st)
 print("home plots:", {k: len(v) for k, v in PLOTS.items()})
+ERAS.setdefault(1, []).extend(f"{LAND}/{nm}" for t in nodes for nm in re.findall(r'\[node name="((?:Rail|Sleeper)\d*)" type="[^"]+" parent="' + LAND + '"', t))
 json.dump({"_doc": "Written by tools/gen_world.py. Towns with what their surroundings can give (0..1), and every deposit on the map.",
            "towns": {k: {"name": t[0], "pos": [t[1], t[2]], "r": t[3], "y": TR.TOWNS[k][4] if k in TR.TOWNS else 0, "why": t[4], "market": [round(v, 1) for v in MARKETS[k]], "walk": WALKS[k], "plots": PLOTS[k], "land": TR.endowment(t[1], t[2])} for k, t in _all.items()},
            "roads": [[k, m] for k, m in [("haldwani", "kathgodam"), ("haldwani", "kusumkhera"), ("haldwani", "mandi"), ("haldwani", "bhotia"), ("haldwani", "gaulapar"), ("haldwani", "motahaldu"), ("kusumkhera", "mandi"), ("kusumkhera", "fatehpur"), ("fatehpur", "kaladhungi"), ("fatehpur", "kathgodam"), ("kathgodam", "bhotia"),
                                             ("kathgodam", "nainital"), ("kathgodam", "bhimtal"), ("bhimtal", "nainital"), ("motahaldu", "lalkuan"), ("motahaldu", "kaladhungi"), ("lalkuan", "pantnagar"), ("lalkuan", "chorgalia"), ("gaulapar", "chorgalia"), ("kathgodam", "gaulapar"), ("mandi", "motahaldu")]],
-           "deposits": DEPOSITS}, open(os.path.join(P, "data/world.json"), "w"), indent=0)
+           "eras": {str(k): v for k, v in ERAS.items()}, "deposits": DEPOSITS}, open(os.path.join(P, "data/world.json"), "w"), indent=0)
 TR.picture(os.path.join(P, "assets/generated/atlas.png"), HMAP, [(p, w) for p, w in NEW_ROADS] + [([a, b], w) for a, b, w, _ in roads if max(map(abs, (*a, *b))) <= 262])
 # rain, river gravel and height for the ground and grass shaders
 _wet = np.clip(TR.RAIN * 0.8 + TR.SPRINGS * 0.35, 0, 1); _gravel = np.clip(TR.smooth(3, -2, TR.D_BED), 0, 1)
 Image.fromarray(np.stack([(_wet * 255), (_gravel * 255), np.clip(HMAP * 4, 0, 255), TR.FOREST * 255], -1).astype(np.uint8), "RGBA").save(os.path.join(P, "assets/generated/land.png"))
 print("deposits:", len(DEPOSITS), "trees:", sum(map(len, trees.values())))
+
+# the people of the simulation who are out in the street, for scripts/residents.gd
+def _res(k, paths, typ="PackedScene"): return f"{k} = Array[{typ}]([" + ", ".join(f'ExtResource("{ext_id(p, typ)}")' for p in paths) + "])\n"
+nodes.append(f'[node name="Residents" type="Node3D" parent="{W}"]\nscript = ExtResource("{ext_id("scripts/residents.gd", "Script")}")\nrig = ExtResource("{ext_id(UAL)}")\n'
+             + _res("men", [MH, MP, OUT + "Male_Ranger.gltf"]) + _res("women", [FH, FPZ, OUT + "Female_Ranger.gltf"]) + _res("hair_m", [CHR + "Hair_SimpleParted.gltf", CHR + "Hair_Buzzed.gltf", CHR + "Hair_Beard.gltf"])
+             + _res("hair_f", [CHR + "Hair_Long.gltf", CHR + "Hair_Buns.gltf", CHR + "Hair_BuzzedFemale.gltf"]) + _res("cloth_m", [P2, R3], "Texture2D") + _res("cloth_f", [P2, R3], "Texture2D"))
+# every model people can own, for scripts/yards.gd
+_assets = {k: v for k, v in json.load(open(os.path.join(P, "data/assets.json"), encoding="utf8")).items() if k != "_doc"}
+nodes.append(f'[node name="Homes" type="Node3D" parent="{W}"]\nscript = ExtResource("{ext_id("scripts/yards.gd", "Script")}")\nids = PackedStringArray({", ".join(chr(34) + k + chr(34) for k in _assets)})\n'
+             + "models = Array[PackedScene]([" + ", ".join(f'ExtResource("{ext_id(v["path"])}")' for v in _assets.values()) + "])\n")

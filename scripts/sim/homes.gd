@@ -14,7 +14,7 @@ static func found(sim, p: Dictionary, bring: Array = []) -> Dictionary:
 	leave(sim, p)
 	var id: int = sim.s.next
 	sim.s.next = id + 1
-	var h := {"id": id, "t": p.town, "plot": _pick_plot(sim, p), "who": [p.id], "items": bring, "since": sim.s.month, "fill": {}}
+	var h := {"id": id, "t": p.town, "plot": _pick_plot(sim, p), "who": [p.id], "items": bring, "since": sim.s.month, "age": sim.s.age, "fill": {}}
 	sim.s.homes[id] = h
 	p.home = id
 	_fill(h)
@@ -324,6 +324,8 @@ static func _fill(h: Dictionary) -> void:
 # ------------------------------------------------------------------ where things stand in the yard
 
 const HALF := Vector2(3.4, 2.9)                    ## half size of a plot; +y (z in the world) is the side by the path
+const BACK := -1.35                                ## the house (hut.gd) stands behind this line
+const HUT_Z := -3.0
 
 
 ## [[asset, x, y, z, yaw, scale, item index]] around the plot's centre. Things push each other apart, the owner's nature pulls:
@@ -353,21 +355,21 @@ static func layout(sim, h: Dictionary) -> Array:
 		var y: float = 0.0
 		match String(a.spot):
 			"front": at = Vector2(lerpf(-2.0, 2.0, roll.call(i, 1)), 1.3)
-			"back": at = Vector2(lerpf(-2.6, 2.6, roll.call(i, 1)), -2.1)
-			"side": at = Vector2(2.4 if roll.call(i, 1) > 0.5 else -2.4, lerpf(-1.4, 1.0, roll.call(i, 2)))
+			"back": at = Vector2(lerpf(-2.6, 2.6, roll.call(i, 1)), -0.9)
+			"side": at = Vector2(2.4 if roll.call(i, 1) > 0.5 else -2.4, lerpf(-0.6, 1.2, roll.call(i, 2)))
 			"tree":
-				at = Vector2(-3.6 if trees == 0 else 3.6, -3.1)
+				at = Vector2(-3.7 if trees == 0 else 3.7, -3.6)
 				trees += 1
 				y = roll.call(i, 4) * TAU
-			"edge":                                       # round the fence line: back, then the sides
+			"edge":                                       # along the sides, then the front corners; the way in stays free
 				var k := edge
 				edge += 1
 				var fence: bool = a.size[0] > 1.6 and a.size[2] < 0.6
-				if k < 3:
-					at = Vector2(-2.1 + k * 2.1, -HALF.y)
-				else:
-					at = Vector2(-HALF.x if k % 2 else HALF.x, -1.9 + 1.9 * ((k - 3) / 2))
+				if k < 6:
+					at = Vector2(-HALF.x if k % 2 else HALF.x, -0.6 + 1.75 * (k / 2))
 					y = PI / 2 if fence else 0.0
+				else:
+					at = Vector2(-2.3 if k % 2 else 2.3, HALF.y + 0.4 * ((k - 6) / 2))
 				if not fence:
 					at += Vector2(roll.call(i, 5) - 0.5, roll.call(i, 6) - 0.5) * (0.7 - 0.5 * tr[3])
 					y = roll.call(i, 7) * TAU * (0.5 - 0.5 * tr[3])
@@ -402,7 +404,7 @@ static func layout(sim, h: Dictionary) -> Array:
 					var gap: float = rad[i] + rad[j] + 0.12 - d2.length()
 					if gap > 0.0:
 						f += (d2.normalized() if d2.length() > 0.01 else Vector2.RIGHT.rotated(i)) * gap * 0.5
-			pos[i] = (pos[i] + f).clamp(-HALF + Vector2(0.4, 0.45), HALF - Vector2(0.4, 0.0))
+			pos[i] = (pos[i] + f).clamp(Vector2(-HALF.x + 0.4, BACK + minf(rad[i], 0.6)), HALF - Vector2(0.4, 0.0))
 	var out := []
 	var tops := []
 	for i in body:

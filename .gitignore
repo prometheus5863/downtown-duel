@@ -32,6 +32,9 @@ assets/**
 !assets/characters/Hair_Buzzed.bin
 !assets/characters/Hair_Buzzed.gltf
 !assets/characters/Hair_Buzzed.gltf.import
+!assets/characters/Hair_BuzzedFemale.bin
+!assets/characters/Hair_BuzzedFemale.gltf
+!assets/characters/Hair_BuzzedFemale.gltf.import
 !assets/characters/Hair_Long.bin
 !assets/characters/Hair_Long.gltf
 !assets/characters/Hair_Long.gltf.import
@@ -100,6 +103,9 @@ assets/**
 !assets/city/Exports/glTF (Godot)/Metal_Window.bin
 !assets/city/Exports/glTF (Godot)/Metal_Window.gltf
 !assets/city/Exports/glTF (Godot)/Metal_Window.gltf.import
+!assets/city/Exports/glTF (Godot)/Prop_ACUnit.bin
+!assets/city/Exports/glTF (Godot)/Prop_ACUnit.gltf
+!assets/city/Exports/glTF (Godot)/Prop_ACUnit.gltf.import
 !assets/city/Exports/glTF (Godot)/Prop_Bollard.bin
 !assets/city/Exports/glTF (Godot)/Prop_Bollard.gltf
 !assets/city/Exports/glTF (Godot)/Prop_Bollard.gltf.import
@@ -177,6 +183,9 @@ assets/**
 !assets/fantasy-props/Exports/glTF/Bag.bin
 !assets/fantasy-props/Exports/glTF/Bag.gltf
 !assets/fantasy-props/Exports/glTF/Bag.gltf.import
+!assets/fantasy-props/Exports/glTF/Banner_1.bin
+!assets/fantasy-props/Exports/glTF/Banner_1.gltf
+!assets/fantasy-props/Exports/glTF/Banner_1.gltf.import
 !assets/fantasy-props/Exports/glTF/Banner_2.bin
 !assets/fantasy-props/Exports/glTF/Banner_2.gltf
 !assets/fantasy-props/Exports/glTF/Banner_2.gltf.import
@@ -186,6 +195,9 @@ assets/**
 !assets/fantasy-props/Exports/glTF/Barrel_Apples.bin
 !assets/fantasy-props/Exports/glTF/Barrel_Apples.gltf
 !assets/fantasy-props/Exports/glTF/Barrel_Apples.gltf.import
+!assets/fantasy-props/Exports/glTF/Barrel_Holder.bin
+!assets/fantasy-props/Exports/glTF/Barrel_Holder.gltf
+!assets/fantasy-props/Exports/glTF/Barrel_Holder.gltf.import
 !assets/fantasy-props/Exports/glTF/Bed_Twin1.bin
 !assets/fantasy-props/Exports/glTF/Bed_Twin1.gltf
 !assets/fantasy-props/Exports/glTF/Bed_Twin1.gltf.import
@@ -195,6 +207,9 @@ assets/**
 !assets/fantasy-props/Exports/glTF/Bench.bin
 !assets/fantasy-props/Exports/glTF/Bench.gltf
 !assets/fantasy-props/Exports/glTF/Bench.gltf.import
+!assets/fantasy-props/Exports/glTF/BookGroup_Medium_1.bin
+!assets/fantasy-props/Exports/glTF/BookGroup_Medium_1.gltf
+!assets/fantasy-props/Exports/glTF/BookGroup_Medium_1.gltf.import
 !assets/fantasy-props/Exports/glTF/BookStand.bin
 !assets/fantasy-props/Exports/glTF/BookStand.gltf
 !assets/fantasy-props/Exports/glTF/BookStand.gltf.import
@@ -219,6 +234,9 @@ assets/**
 !assets/fantasy-props/Exports/glTF/Cabinet.bin
 !assets/fantasy-props/Exports/glTF/Cabinet.gltf
 !assets/fantasy-props/Exports/glTF/Cabinet.gltf.import
+!assets/fantasy-props/Exports/glTF/Cage_Small.bin
+!assets/fantasy-props/Exports/glTF/Cage_Small.gltf
+!assets/fantasy-props/Exports/glTF/Cage_Small.gltf.import
 !assets/fantasy-props/Exports/glTF/CandleStick.bin
 !assets/fantasy-props/Exports/glTF/CandleStick.gltf
 !assets/fantasy-props/Exports/glTF/CandleStick.gltf.import
@@ -228,15 +246,24 @@ assets/**
 !assets/fantasy-props/Exports/glTF/CandleStick_Triple.bin
 !assets/fantasy-props/Exports/glTF/CandleStick_Triple.gltf
 !assets/fantasy-props/Exports/glTF/CandleStick_Triple.gltf.import
+!assets/fantasy-props/Exports/glTF/Candle_1.bin
+!assets/fantasy-props/Exports/glTF/Candle_1.gltf
+!assets/fantasy-props/Exports/glTF/Candle_1.gltf.import
 !assets/fantasy-props/Exports/glTF/Candle_2.bin
 !assets/fantasy-props/Exports/glTF/Candle_2.gltf
 !assets/fantasy-props/Exports/glTF/Candle_2.gltf.import
 !assets/fantasy-props/Exports/glTF/Cauldron.bin
 !assets/fantasy-props/Exports/glTF/Cauldron.gltf
 !assets/fantasy-props/Exports/glTF/Cauldron.gltf.import
+!assets/fantasy-props/Exports/glTF/Chain_Coil.bin
+!assets/fantasy-props/Exports/glTF/Chain_Coil.gltf
+!assets/fantasy-props/Exports/glTF/Chain_Coil.gltf.import
 !assets/fantasy-props/Exports/glTF/Chair_1.bin
 !assets/fantasy-props/Exports/glTF/Chair_1.gltf
 !assets/fantasy-props/Exports/glTF/Chair_1.gltf.import
+!assets/fantasy-props/Exports/glTF/Chalice.bin
+!assets/fantasy-props/Exports/glTF/Chalice.gltf
+!assets/fantasy-props/Exports/glTF/Chalice.gltf.import
 !assets/fantasy-props/Exports/glTF/Chandelier.bin
 !assets/fantasy-props/Exports/glTF/Chandelier.gltf
 !assets/fantasy-props/Exports/glTF/Chandelier.gltf.import
@@ -258,6 +285,9 @@ assets/**
 !assets/fantasy-props/Exports/glTF/FarmCrate_Carrot.bin
 !assets/fantasy-props/Exports/glTF/FarmCrate_Carrot.gltf
 !assets/fantasy-props/Exports/glTF/FarmCrate_Carrot.gltf.import
+!assets/fantasy-props/Exports/glTF/FarmCrate_Empty.bin
+!assets/fantasy-props/Exports/glTF/FarmCrate_Empty.gltf
+!assets/fantasy-props/Exports/glTF/FarmCrate_Empty.gltf.import
 !assets/fantasy-props/Exports/glTF/Mug.bin
 !assets/fantasy-props/Exports/glTF/Mug.gltf
 !assets/fantasy-props/Exports/glTF/Mug.gltf.import
@@ -270,18 +300,33 @@ assets/**
 !assets/fantasy-props/Exports/glTF/Pickaxe_Bronze.bin
 !assets/fantasy-props/Exports/glTF/Pickaxe_Bronze.gltf
 !assets/fantasy-props/Exports/glTF/Pickaxe_Bronze.gltf.import
+!assets/fantasy-props/Exports/glTF/Pot_1.bin
+!assets/fantasy-props/Exports/glTF/Pot_1.gltf
+!assets/fantasy-props/Exports/glTF/Pot_1.gltf.import
 !assets/fantasy-props/Exports/glTF/Potion_1.bin
 !assets/fantasy-props/Exports/glTF/Potion_1.gltf
 !assets/fantasy-props/Exports/glTF/Potion_1.gltf.import
 !assets/fantasy-props/Exports/glTF/Potion_4.bin
 !assets/fantasy-props/Exports/glTF/Potion_4.gltf
 !assets/fantasy-props/Exports/glTF/Potion_4.gltf.import
+!assets/fantasy-props/Exports/glTF/Pouch_Large.bin
+!assets/fantasy-props/Exports/glTF/Pouch_Large.gltf
+!assets/fantasy-props/Exports/glTF/Pouch_Large.gltf.import
+!assets/fantasy-props/Exports/glTF/Rope_1.bin
+!assets/fantasy-props/Exports/glTF/Rope_1.gltf
+!assets/fantasy-props/Exports/glTF/Rope_1.gltf.import
 !assets/fantasy-props/Exports/glTF/Scroll_1.bin
 !assets/fantasy-props/Exports/glTF/Scroll_1.gltf
 !assets/fantasy-props/Exports/glTF/Scroll_1.gltf.import
 !assets/fantasy-props/Exports/glTF/Shelf_Small_Bottles.bin
 !assets/fantasy-props/Exports/glTF/Shelf_Small_Bottles.gltf
 !assets/fantasy-props/Exports/glTF/Shelf_Small_Bottles.gltf.import
+!assets/fantasy-props/Exports/glTF/Shield_Wooden.bin
+!assets/fantasy-props/Exports/glTF/Shield_Wooden.gltf
+!assets/fantasy-props/Exports/glTF/Shield_Wooden.gltf.import
+!assets/fantasy-props/Exports/glTF/SmallBottles_1.bin
+!assets/fantasy-props/Exports/glTF/SmallBottles_1.gltf
+!assets/fantasy-props/Exports/glTF/SmallBottles_1.gltf.import
 !assets/fantasy-props/Exports/glTF/Stall_Cart_Empty.bin
 !assets/fantasy-props/Exports/glTF/Stall_Cart_Empty.gltf
 !assets/fantasy-props/Exports/glTF/Stall_Cart_Empty.gltf.import
@@ -329,12 +374,18 @@ assets/**
 !assets/fantasy-props/Exports/glTF/Vase_2.bin
 !assets/fantasy-props/Exports/glTF/Vase_2.gltf
 !assets/fantasy-props/Exports/glTF/Vase_2.gltf.import
+!assets/fantasy-props/Exports/glTF/Vase_4.bin
+!assets/fantasy-props/Exports/glTF/Vase_4.gltf
+!assets/fantasy-props/Exports/glTF/Vase_4.gltf.import
 !assets/fantasy-props/Exports/glTF/Vase_Rubble_Medium.bin
 !assets/fantasy-props/Exports/glTF/Vase_Rubble_Medium.gltf
 !assets/fantasy-props/Exports/glTF/Vase_Rubble_Medium.gltf.import
 !assets/fantasy-props/Exports/glTF/WeaponStand.bin
 !assets/fantasy-props/Exports/glTF/WeaponStand.gltf
 !assets/fantasy-props/Exports/glTF/WeaponStand.gltf.import
+!assets/fantasy-props/Exports/glTF/Whetstone.bin
+!assets/fantasy-props/Exports/glTF/Whetstone.gltf
+!assets/fantasy-props/Exports/glTF/Whetstone.gltf.import
 !assets/fantasy-props/Exports/glTF/Workbench.bin
 !assets/fantasy-props/Exports/glTF/Workbench.gltf
 !assets/fantasy-props/Exports/glTF/Workbench.gltf.import
@@ -392,6 +443,9 @@ assets/**
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_MetalFence_Ornament.bin
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_MetalFence_Ornament.gltf
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_MetalFence_Ornament.gltf.import
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_MetalFence_Simple.bin
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_MetalFence_Simple.gltf
+!assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_MetalFence_Simple.gltf.import
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_Vine1.bin
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_Vine1.gltf
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Prop_Vine1.gltf.import
@@ -900,6 +954,8 @@ assets/**
 !assets/stylized-nature/glTF/Mushroom_Laetiporus.gltf.import
 !assets/stylized-nature/glTF/Mushrooms.png
 !assets/stylized-nature/glTF/Mushrooms.png.import
+!assets/stylized-nature/glTF/PathRocks_Diffuse.png
+!assets/stylized-nature/glTF/PathRocks_Diffuse.png.import
 !assets/stylized-nature/glTF/Pine_1.bin
 !assets/stylized-nature/glTF/Pine_1.gltf
 !assets/stylized-nature/glTF/Pine_1.gltf.import
@@ -927,6 +983,9 @@ assets/**
 !assets/stylized-nature/glTF/Plant_7_Big.bin
 !assets/stylized-nature/glTF/Plant_7_Big.gltf
 !assets/stylized-nature/glTF/Plant_7_Big.gltf.import
+!assets/stylized-nature/glTF/RockPath_Round_Wide.bin
+!assets/stylized-nature/glTF/RockPath_Round_Wide.gltf
+!assets/stylized-nature/glTF/RockPath_Round_Wide.gltf.import
 !assets/stylized-nature/glTF/Rock_Medium_1.bin
 !assets/stylized-nature/glTF/Rock_Medium_1.gltf
 !assets/stylized-nature/glTF/Rock_Medium_1.gltf.import

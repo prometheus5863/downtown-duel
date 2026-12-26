@@ -10,7 +10,7 @@ const Minds := preload("res://scripts/sim/minds.gd")          ## personality and
 const Homes := preload("res://scripts/sim/homes.gd")          ## households and what they own
 const MONTHS := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const AGES := ["Age of Clearings", "Age of Rails", "Age of Motors", "Age of Power", "Age of Circuits", "Age of Neon"]
-const AGE_AT := [0.0, 11.0, 27.0, 46.0, 61.0, 84.0]          ## average knowledge that opens each age
+const AGE_AT := [0.0, 11.0, 27.0, 46.0, 70.0, 112.0]          ## average knowledge that opens each age
 const BENCH := ["Food", "Wealth", "Fairness", "Health", "Peace", "Bonds", "Nature", "Knowledge"]
 const START_YEAR := 1834                                     ## Haldwani's market town was founded that year
 const YOU := "you"
@@ -211,7 +211,7 @@ func _new_person(sex: String, t: String, born: int, parents: Array) -> Dictionar
 	for k in 3:                                      # not a parent's or a big brother's name
 		if parents.any(func(q): return String(q.name).begins_with(names[first] + " ") or q.ch.any(func(c): return s.people.has(c) and String(s.people[c].name).begins_with(names[first] + " "))):
 			first = (first + 7) % names.size()
-	var p := {"id": id, "name": "%s %s" % [names[first], last], "sex": sex, "born": born, "town": t, "mbti": type, "tr": tr, "home": 0, "gen": 1 + (maxi(parents[0].gen, parents[1].gen) if parents else 0),
+	var p := {"id": id, "name": "%s %s" % [names[first], last], "sex": sex, "born": born, "town": t, "mbti": type, "tr": tr, "home": 0, "pn": parents.map(func(q): return q.name), "gen": 1 + (maxi(parents[0].gen, parents[1].gen) if parents else 0),
 		"job": "", "skill": 0.4 + rnd(id, 19) * 0.8, "wealth": 30.0 + rnd(id, 20) * 60.0, "hap": 60.0, "hp": 85.0, "sp": 0,
 		"pa": [], "ch": [], "fr": {}, "rep": 0.0, "k": 0.0, "look": int(rnd(id, 21) * 1000.0), "log": [], "pay": 0.0}
 	s.people[id] = p
@@ -585,7 +585,7 @@ func _trade() -> void:
 		q.rep = clampf(float(q.rep) * 0.97 + (0.03 if qc else -0.16), -1.0, 1.0)
 		for x in [[p, pc, q], [q, qc, p]]:
 			if not x[1]:
-				s.towns[x[0].town].peace = maxf(float(s.towns[x[0].town].peace) - 1.4, 0.0)
+				s.towns[x[0].town].peace = maxf(float(s.towns[x[0].town].peace) - 21.0 / (folk(x[0].town).size() + 4.0), 0.0)      # talk of the town in a hamlet, lost in a city
 				Minds.mark(self, x[2], Minds.HEAD, 0.02)
 				if rnd(x[0].id, 65) < 0.12:
 					diary(x[2], "Cheated by %s over %s." % [x[0].name, goods[best].name.to_lower()])
@@ -768,6 +768,8 @@ func _town_score(p: Dictionary, t: String) -> float:
 	var room := (44.0 if t == "haldwani" else 15.0) * (0.75 + 0.2 * float(s.age))
 	var v: float = 30.0 * float(T.fed) + 0.25 * float(T.peace) + 26.0 * _job_room(p, t) * (1.2 + 0.25 * p.tr[2]) - 26.0 * maxf(float(n) / room - 0.8, 0.0) + 8.0 * float(T.variety)
 	v += 14.0 if n < 6 else 0.0                       # empty houses, cheap land
+	if t == "haldwani":
+		v += 6.0 + 7.0 * p.tr[0]                          # city lights: a pull for outgoing people, a push for quiet ones
 	for f in p.fr:
 		if s.people.has(f) and s.people[f].town == t:
 			v += float(p.fr[f]) * (0.09 - 0.04 * p.tr[2])
@@ -884,8 +886,8 @@ func _die(p: Dictionary) -> void:
 			diary(s.people[c], "Lost %s." % p.name)
 			Minds.mark(self, s.people[c], Minds.OUT, -0.05)
 	Homes.passed(self, p)
-	if absf(p.k) > 0.05 or s.karma.any(func(e): return str(e.b) == str(p.id) or str(e.a) == str(p.id)):
-		s.past[p.id] = p.name                              # keeps the name on the karma graph
+	if p.ch or p.sp or absf(p.k) > 0.05 or s.karma.any(func(e): return str(e.b) == str(p.id) or str(e.a) == str(p.id)):
+		s.past[p.id] = p.name                              # the name lives on in family trees and on the karma graph
 	s.people.erase(p.id)
 	if _by_town.has(p.town):
 		_by_town[p.town].erase(p.id)
@@ -1098,9 +1100,9 @@ func _know() -> void:
 		for id in folk(t):
 			var p: Dictionary = s.people[id]
 			if p.job != "" and p.tr[1] > 0.0:
-				bright += 0.0046 * p.tr[1] * (1.6 if p.job in ["teacher", "artisan"] else 1.0)
+				bright += p.tr[1] * (1.6 if p.job in ["teacher", "artisan"] else 1.0)
 		var paper := minf(float(T.stock.paper) * 0.04, 0.5) if s.age >= 1 else 0.0
-		T.know = minf(float(T.know) + (0.0045 * sqrt(teach) + bright) * (1.0 + paper) * (0.4 + 0.6 * float(T.fed)) * (1.35 - float(T.know) * 0.0045), 130.0)
+		T.know = minf(float(T.know) + (0.0045 * sqrt(teach) + 0.0046 * sqrt(bright)) * (1.0 + paper) * (0.4 + 0.6 * float(T.fed)) * (1.35 - float(T.know) * 0.0045), 130.0)
 		var near := 0.0
 		for o in roads[t]:
 			near = maxf(near, float(s.towns[o].know))

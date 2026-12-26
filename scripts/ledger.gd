@@ -17,6 +17,7 @@ func _ready() -> void:
 	tag.modulate = Color(0.5, 1.0, 0.9)
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.position.y = 2.1
+	tag.visibility_range_begin = 3.8
 	add_child(tag)
 
 

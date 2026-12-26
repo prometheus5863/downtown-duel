@@ -72,6 +72,14 @@ func _draw() -> void:
 		if not box.has_point(ep):
 			continue
 		draw_circle(ep, 3.5 if e.get("is_boss") else 1.6, Color(1, 0.3, 0.25, 0.9))
+	var ws := get_tree().get_first_node_in_group("world_state")
+	if ws and int(ws.tracked) and ws.sim.s.people.has(int(ws.tracked)):          # the person you're looking for
+		var res := get_tree().get_first_node_in_group("residents")
+		var c: Node3D = res.citizen(int(ws.tracked)) if res else null
+		var T: Array = ws.sim.towns[ws.sim.s.people[int(ws.tracked)].town].pos
+		var at := _to_map(Vector2(c.global_position.x, c.global_position.z) if c else Vector2(T[0], T[1])).clamp(Vector2.ONE * 8.0, size - Vector2.ONE * 8.0)
+		draw_circle(at, 6.0, Color(0, 0, 0, 0.8))
+		draw_circle(at, 4.0, Color(0.4, 0.95, 1.0))
 	if player:
 		var pp := _to_map(Vector2(player.global_position.x, player.global_position.z))
 		var f: Vector3 = -player.global_transform.basis.z

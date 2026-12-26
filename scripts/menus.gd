@@ -10,6 +10,7 @@ const Data := preload("res://scripts/data.gd")
 const UI := preload("res://scripts/ui_style.gd")
 const Preview := preload("res://scripts/preview_3d.gd")
 const TalkCam := preload("res://scripts/talk_cam.gd")
+const TradeMenu := preload("res://scripts/trade_menu.gd")
 
 var player: Node
 var is_open := false
@@ -39,6 +40,7 @@ var _preview: SubViewportContainer
 var _relax_t: SceneTreeTimer
 var _split: BoxContainer
 var _hidden_tags: Array = []
+var trade: PanelContainer               ## trade_menu.gd: a town's market
 
 
 func _ready() -> void:
@@ -114,6 +116,19 @@ func _ready() -> void:
 	_list_scroll.add_child(_opts)
 	_panel.visible = false
 
+	trade = TradeMenu.new()
+	trade.player = player
+	trade.anchor_left = 1.0
+	trade.anchor_right = 1.0
+	trade.anchor_bottom = 1.0
+	trade.offset_left = -660
+	trade.offset_right = -24
+	trade.offset_top = 24
+	trade.offset_bottom = -24
+	trade.visible = false
+	trade.closed.connect(close)
+	_root.add_child(trade)
+
 	cam = TalkCam.new()
 	cam.player = player
 	player.get_parent().add_child.call_deferred(cam)
@@ -143,6 +158,13 @@ func open_for(node: Node) -> void:
 		_mode = "ledger"
 		_set_open(true)
 		_show_ledger("Your companions rest here. Swap who travels with you (party of %d)." % player.MAX_PARTY)
+	elif node.has_method("open_market"):
+		_mode = "market"
+		_set_open(true)
+		_panel.visible = false
+		trade.world = get_tree().get_first_node_in_group("world_state")
+		trade.visible = true
+		trade.open(node.open_market())
 	elif node.has_method("open_shop"):
 		_mode = "shop"
 		_selected = -1
@@ -168,6 +190,8 @@ func close() -> void:
 func _set_open(on: bool) -> void:
 	is_open = on
 	_panel.visible = on
+	if not on:
+		trade.visible = false
 	player.talking = on
 	player.can_control = not on
 	if on:
@@ -188,6 +212,11 @@ func _input(event: InputEvent) -> void:
 		_buy_selected()
 	elif event.keycode >= KEY_1 and event.keycode <= KEY_9:
 		var i: int = event.keycode - KEY_1
+		if _mode == "market":
+			if i < trade.TABS.size():
+				get_viewport().set_input_as_handled()
+				trade.show_tab(trade.TABS[i][0])
+			return
 		if i < _buttons.size():
 			get_viewport().set_input_as_handled()
 			_buttons[i].pressed.emit()
@@ -206,6 +235,7 @@ func _header(title: String, accent: Color, glyph: String, chips: Array, tex: Tex
 	_portrait = UI.icon_tile(tex, glyph, accent, 78)
 	_portrait_slot.add_child(_portrait)
 	for c in _chips.get_children():
+		_chips.remove_child(c)                     # or the panel stays as wide as old and new chips together
 		c.queue_free()
 	for ch in chips:
 		_chips.add_child(UI.chip(ch[0], ch[1]))
@@ -263,7 +293,8 @@ func _show(d: Dictionary) -> void:
 		_bond_row.visible = not t.is_dummy()
 		_set_bond(int(t.bond))
 	else:
-		_header(d.title, UI.GOLD, "?", [])
+		var person: bool = t != null and t.has_method("chips")
+		_header(d.title, UI.GOLD, String(d.title).left(1) if person else "⌂" if t and t.has_method("family") else "?", t.chips() if person else [])
 		_bond_row.visible = false
 	# the bond line is drawn as a bar, so drop it from the text
 	var lines := Array(String(d.text).split("\n")).filter(func(l): return not l.begins_with("Bond "))

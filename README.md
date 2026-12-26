@@ -1,10 +1,13 @@
-# Downtown Duel
+# Haldwani: Worlds of Karma
 
-An open-world creature-battle demo in Godot 4.7: Forward+ with ray-traced reflections on desktop, the Compatibility
-renderer in the browser and on phones, from one project.
-Fifteen connected zones on a looping road network, 88 animated monsters with simple AI, real-time lock-on combat,
-41 buildings you can walk into,
-a dressed-up hero whose armor changes how they look.
+*Working title. The second game from this repository: the first one, Downtown Duel, is this code up to commit `cfcd74a`.*
+
+An open-world creature RPG in Godot 4.7, set in **Haldwani and the hills around it**. The land is built from open elevation and
+map data, and about 270 simulated people live on it: they work, trade, marry, quarrel, move, have children and die while you play.
+What you do to them is passed on from person to person and changes how the world turns out. Forward+ with ray-traced reflections
+on desktop, the Compatibility renderer in the browser and on phones, from one project.
+
+How the living world works, what is real and what is invented, and all sources: [docs/WORLD.md](docs/WORLD.md).
 
 ## Controls
 **Desktop**
@@ -24,6 +27,8 @@ a dressed-up hero whose armor changes how they look.
 | R / T | Use tool (mine a block, chop a tree, gather; hold to keep going) / place a block in a mine |
 | 1 2 3 4 5 | Party orders: Attack my target · Follow · Hold position · Return · Work (harvest nearby) |
 | H | Controls screen (every control + tips; a welcome card points at it on a new game) |
+| M | Atlas: map, how the world is doing, people and families, karma, time travel |
+| G | Eat the best food in your bag |
 | C | Character menu: your hero in 3D, stats, equipment, party and bag (pauses the game) |
 | F2 | Graphics quality (also a button on the controls screen) |
 | F5 / F9 | Save now / reload the last save (the game also autosaves every 2 minutes and when you leave the window) |
@@ -32,31 +37,19 @@ a dressed-up hero whose armor changes how they look.
 on-screen STRIKE / EMBER / DODGE / LOCK buttons, TALK appears near monsters/NPCs (true multi-touch). Shadows off + 75 % render scale on touch devices.
 
 ## World
-| Zone | Where | What's there |
-|---|---|---|
-| Downtown | centre | City hub, 8 street monsters |
-| Training Grounds | north | Fenced yard, 10 training dummies, sparring Orc & Ninja |
-| Oakvale Village | west | Modular medieval houses, market, village critters |
-| Wild Grove | east | Forest, 10 wild monsters, **Mushroom King boss** (600 HP) |
-| Research Lab | south | Sci-fi lab, alien specimens, escaped monsters |
-| Ivy Ruins | north-west | City blocks swallowed by forest: ivy-covered brick walls, dead trees, 5 hostile monsters |
-| Neon Bazaar | north-east | Sci-fi market plaza between city towers, **Gadgeteer Vex** (weapons + charms), peaceful critters |
-| Old Quarter | south-west | Medieval houses on modern asphalt streets, **Armorer Brenna** (all armor) |
-| Skyport | south-east | Landing pads in the wilds, **Sky Wyrm boss** (520 HP) |
-| Pebble Hill Quarry | west of Downtown | Minable hill of blocks |
-| Uptown | far north | Second city: towers with lofts, wet streets |
-| Abbey Hollow | far north-west | Hamlet in the red woods around a cauldron |
-| Mirror Lake | far west | Lake with a pier and a boathouse |
-| Stonefields | far south | Boulder field with a second mine |
-| Reactor Flats | far south-east | Glowing reactor between sci-fi halls |
+1.2 km across, 22 zones, 14 towns: Haldwani with Kusumkhera, Purani Mandi, Bhotia Bazaar and Gaulapar; Kathgodam, Nainital and
+Bhimtal up the hill roads; Kaladhungi and Fatehpur in the forest; Motahaldu with its farm, Lalkuan and Pantnagar in the plains;
+Chorgalia in the east. The Gaula and its side streams run where they really do.
 
-**Every building can be entered**: city buildings have a furnished ground floor and stairs to a loft, medieval houses
-are furnished, doors open by themselves. **12 residents** walk their rounds and chat.
-
-The map is **non-linear**: spokes from Downtown, a ring road that runs through every zone (Training, Lab and the
-Grove got extra gates for it) and diagonal alleys from Downtown's corners to each district — every zone has 2–4 ways in.
-A corner **minimap** shows roads, zones (names appear once visited), monsters and you. **12 treasure chests** hide around
-the map (coins, XP and gear; gear is equipped if it beats what you wear).
+- **165 deposits and 2,900 trees** placed by the lie of the land: river stone along the Gaula, limestone in the hills, litchi and
+  mango in the Bhabar, wheat and cane in the plains.
+- **People** have a personality (four traits, shown as MBTI letters), a job, a family tree, friends, rivals, a diary and a home
+  they furnish themselves from 87 kinds of things. Things wear out and are handed down.
+- **Markets** in every town sell food, goods and gear at prices that follow what the town has. Deals run against a clock and can be
+  haggled over; cheating pays once.
+- **12 storylines** you can help with, and six ages from 1834 on that change houses, goods and buildings.
+- **Time travel:** skip years ahead, or open a past age as a dimension of its own and compare them.
+- City, village and sci-fi buildings can be entered; the corner **minimap** and the atlas show where you are.
 
 ## Graphics
 F2 cycles the quality; the choice is remembered.
@@ -67,7 +60,7 @@ F2 cycles the quality; the choice is remembered.
 | **Web / phones (Compatibility)** | no shadows, 75 % scale | | soft sun shadows, glow, grass, MSAA | |
 
 Ground, water, grass and sky are procedural-noise shaders (`shaders/`, noise baked by `tools/make_noise_tex.py`).
-Windows builds: `godot --headless --path . --export-release "Windows" export/windows/DowntownDuel.exe`.
+Windows builds: `godot --headless --path . --export-release "Windows" export/haldwani-windows/Haldwani.exe`.
 
 ## RPG systems
 - **Levels & XP** — from defeating *or* sparing monsters; each level +12 max HP, +2 Strike/Ember.
@@ -124,10 +117,13 @@ Windows builds: `godot --headless --path . --export-release "Windows" export/win
 - [x] Treats & bond meter, favourite flavours, crowned Alphas with phase 2 and drops, rare Lustre variants
 - [x] Gathering (trees, rocks, ore veins, berries, herbs, mushrooms) and block mining in Pebble Hill Quarry, tool tiers
 - [x] Presentation: cinematic talk camera, petting close-ups with hearts, redesigned menus with 3D item previews, level-up celebration, character menu
-- [ ] Party combat, treats and bond, mining, crafting, Sanctuaries, 2 km streamed world — see `docs/PLAN.md` and `docs/PROGRESS.md`
+- [x] Living world: Haldwani terrain from open data, simulated people with families and homes, markets, deals, stories, ages, dimensions
+- [ ] Building mini-games and caravans (`docs/SUPPLY_CHAIN.md`), crafting, Sanctuaries — see `docs/PLAN.md` and `docs/PROGRESS.md`
 - [ ] Capture / party system, 2D overworld ↔ 3D battle transition
 
 ## Credits
+Terrain: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the
+European Union and ESA; all rights reserved. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL).
 Block textures: Kenney Voxel Pack (CC0, kenney.nl). All other art CC0 by Quaternius: Downtown City, Medieval Village, Modular Sci-Fi, Stylized Nature,
 Fantasy Props MegaKits, Ultimate Monsters, Universal Animation Library, Universal Base Characters,
 Modular Character Outfits – Fantasy.

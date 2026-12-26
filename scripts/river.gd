@@ -1,7 +1,7 @@
 extends MeshInstance3D
 ## Water of a river: a ribbon along `points` (x, y, z), shallow enough to wade. UV.x = -1..1 across, UV.y = metres along.
 
-@export var points: PackedVector3Array = []
+@export var points := PackedVector3Array()
 @export var width := 9.0
 @export var material: Material
 

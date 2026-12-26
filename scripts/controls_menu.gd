@@ -17,7 +17,7 @@ const KEYS := [
 		["Wheel", "Zoom"], ["Tab", "Lock on; flick the mouse sideways to switch target. Nobody near: look ahead"]]],
 	["Combat", [["J / Left click", "Strike"], ["K / Right click", "Ember (ranged)"], ["Space", "Dodge roll (dodge through attacks)"]]],
 	["Creatures & party", [["F", "Talk, pet, give treats, shop"], ["1  2  3  4  5", "Party: Attack · Follow · Hold · Return · Work"]]],
-	["World & menus", [["R", "Use tool: mine, chop, gather (hold)"], ["T", "Place a block in a mine"], ["C", "Character: gear, party, bag"],
+	["World & menus", [["R", "Use tool: mine, chop, gather (hold)"], ["T", "Place a block in a mine"], ["C", "Character: gear, party, bag"], ["M", "Atlas: map, world, people, karma, time travel"], ["G", "Eat from your bag"],
 		["H", "This screen"], ["F2", "Graphics quality"], ["F5 / F9", "Save now / load last save"]]],
 ]
 const TOUCH := [
@@ -27,13 +27,15 @@ const TOUCH := [
 	["Combat", [["STRIKE", "Melee attack"], ["EMBER", "Ranged attack"], ["DODGE", "Dodge roll (dodge through attacks)"]]],
 	["Creatures & party", [["TALK", "Talk, pet, give treats, shop (appears when something is near)"],
 		["ATK FLW HLD RET WRK", "Party orders (appear once you have companions)"]]],
-	["World & menus", [["TOOL / PLACE", "Mine, chop, gather / place a block"], ["ME", "Character: gear, party, bag"], ["?", "This screen"]]],
+	["World & menus", [["TOOL / PLACE", "Mine, chop, gather / place a block"], ["ME", "Character: gear, party, bag"], ["MAP", "Atlas: map, world, people, karma, time travel"], ["EAT", "Eat from your bag"], ["?", "This screen"]]],
 ]
 const TIPS := [
 	"Befriend creatures with pets and treats; each has a favourite flavour that counts double.",
 	"Hostile creatures must be weakened or calmed with a treat before they'll listen.",
 	"Watch for the red \"!\" — that's a creature winding up an attack. Dodge it, then punish.",
 	"Every building can be entered: walk up to the door. City lofts have stairs, and sometimes a chest.",
+	"Prices differ from town to town: buy where a thing is cheap, sell where it is dear. The atlas shows both.",
+	"People remember. What you do to one of them travels on to the next, and changes how the world turns out.",
 	"Rest at the Creature Ledger in Kusumkhera to heal and revive your party.",
 ]
 
@@ -223,11 +225,11 @@ func show_welcome() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	_welcome.add_child(v)
-	v.add_child(UI.label("Welcome to Downtown Duel!", 22, UI.TEAL))
+	v.add_child(UI.label("Welcome to Haldwani", 22, UI.TEAL))
 	var lines := ["Left thumb moves, drag on the right to look.", "TALK to creatures to pet them and give treats.",
-		"Tap  ?  any time to see every control."] if touch else \
+		"MAP shows people, karma and time travel.  Tap  ?  to see every control."] if touch else \
 		["WASD to move, mouse to look around.  J strike · K ember · Space dodge.",
-		"F to talk to creatures: pet them and give treats to make friends.", "Press  H  any time to see every control."]
+		"F to talk to creatures: pet them and give treats to make friends.", "M opens the atlas: people, families, karma and time travel.  H shows every control."]
 	for l in lines:
 		v.add_child(UI.label(l, 17))
 	add_child(_welcome)

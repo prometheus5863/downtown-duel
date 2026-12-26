@@ -7,6 +7,7 @@ signal saved
 signal loaded
 
 const SaveGame := preload("res://scripts/save_game.gd")
+const WorldState := preload("res://scripts/world_state.gd")
 
 ## Tests point this somewhere else before instancing the scene, so they never touch the real save.
 static var override_path := ""
@@ -18,6 +19,7 @@ static var load_on_start := true
 var play_time := 0.0
 var flags := {}                         ## free-form world flags (quests, tutorial steps)
 var sanctuaries: Array = []             ## discovered Sanctuary ids (M5)
+var world: Node                         ## world_state.gd: the living world
 var _player: Node
 var _root: Node
 
@@ -26,6 +28,9 @@ func _ready() -> void:
 	add_to_group("game")
 	_root = get_parent()
 	_player = _root.get_node_or_null("Player")
+	world = WorldState.new()
+	world.name = "WorldState"
+	add_child(world)
 	var t := Timer.new()
 	t.wait_time = autosave_interval
 	t.autostart = true
@@ -83,6 +88,7 @@ func collect() -> Dictionary:
 	for m in get_tree().get_nodes_in_group("mine"):
 		d.world.mines[m.mine_id] = m.diff.duplicate()
 	d.world.flags = flags
+	d.world.living = world.to_save()
 	d.world.sanctuaries = sanctuaries
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if n.get("opened") == true:
@@ -109,6 +115,7 @@ func apply(d: Dictionary) -> void:
 	play_time = float(d.get("play_time", 0.0))
 	flags = d.world.flags
 	sanctuaries = d.world.sanctuaries
+	world.from_save(d.world.living)
 	for m in get_tree().get_nodes_in_group("mine"):
 		if d.world.mines.has(m.mine_id):
 			m.apply_diff(d.world.mines[m.mine_id])

@@ -17,6 +17,8 @@ func _ready() -> void:
 
 
 func contains(p: Vector3) -> bool:
+	if process_mode == PROCESS_MODE_DISABLED:           # not built yet in this age
+		return false
 	var l := (p - center).rotated(Vector3.UP, -yaw)
 	return absf(l.x) < half.x and absf(l.z) < half.z and l.y > -0.5 and l.y < half.y
 

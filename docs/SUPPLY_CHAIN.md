@@ -1,6 +1,7 @@
 # Trade network: supply chain + building mini-games (design proposal)
 
-Status: **proposal, nothing built yet.** It would take the place of M4 (crafting) and M4.5 (estate) in `PLAN.md`, because it
+Status: **partly built.** Markets, prices, traders and deals exist since the living world (`WORLD.md`); the building mini-games and
+your own caravans below are still a proposal, and the region table predates the Haldwani map. It would take the place of M4 (crafting) and M4.5 (estate) in `PLAN.md`, because it
 does both jobs with a stronger reason to play.
 
 ## The idea in one line

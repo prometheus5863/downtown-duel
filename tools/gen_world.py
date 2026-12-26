@@ -277,6 +277,17 @@ SHELL = {"Building_Large_2": (-9.0, 11.0, 16.0, 0.0), "Building_Medium_2_001": (
 LOFT, STAIR = 3.03, 4.35        # height of the loft floor, run of the staircase model
 city_n = 0
 doorsteps = []          # (x, z) just outside each building's door: ring() leaves them clear
+# what didn't exist yet in the past: age -> paths of nodes; world_state.gd hides them in earlier ages (data/world.json "eras")
+ERAS = {}
+def since(age, fn):
+    def go(parent, *a, **k):
+        n = len(nodes); r = fn(parent, *a, **k)
+        for t in nodes[n:]:
+            ERAS.setdefault(age, []).extend(f"{q}/{nm}" for nm, q in re.findall(r'\[node name="([^"]+)"[^\]]*? parent="([^"]+)"', t) if q == parent)
+        return r
+    return go
+lamp = since(1, lamp)
+
 def building(parent, rel, x, z, yaw, theme=None, loot=None):
     """City building with its footprint centred on (x, z): real walls with a doorway, a swinging door, a furnished
        lobby, and a staircase up to a loft at the back. Themes: cafe, library, workshop, office."""
@@ -354,6 +365,8 @@ def building(parent, rel, x, z, yaw, theme=None, loot=None):
     if loot:
         wx, wz = at(cx - 3.4 if W_ > 13 else cx - 3.2, B_ + 0.2); chest(parent, wx, wz, yaw, y=fl + LOFT + 0.03, **loot)
     return g
+
+building = since(2, building)
 
 # ================================================================ DOWNTOWN (hub)
 D = group("Downtown", W)
@@ -606,6 +619,8 @@ def sci_hall(parent, cx, cz, nx, nz, doors, items=(), loot=None):
     furnish(I_, cx, 0.05, cz, 0.0, [(SCI + "Props/" + m + ".gltf", lx, 0, lz, ly, "box") for m, lx, lz, ly in items])
     if loot:
         chest(g, cx + loot.pop("dx"), cz + loot.pop("dz"), loot.pop("yaw"), y=0.05, **loot)
+
+sci_hall = since(3, sci_hall)
 
 # ================================================================ hybrid districts (diagonals)
 def ring(parent, cx, cz, models, count, rmin, rmax, scale=(0.8, 1.3), collide=None, keep=()):
@@ -1007,6 +1022,7 @@ sci_hall(F_, RX + 21, RZ + 10, 3, 4, [("W", 1)], [("Prop_Computer", 4, -5.5, 0.0
 sci_hall(F_, RX - 14, RZ + 19, 4, 3, [("N", 2)], [("Prop_Computer", -5, 4.2, math.pi), ("Prop_AccessPoint", 0, 4.2, math.pi), ("Prop_Barrel_Large", 6, 4, 0), ("Prop_Crate3", -6, -3.5, 0.2)])
 core = sub("core_mesh", '[sub_resource type="SphereMesh" id="ID"]\nmaterial = SubResource("m_neon")\nradius = 1.3\nheight = 2.6\n')
 place(F_, SCI + "Platforms/Platform_Round1.gltf", RX, RZ, y=0.04, scale=1.6)
+ERAS.setdefault(3, []).append(F_ + "/Core")
 nodes.append(f'[node name="Core" type="MeshInstance3D" parent="{F_}"]\nposition = {f3((RX, 3.4, RZ))}\nmesh = SubResource("{core}")\n')
 light(F_, RX, 3.4, RZ, (0.35, 0.85, 1), 5.0, 20.0)
 for k in range(6):

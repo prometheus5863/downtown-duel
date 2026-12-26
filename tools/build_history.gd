@@ -67,6 +67,6 @@ func _init() -> void:
 	for n in sim.s.news.slice(0, 14):
 		print("  - ", n.t)
 	if not "dry" in OS.get_cmdline_user_args():
-		var f := FileAccess.open("res://data/history.json", FileAccess.WRITE)
+		var f := FileAccess.open(OS.get_environment("OUT") if OS.get_environment("OUT") != "" else "res://data/history.json", FileAccess.WRITE)
 		f.store_string(JSON.stringify({"_doc": "Written by tools/build_history.gd: the world from 1834 to today without a player.", "hist": sim.s.hist, "chron": sim.s.chron, "ages": shots}))
 	quit()

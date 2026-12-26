@@ -3,7 +3,7 @@ extends RefCounted
 ## Universal Base Character head + hair and Modular Character Outfits pieces. They all share the
 ## UAL skeleton (same 65 bone names), so each part's MeshInstance3D is moved onto the rig's Skeleton3D.
 ##   look = {parts: Array[PackedScene], tex: Texture2D (outfit albedo swap, optional),
-##           tint: Color (outfit tint), metal: float (0..1 metallic for plate armor), hair: Color}
+##           tint: Color (outfit tint), skin: Color (skin tone, optional), metal: float (0..1 metallic for plate armor), hair: Color}
 
 const DRESSED := "_dressed"
 const SurfaceFx := preload("res://scripts/surface_fx.gd")
@@ -53,6 +53,8 @@ static func dress(model: Node, look: Dictionary) -> void:
 			m.skeleton = NodePath("..")
 			m.set_meta(DRESSED, true)
 			_restyle(m, tex, tint, metal, hair)
+			if look.has("skin"):
+				_tone(m, look.skin)
 		src.free()
 
 
@@ -79,6 +81,15 @@ static func _restyle(m: MeshInstance3D, tex: Texture2D, tint: Color, metal: floa
 			mat.metallic_texture = null
 			mat.roughness = 0.35
 		m.set_surface_override_material(i, mat)
+
+
+static func _tone(m: MeshInstance3D, skin: Color) -> void:
+	for i in m.get_surface_override_material_count():
+		var base := m.get_active_material(i)
+		if base is StandardMaterial3D and (base.resource_name.contains("Superhero") or base.resource_name.contains("Regular")):
+			var mat: StandardMaterial3D = base.duplicate()
+			mat.albedo_color = skin * 1.25
+			m.set_surface_override_material(i, mat)
 
 
 static func _is_outfit(mat: Material) -> bool:

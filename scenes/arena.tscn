@@ -1,4 +1,4 @@
-[gd_scene load_steps=444 format=3]
+[gd_scene load_steps=468 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/city/Exports/glTF (Godot)/Building_Large_2.gltf" id="e0"]
 [ext_resource type="Script" path="res://scripts/interior.gd" id="e1"]
@@ -194,70 +194,94 @@
 [ext_resource type="PackedScene" path="res://assets/city/Exports/glTF (Godot)/Brick_Window_CurvedDouble.gltf" id="e191"]
 [ext_resource type="PackedScene" path="res://assets/city/Exports/glTF (Godot)/Metal_Window.gltf" id="e192"]
 [ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Torch_Metal.gltf" id="e193"]
-[ext_resource type="Script" path="res://scripts/enemy.gd" id="e194"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/GreenBlob.gltf" id="e195"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/GreenSpikyBlob.gltf" id="e196"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Ninja.gltf" id="e197"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Wizard.gltf" id="e198"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/PinkBlob.gltf" id="e199"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Orc.gltf" id="e200"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Pigeon.gltf" id="e201"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Alien.gltf" id="e202"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Chicken.gltf" id="e203"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Cat.gltf" id="e204"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Dog.gltf" id="e205"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Mushnub.gltf" id="e206"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Bunny.gltf" id="e207"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Mushnub_Evolved.gltf" id="e208"]
-[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Dummy.gltf" id="e209"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Orc.gltf" id="e210"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Ninja.gltf" id="e211"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Dragon.gltf" id="e212"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Armabee.gltf" id="e213"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Goleling.gltf" id="e214"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Ghost.gltf" id="e215"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Squidle.gltf" id="e216"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Hywirl.gltf" id="e217"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Yeti.gltf" id="e218"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Dino.gltf" id="e219"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Frog.gltf" id="e220"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Cactoro.gltf" id="e221"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/MushroomKing.gltf" id="e222"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Alien.gltf" id="e223"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/BlueDemon.gltf" id="e224"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Glub.gltf" id="e225"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Monkroose.gltf" id="e226"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Tribal.gltf" id="e227"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Orc_Skull.gltf" id="e228"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Ghost_Skull.gltf" id="e229"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Tribal.gltf" id="e230"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Alpaking.gltf" id="e231"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Alpaking_Evolved.gltf" id="e232"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Armabee_Evolved.gltf" id="e233"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Goleling_Evolved.gltf" id="e234"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Birb.gltf" id="e235"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Birb.gltf" id="e236"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Fish.gltf" id="e237"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Yeti.gltf" id="e238"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Glub_Evolved.gltf" id="e239"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Demon.gltf" id="e240"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Demon.gltf" id="e241"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Fish.gltf" id="e242"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Dragon_Evolved.gltf" id="e243"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Pigeon.gltf" id="e244"]
-[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Cactoro.gltf" id="e245"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="e246"]
-[ext_resource type="Script" path="res://scripts/hud.gd" id="e247"]
-[ext_resource type="Script" path="res://scripts/intro_camera.gd" id="e248"]
-[ext_resource type="Script" path="res://scripts/game.gd" id="e249"]
-[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="e250"]
-[ext_resource type="Shader" path="res://shaders/grass.gdshader" id="e251"]
-[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="e252"]
-[ext_resource type="Texture2D" path="res://assets/generated/splat.png" id="e253"]
-[ext_resource type="Texture2D" path="res://assets/generated/cobble.png" id="e254"]
-[ext_resource type="Texture2D" path="res://assets/generated/land.png" id="e255"]
-[ext_resource type="Script" path="res://scripts/grass_field.gd" id="e256"]
-[ext_resource type="Script" path="res://scripts/graphics.gd" id="e257"]
+[ext_resource type="Script" path="res://scripts/residents.gd" id="e194"]
+[ext_resource type="PackedScene" path="res://assets/outfits/Male_Ranger.gltf" id="e195"]
+[ext_resource type="PackedScene" path="res://assets/characters/Hair_BuzzedFemale.gltf" id="e196"]
+[ext_resource type="Script" path="res://scripts/yards.gd" id="e197"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Chalice.gltf" id="e198"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Candle_1.gltf" id="e199"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Barrel_Holder.gltf" id="e200"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/FarmCrate_Empty.gltf" id="e201"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Pouch_Large.gltf" id="e202"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Whetstone.gltf" id="e203"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Axe_Bronze.gltf" id="e204"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Pickaxe_Bronze.gltf" id="e205"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Rope_1.gltf" id="e206"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Chain_Coil.gltf" id="e207"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Dummy.gltf" id="e208"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Shield_Wooden.gltf" id="e209"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Cage_Small.gltf" id="e210"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/BookGroup_Medium_1.gltf" id="e211"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/SmallBottles_1.gltf" id="e212"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Vase_4.gltf" id="e213"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Pot_1.gltf" id="e214"]
+[ext_resource type="PackedScene" path="res://assets/fantasy-props/Exports/glTF/Banner_1.gltf" id="e215"]
+[ext_resource type="PackedScene" path="res://assets/stylized-nature/glTF/RockPath_Round_Wide.gltf" id="e216"]
+[ext_resource type="PackedScene" path="res://assets/medieval-village/Medieval Village MegaKit[Standard]/glTF/Prop_MetalFence_Simple.gltf" id="e217"]
+[ext_resource type="PackedScene" path="res://assets/city/Exports/glTF (Godot)/Prop_ACUnit.gltf" id="e218"]
+[ext_resource type="Script" path="res://scripts/enemy.gd" id="e219"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/GreenBlob.gltf" id="e220"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/GreenSpikyBlob.gltf" id="e221"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Ninja.gltf" id="e222"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Wizard.gltf" id="e223"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/PinkBlob.gltf" id="e224"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Orc.gltf" id="e225"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Pigeon.gltf" id="e226"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Alien.gltf" id="e227"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Chicken.gltf" id="e228"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Cat.gltf" id="e229"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Dog.gltf" id="e230"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Mushnub.gltf" id="e231"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Bunny.gltf" id="e232"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Mushnub_Evolved.gltf" id="e233"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Orc.gltf" id="e234"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Ninja.gltf" id="e235"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Dragon.gltf" id="e236"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Armabee.gltf" id="e237"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Goleling.gltf" id="e238"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Ghost.gltf" id="e239"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Squidle.gltf" id="e240"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Hywirl.gltf" id="e241"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Yeti.gltf" id="e242"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Dino.gltf" id="e243"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Frog.gltf" id="e244"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Cactoro.gltf" id="e245"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/MushroomKing.gltf" id="e246"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Alien.gltf" id="e247"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/BlueDemon.gltf" id="e248"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Glub.gltf" id="e249"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Monkroose.gltf" id="e250"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Tribal.gltf" id="e251"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Orc_Skull.gltf" id="e252"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Ghost_Skull.gltf" id="e253"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Tribal.gltf" id="e254"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Alpaking.gltf" id="e255"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Alpaking_Evolved.gltf" id="e256"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Armabee_Evolved.gltf" id="e257"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Goleling_Evolved.gltf" id="e258"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Birb.gltf" id="e259"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Birb.gltf" id="e260"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Fish.gltf" id="e261"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Yeti.gltf" id="e262"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Glub_Evolved.gltf" id="e263"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Demon.gltf" id="e264"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Demon.gltf" id="e265"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Big/glTF/Fish.gltf" id="e266"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Dragon_Evolved.gltf" id="e267"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Flying/glTF/Pigeon.gltf" id="e268"]
+[ext_resource type="PackedScene" path="res://assets/monsters/Blob/glTF/Cactoro.gltf" id="e269"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="e270"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="e271"]
+[ext_resource type="Script" path="res://scripts/intro_camera.gd" id="e272"]
+[ext_resource type="Script" path="res://scripts/game.gd" id="e273"]
+[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="e274"]
+[ext_resource type="Shader" path="res://shaders/grass.gdshader" id="e275"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="e276"]
+[ext_resource type="Texture2D" path="res://assets/generated/splat.png" id="e277"]
+[ext_resource type="Texture2D" path="res://assets/generated/cobble.png" id="e278"]
+[ext_resource type="Texture2D" path="res://assets/generated/land.png" id="e279"]
+[ext_resource type="Script" path="res://scripts/grass_field.gd" id="e280"]
+[ext_resource type="Script" path="res://scripts/graphics.gd" id="e281"]
 
 [sub_resource type="StandardMaterial3D" id="m_iron"]
 albedo_color = Color(0.07, 0.07, 0.08, 1)
@@ -978,7 +1002,7 @@ size = Vector3(2.200, 0.160, 2.200)
 size = Vector3(1400, 1, 1400)
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
-shader = ExtResource("e252")
+shader = ExtResource("e276")
 shader_parameter/detail = ExtResource("e172")
 
 [sub_resource type="Sky" id="sky"]
@@ -1009,12 +1033,12 @@ adjustment_contrast = 1.04
 adjustment_saturation = 1.08
 
 [sub_resource type="ShaderMaterial" id="ground_mat"]
-shader = ExtResource("e250")
-shader_parameter/splat = ExtResource("e253")
+shader = ExtResource("e274")
+shader_parameter/splat = ExtResource("e277")
 shader_parameter/detail = ExtResource("e172")
-shader_parameter/cobble = ExtResource("e254")
+shader_parameter/cobble = ExtResource("e278")
 shader_parameter/splat_size = 1200.0
-shader_parameter/land = ExtResource("e255")
+shader_parameter/land = ExtResource("e279")
 
 [sub_resource type="PlaneMesh" id="ground_mesh"]
 material = SubResource("ground_mat")
@@ -1023,11 +1047,11 @@ subdivide_width = 40
 subdivide_depth = 40
 
 [sub_resource type="ShaderMaterial" id="grass_mat"]
-shader = ExtResource("e251")
-shader_parameter/splat = ExtResource("e253")
+shader = ExtResource("e275")
+shader_parameter/splat = ExtResource("e277")
 shader_parameter/detail = ExtResource("e172")
 shader_parameter/splat_size = 1200.0
-shader_parameter/land = ExtResource("e255")
+shader_parameter/land = ExtResource("e279")
 
 [node name="Arena" type="Node3D"]
 
@@ -1047,7 +1071,7 @@ cast_shadow = 0
 
 [node name="GrassField" type="MultiMeshInstance3D" parent="."]
 material_override = SubResource("grass_mat")
-script = ExtResource("e256")
+script = ExtResource("e280")
 
 [node name="Floor" type="StaticBody3D" parent="."]
 
@@ -57252,7 +57276,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "nainital"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal1" parent="World/Nainital/Growth21" instance=ExtResource("e193")]
@@ -57320,7 +57344,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "bhimtal"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal3" parent="World/Bhimtal/Growth24" instance=ExtResource("e193")]
@@ -57388,7 +57412,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "kaladhungi"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal5" parent="World/Kaladhungi/Growth27" instance=ExtResource("e193")]
@@ -57456,7 +57480,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "motahaldu"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal7" parent="World/Motahaldu/Growth30" instance=ExtResource("e193")]
@@ -57524,7 +57548,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "lalkuan"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal9" parent="World/Lalkuan/Growth33" instance=ExtResource("e193")]
@@ -57592,7 +57616,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "pantnagar"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal11" parent="World/Pantnagar/Growth36" instance=ExtResource("e193")]
@@ -57660,7 +57684,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "chorgalia"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal13" parent="World/Chorgalia/Growth39" instance=ExtResource("e193")]
@@ -57728,7 +57752,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "haldwani"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal15" parent="World/Downtown/Growth42" instance=ExtResource("e193")]
@@ -57796,7 +57820,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "kathgodam"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal17" parent="World/Uptown/Growth45" instance=ExtResource("e193")]
@@ -57864,7 +57888,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "kusumkhera"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal19" parent="World/Village/Growth48" instance=ExtResource("e193")]
@@ -57932,7 +57956,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "mandi"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal21" parent="World/Quarter/Growth51" instance=ExtResource("e193")]
@@ -58000,7 +58024,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "bhotia"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal23" parent="World/Bazaar/Growth54" instance=ExtResource("e193")]
@@ -58068,7 +58092,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "gaulapar"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal25" parent="World/Reactor/Growth57" instance=ExtResource("e193")]
@@ -58136,7 +58160,7 @@ last_age = 9
 script = ExtResource("e183")
 town = "fatehpur"
 tier = 0
-first_age = 4
+first_age = 5
 last_age = 9
 
 [node name="Torch_Metal27" parent="World/Hollow/Growth60" instance=ExtResource("e193")]
@@ -59572,16 +59596,31 @@ model_scene = ExtResource("e84")
 position = Vector3(0, 0.4, 0)
 shape = SubResource("box_chest")
 
+[node name="Residents" type="Node3D" parent="World"]
+script = ExtResource("e194")
+rig = ExtResource("e79")
+men = Array[PackedScene]([ExtResource("e74"), ExtResource("e77"), ExtResource("e195")])
+women = Array[PackedScene]([ExtResource("e144"), ExtResource("e151"), ExtResource("e146")])
+hair_m = Array[PackedScene]([ExtResource("e176"), ExtResource("e75"), ExtResource("e76")])
+hair_f = Array[PackedScene]([ExtResource("e145"), ExtResource("e150"), ExtResource("e196")])
+cloth_m = Array[Texture2D]([ExtResource("e80"), ExtResource("e147")])
+cloth_f = Array[Texture2D]([ExtResource("e80"), ExtResource("e147")])
+
+[node name="Homes" type="Node3D" parent="World"]
+script = ExtResource("e197")
+ids = PackedStringArray("bench", "stool", "chair", "table", "bed", "bed2", "mug", "plate", "bottle", "chalice", "candle", "candlestick", "candlestick3", "candlestand", "torch", "lampbox", "barrel", "barrel_apples", "keg", "crate", "crate_metal", "apples", "carrots", "farmcrate", "sack", "pouch", "chest", "cabinet", "nightstand", "pegs", "bucket", "bucket2", "workbench", "workbench2", "anvil", "whetstone", "axe", "pickaxe", "ropes", "chain", "cauldron", "cart", "stall", "wagon", "dummy", "shield", "weapons", "cage", "bookstand", "bookcase", "books", "books2", "scroll", "potion", "bottles", "bottleshelf", "crystal", "cairn", "vase", "vase2", "pot", "banner", "banner2", "planter", "flowers", "flowers2", "bush", "bush2", "fern", "clover", "greens", "greens2", "mushrooms", "path", "fence", "railing", "railing2", "ac", "computer", "fan", "tank", "locker", "cratex", "terminal", "tree_mango", "tree_haldu", "tree_deodar")
+models = Array[PackedScene]([ExtResource("e72"), ExtResource("e19"), ExtResource("e7"), ExtResource("e6"), ExtResource("e16"), ExtResource("e26"), ExtResource("e8"), ExtResource("e62"), ExtResource("e11"), ExtResource("e198"), ExtResource("e199"), ExtResource("e9"), ExtResource("e18"), ExtResource("e24"), ExtResource("e193"), ExtResource("e153"), ExtResource("e14"), ExtResource("e15"), ExtResource("e200"), ExtResource("e32"), ExtResource("e33"), ExtResource("e70"), ExtResource("e71"), ExtResource("e201"), ExtResource("e67"), ExtResource("e202"), ExtResource("e84"), ExtResource("e13"), ExtResource("e17"), ExtResource("e31"), ExtResource("e173"), ExtResource("e34"), ExtResource("e10"), ExtResource("e28"), ExtResource("e29"), ExtResource("e203"), ExtResource("e204"), ExtResource("e205"), ExtResource("e206"), ExtResource("e207"), ExtResource("e53"), ExtResource("e141"), ExtResource("e69"), ExtResource("e73"), ExtResource("e208"), ExtResource("e209"), ExtResource("e30"), ExtResource("e210"), ExtResource("e25"), ExtResource("e12"), ExtResource("e22"), ExtResource("e211"), ExtResource("e39"), ExtResource("e60"), ExtResource("e212"), ExtResource("e54"), ExtResource("e36"), ExtResource("e96"), ExtResource("e20"), ExtResource("e213"), ExtResource("e214"), ExtResource("e215"), ExtResource("e154"), ExtResource("e40"), ExtResource("e108"), ExtResource("e109"), ExtResource("e100"), ExtResource("e101"), ExtResource("e98"), ExtResource("e103"), ExtResource("e186"), ExtResource("e187"), ExtResource("e110"), ExtResource("e216"), ExtResource("e82"), ExtResource("e217"), ExtResource("e149"), ExtResource("e218"), ExtResource("e35"), ExtResource("e142"), ExtResource("e117"), ExtResource("e118"), ExtResource("e37"), ExtResource("e156"), ExtResource("e86"), ExtResource("e88"), ExtResource("e91")])
+
 [node name="Gloop1" type="CharacterBody3D" parent="World/Downtown"]
 position = Vector3(0.00, 0.05, -9.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Gloop"
 max_hp = 80
 height = 1.10
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e195")
+model_scene = ExtResource("e220")
 model_scale = 0.6
 attack_damage = 7
 level = 2
@@ -59593,14 +59632,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Spikeball1" type="CharacterBody3D" parent="World/Downtown"]
 position = Vector3(18.00, 0.05, 4.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Spikeball"
 max_hp = 110
 height = 2.45
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e196")
+model_scene = ExtResource("e221")
 model_scale = 0.6
 attack_damage = 8
 level = 2
@@ -59612,14 +59651,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="ShadowNinja1" type="CharacterBody3D" parent="World/Downtown"]
 position = Vector3(-18.00, 0.05, -4.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Shadow Ninja"
 max_hp = 90
 height = 1.67
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e197")
+model_scene = ExtResource("e222")
 model_scale = 0.6
 attack_damage = 8
 level = 2
@@ -59631,14 +59670,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="StreetWizard1" type="CharacterBody3D" parent="World/Downtown"]
 position = Vector3(4.00, 0.05, 18.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Street Wizard"
 max_hp = 120
 height = 1.56
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e198")
+model_scene = ExtResource("e223")
 model_scale = 0.6
 attack_damage = 9
 level = 2
@@ -59650,14 +59689,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Pinkle1" type="CharacterBody3D" parent="World/Downtown"]
 position = Vector3(-4.00, 0.05, -18.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Pinkle"
 max_hp = 60
 height = 1.16
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e199")
+model_scene = ExtResource("e224")
 model_scale = 0.6
 attack_damage = 6
 level = 2
@@ -59669,14 +59708,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="AlleyOrc1" type="CharacterBody3D" parent="World/Downtown"]
 position = Vector3(18.00, 0.05, 30.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Alley Orc"
 max_hp = 140
 height = 1.40
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e200")
+model_scene = ExtResource("e225")
 model_scale = 0.6
 attack_damage = 10
 level = 2
@@ -59688,14 +59727,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Coo1" type="CharacterBody3D" parent="World/Downtown"]
 position = Vector3(-30.00, 0.05, 18.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Coo"
 max_hp = 50
 height = 1.08
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e201")
+model_scene = ExtResource("e226")
 model_scale = 0.6
 attack_damage = 6
 level = 2
@@ -59707,14 +59746,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SpaceBlob1" type="CharacterBody3D" parent="World/Downtown"]
 position = Vector3(30.00, 0.05, -18.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Space Blob"
 max_hp = 100
 height = 1.96
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e202")
+model_scene = ExtResource("e227")
 model_scale = 0.6
 attack_damage = 8
 level = 2
@@ -59726,14 +59765,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Clucky1" type="CharacterBody3D" parent="World/Village"]
 position = Vector3(-122.00, 0.05, -22.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Clucky"
 max_hp = 40
 height = 1.05
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e203")
+model_scene = ExtResource("e228")
 model_scale = 0.45
 attack_damage = 6
 aggressive = false
@@ -59745,14 +59784,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Bok1" type="CharacterBody3D" parent="World/Village"]
 position = Vector3(-120.00, 0.05, -13.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Bok"
 max_hp = 40
 height = 1.05
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e203")
+model_scene = ExtResource("e228")
 model_scale = 0.45
 attack_damage = 6
 aggressive = false
@@ -59764,14 +59803,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Whiskers1" type="CharacterBody3D" parent="World/Village"]
 position = Vector3(-125.00, 0.05, -10.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Whiskers"
 max_hp = 60
 height = 0.96
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e204")
+model_scene = ExtResource("e229")
 model_scale = 0.5
 attack_damage = 6
 aggressive = false
@@ -59783,14 +59822,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Barkley1" type="CharacterBody3D" parent="World/Village"]
 position = Vector3(-113.00, 0.05, -22.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Barkley"
 max_hp = 70
 height = 1.00
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e205")
+model_scene = ExtResource("e230")
 model_scale = 0.55
 attack_damage = 7
 aggressive = false
@@ -59802,14 +59841,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Mushnub1" type="CharacterBody3D" parent="World/Village"]
 position = Vector3(-132.00, 0.05, -26.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Mushnub"
 max_hp = 90
 height = 1.62
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e206")
+model_scene = ExtResource("e231")
 model_scale = 0.5
 attack_damage = 8
 aggressive = false
@@ -59821,14 +59860,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Bunbun1" type="CharacterBody3D" parent="World/Village"]
 position = Vector3(-112.00, 0.05, -8.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Bunbun"
 max_hp = 80
 height = 1.72
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e207")
+model_scene = ExtResource("e232")
 model_scale = 0.5
 attack_damage = 7
 aggressive = false
@@ -59840,14 +59879,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="ElderMushnub1" type="CharacterBody3D" parent="World/Village"]
 position = Vector3(-134.00, 0.05, -14.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Elder Mushnub"
 max_hp = 150
 height = 2.39
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e208")
+model_scene = ExtResource("e233")
 model_scale = 0.55
 attack_damage = 10
 aggressive = false
@@ -59859,14 +59898,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TrainingDummy1" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-26.00, 0.05, -123.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Training Dummy"
 max_hp = 120
 height = 1.90
 radius = 0.40
 wander_radius = 0
 move_speed = 2.0
-model_scene = ExtResource("e209")
+model_scene = ExtResource("e208")
 model_scale = 1.0
 attack_damage = 9
 aggressive = false
@@ -59879,14 +59918,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TrainingDummy2" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-22.00, 0.05, -123.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Training Dummy"
 max_hp = 120
 height = 1.90
 radius = 0.40
 wander_radius = 0
 move_speed = 2.0
-model_scene = ExtResource("e209")
+model_scene = ExtResource("e208")
 model_scale = 1.0
 attack_damage = 9
 aggressive = false
@@ -59899,14 +59938,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TrainingDummy3" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-18.00, 0.05, -123.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Training Dummy"
 max_hp = 120
 height = 1.90
 radius = 0.40
 wander_radius = 0
 move_speed = 2.0
-model_scene = ExtResource("e209")
+model_scene = ExtResource("e208")
 model_scale = 1.0
 attack_damage = 9
 aggressive = false
@@ -59919,14 +59958,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TrainingDummy4" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-14.00, 0.05, -123.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Training Dummy"
 max_hp = 120
 height = 1.90
 radius = 0.40
 wander_radius = 0
 move_speed = 2.0
-model_scene = ExtResource("e209")
+model_scene = ExtResource("e208")
 model_scale = 1.0
 attack_damage = 9
 aggressive = false
@@ -59939,14 +59978,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TrainingDummy5" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-10.00, 0.05, -123.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Training Dummy"
 max_hp = 120
 height = 1.90
 radius = 0.40
 wander_radius = 0
 move_speed = 2.0
-model_scene = ExtResource("e209")
+model_scene = ExtResource("e208")
 model_scale = 1.0
 attack_damage = 9
 aggressive = false
@@ -59959,14 +59998,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TrainingDummy6" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-26.00, 0.05, -118.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Training Dummy"
 max_hp = 120
 height = 1.90
 radius = 0.40
 wander_radius = 0
 move_speed = 2.0
-model_scene = ExtResource("e209")
+model_scene = ExtResource("e208")
 model_scale = 1.0
 attack_damage = 9
 aggressive = false
@@ -59979,14 +60018,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TrainingDummy7" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-22.00, 0.05, -118.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Training Dummy"
 max_hp = 120
 height = 1.90
 radius = 0.40
 wander_radius = 0
 move_speed = 2.0
-model_scene = ExtResource("e209")
+model_scene = ExtResource("e208")
 model_scale = 1.0
 attack_damage = 9
 aggressive = false
@@ -59999,14 +60038,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TrainingDummy8" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-18.00, 0.05, -118.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Training Dummy"
 max_hp = 120
 height = 1.90
 radius = 0.40
 wander_radius = 0
 move_speed = 2.0
-model_scene = ExtResource("e209")
+model_scene = ExtResource("e208")
 model_scale = 1.0
 attack_damage = 9
 aggressive = false
@@ -60019,14 +60058,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TrainingDummy9" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-14.00, 0.05, -118.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Training Dummy"
 max_hp = 120
 height = 1.90
 radius = 0.40
 wander_radius = 0
 move_speed = 2.0
-model_scene = ExtResource("e209")
+model_scene = ExtResource("e208")
 model_scale = 1.0
 attack_damage = 9
 aggressive = false
@@ -60039,14 +60078,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TrainingDummy10" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-10.00, 0.05, -118.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Training Dummy"
 max_hp = 120
 height = 1.90
 radius = 0.40
 wander_radius = 0
 move_speed = 2.0
-model_scene = ExtResource("e209")
+model_scene = ExtResource("e208")
 model_scale = 1.0
 attack_damage = 9
 aggressive = false
@@ -60059,14 +60098,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SparringOrc1" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-13.00, 0.05, -110.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Sparring Orc"
 max_hp = 250
 height = 1.92
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e210")
+model_scene = ExtResource("e234")
 model_scale = 0.6
 attack_damage = 14
 aggressive = false
@@ -60079,14 +60118,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="NinjaSensei1" type="CharacterBody3D" parent="World/Training"]
 position = Vector3(-23.00, 0.05, -110.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Ninja Sensei"
 max_hp = 220
 height = 1.80
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e211")
+model_scene = ExtResource("e235")
 model_scale = 0.6
 attack_damage = 13
 aggressive = false
@@ -60099,14 +60138,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Emberwing1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(118.00, 0.05, 10.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Emberwing"
 max_hp = 140
 height = 1.88
 radius = 0.50
 wander_radius = 7
 move_speed = 2.2
-model_scene = ExtResource("e212")
+model_scene = ExtResource("e236")
 model_scale = 0.6
 attack_damage = 10
 level = 4
@@ -60118,14 +60157,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Buzzbee1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(131.00, 0.05, 8.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Buzzbee"
 max_hp = 90
 height = 1.69
 radius = 0.50
 wander_radius = 7
 move_speed = 2.2
-model_scene = ExtResource("e213")
+model_scene = ExtResource("e237")
 model_scale = 0.55
 attack_damage = 8
 level = 4
@@ -60137,14 +60176,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Pebbling1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(134.00, 0.05, 24.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Pebbling"
 max_hp = 120
 height = 1.82
 radius = 0.50
 wander_radius = 7
 move_speed = 2.2
-model_scene = ExtResource("e214")
+model_scene = ExtResource("e238")
 model_scale = 0.6
 attack_damage = 9
 level = 4
@@ -60156,14 +60195,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Wisp1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(116.00, 0.05, 28.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Wisp"
 max_hp = 80
 height = 1.86
 radius = 0.50
 wander_radius = 7
 move_speed = 2.2
-model_scene = ExtResource("e215")
+model_scene = ExtResource("e239")
 model_scale = 0.55
 attack_damage = 7
 level = 4
@@ -60175,14 +60214,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Squidle1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(124.00, 0.05, 32.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Squidle"
 max_hp = 90
 height = 1.64
 radius = 0.50
 wander_radius = 7
 move_speed = 2.2
-model_scene = ExtResource("e216")
+model_scene = ExtResource("e240")
 model_scale = 0.55
 attack_damage = 8
 level = 4
@@ -60194,14 +60233,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Hywirl1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(138.00, 0.05, 16.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Hywirl"
 max_hp = 100
 height = 1.52
 radius = 0.50
 wander_radius = 7
 move_speed = 2.2
-model_scene = ExtResource("e217")
+model_scene = ExtResource("e241")
 model_scale = 0.55
 attack_damage = 8
 level = 4
@@ -60213,14 +60252,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Yeti1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(112.00, 0.05, 16.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Yeti"
 max_hp = 180
 height = 1.83
 radius = 0.50
 wander_radius = 7
 move_speed = 2.2
-model_scene = ExtResource("e218")
+model_scene = ExtResource("e242")
 model_scale = 0.65
 attack_damage = 11
 level = 4
@@ -60232,14 +60271,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Dino1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(128.00, 0.05, 2.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Dino"
 max_hp = 170
 height = 2.09
 radius = 0.50
 wander_radius = 7
 move_speed = 2.2
-model_scene = ExtResource("e219")
+model_scene = ExtResource("e243")
 model_scale = 0.65
 attack_damage = 11
 level = 4
@@ -60251,14 +60290,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Hopper1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(120.00, 0.05, 34.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Hopper"
 max_hp = 110
 height = 1.61
 radius = 0.50
 wander_radius = 7
 move_speed = 2.2
-model_scene = ExtResource("e220")
+model_scene = ExtResource("e244")
 model_scale = 0.6
 attack_damage = 8
 level = 4
@@ -60270,14 +60309,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Cactoro1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(139.00, 0.05, 30.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Cactoro"
 max_hp = 130
 height = 2.37
 radius = 0.50
 wander_radius = 7
 move_speed = 2.2
-model_scene = ExtResource("e221")
+model_scene = ExtResource("e245")
 model_scale = 0.6
 attack_damage = 9
 level = 4
@@ -60289,14 +60328,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="MUSHROOMKING1" type="CharacterBody3D" parent="World/Grove"]
 position = Vector3(126.00, 0.05, 18.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "MUSHROOM KING"
 max_hp = 600
 height = 3.60
 radius = 1.00
 wander_radius = 3
 move_speed = 1.2
-model_scene = ExtResource("e222")
+model_scene = ExtResource("e246")
 model_scale = 1.0
 is_boss = true
 respawn_time = 8.0
@@ -60314,14 +60353,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SpecimenX-11" type="CharacterBody3D" parent="World/Lab"]
 position = Vector3(14.00, 0.05, 120.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Specimen X-1"
 max_hp = 150
 height = 2.13
 radius = 0.50
 wander_radius = 3
 move_speed = 2.0
-model_scene = ExtResource("e223")
+model_scene = ExtResource("e247")
 model_scale = 0.6
 attack_damage = 10
 level = 5
@@ -60333,14 +60372,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SpecimenX-21" type="CharacterBody3D" parent="World/Lab"]
 position = Vector3(22.00, 0.05, 121.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Specimen X-2"
 max_hp = 100
 height = 1.96
 radius = 0.50
 wander_radius = 3
 move_speed = 2.0
-model_scene = ExtResource("e202")
+model_scene = ExtResource("e227")
 model_scale = 0.6
 attack_damage = 8
 level = 5
@@ -60352,14 +60391,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="LabEscapee1" type="CharacterBody3D" parent="World/Lab"]
 position = Vector3(18.00, 0.05, 110.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Lab Escapee"
 max_hp = 160
 height = 1.70
 radius = 0.50
 wander_radius = 6
 move_speed = 2.0
-model_scene = ExtResource("e224")
+model_scene = ExtResource("e248")
 model_scale = 0.6
 attack_damage = 10
 level = 5
@@ -60371,14 +60410,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Glub1" type="CharacterBody3D" parent="World/Lab"]
 position = Vector3(24.00, 0.05, 108.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Glub"
 max_hp = 90
 height = 2.05
 radius = 0.50
 wander_radius = 6
 move_speed = 2.0
-model_scene = ExtResource("e225")
+model_scene = ExtResource("e249")
 model_scale = 0.55
 attack_damage = 8
 level = 5
@@ -60390,14 +60429,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="RuinMonkey1" type="CharacterBody3D" parent="World/Ruins"]
 position = Vector3(-98.00, 0.05, -88.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Ruin Monkey"
 max_hp = 130
 height = 1.79
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e226")
+model_scene = ExtResource("e250")
 model_scale = 0.6
 attack_damage = 9
 level = 5
@@ -60409,14 +60448,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TribalChief1" type="CharacterBody3D" parent="World/Ruins"]
 position = Vector3(-85.00, 0.05, -97.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Tribal Chief"
 max_hp = 170
 height = 2.56
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e227")
+model_scene = ExtResource("e251")
 model_scale = 0.65
 attack_damage = 11
 level = 5
@@ -60428,14 +60467,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SkullOrc1" type="CharacterBody3D" parent="World/Ruins"]
 position = Vector3(-89.00, 0.05, -83.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Skull Orc"
 max_hp = 190
 height = 2.02
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e228")
+model_scene = ExtResource("e252")
 model_scale = 0.62
 attack_damage = 12
 level = 5
@@ -60447,14 +60486,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="BoneWisp1" type="CharacterBody3D" parent="World/Ruins"]
 position = Vector3(-101.00, 0.05, -99.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Bone Wisp"
 max_hp = 110
 height = 1.86
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e229")
+model_scene = ExtResource("e253")
 model_scale = 0.55
 attack_damage = 8
 level = 5
@@ -60466,14 +60505,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="MaskImp1" type="CharacterBody3D" parent="World/Ruins"]
 position = Vector3(-82.00, 0.05, -88.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Mask Imp"
 max_hp = 100
 height = 2.44
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e230")
+model_scene = ExtResource("e254")
 model_scale = 0.55
 attack_damage = 8
 level = 5
@@ -60485,14 +60524,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Alpaking1" type="CharacterBody3D" parent="World/Bazaar"]
 position = Vector3(89.00, 0.05, -87.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Alpaking"
 max_hp = 90
 height = 1.82
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e231")
+model_scene = ExtResource("e255")
 model_scale = 0.55
 attack_damage = 8
 aggressive = false
@@ -60505,14 +60544,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="AlpacaTycoon1" type="CharacterBody3D" parent="World/Bazaar"]
 position = Vector3(96.00, 0.05, -85.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Alpaca Tycoon"
 max_hp = 160
 height = 2.24
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e232")
+model_scene = ExtResource("e256")
 model_scale = 0.6
 attack_damage = 10
 aggressive = false
@@ -60525,14 +60564,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="QueenArmabee1" type="CharacterBody3D" parent="World/Bazaar"]
 position = Vector3(92.00, 0.05, -95.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Queen Armabee"
 max_hp = 150
 height = 1.77
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e233")
+model_scene = ExtResource("e257")
 model_scale = 0.6
 attack_damage = 10
 aggressive = false
@@ -60545,14 +60584,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="ScrapGolem1" type="CharacterBody3D" parent="World/Bazaar"]
 position = Vector3(88.00, 0.05, -93.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Scrap Golem"
 max_hp = 200
 height = 2.48
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e234")
+model_scene = ExtResource("e258")
 model_scale = 0.65
 attack_damage = 12
 aggressive = false
@@ -60565,14 +60604,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="NeonBirb1" type="CharacterBody3D" parent="World/Bazaar"]
 position = Vector3(94.00, 0.05, -81.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Neon Birb"
 max_hp = 80
 height = 1.83
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e235")
+model_scene = ExtResource("e259")
 model_scale = 0.55
 attack_damage = 7
 aggressive = false
@@ -60585,14 +60624,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Sparrowbit1" type="CharacterBody3D" parent="World/Quarter"]
 position = Vector3(-96.00, 0.05, 90.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Sparrowbit"
 max_hp = 50
 height = 1.29
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e236")
+model_scene = ExtResource("e260")
 model_scale = 0.5
 attack_damage = 6
 aggressive = false
@@ -60605,14 +60644,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Puddlefin1" type="CharacterBody3D" parent="World/Quarter"]
 position = Vector3(-85.00, 0.05, 101.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Puddlefin"
 max_hp = 60
 height = 1.37
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e237")
+model_scene = ExtResource("e261")
 model_scale = 0.5
 attack_damage = 6
 aggressive = false
@@ -60625,14 +60664,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="HedgeWizard1" type="CharacterBody3D" parent="World/Quarter"]
 position = Vector3(-93.00, 0.05, 102.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Hedge Wizard"
 max_hp = 110
 height = 1.43
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e198")
+model_scene = ExtResource("e223")
 model_scale = 0.55
 attack_damage = 8
 aggressive = false
@@ -60645,14 +60684,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Snowball1" type="CharacterBody3D" parent="World/Quarter"]
 position = Vector3(-100.00, 0.05, 84.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Snowball"
 max_hp = 90
 height = 1.33
 radius = 0.50
 wander_radius = 7
 move_speed = 2.0
-model_scene = ExtResource("e238")
+model_scene = ExtResource("e262")
 model_scale = 0.55
 attack_damage = 8
 aggressive = false
@@ -60665,14 +60704,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Glubzilla1" type="CharacterBody3D" parent="World/Skyport"]
 position = Vector3(86.00, 0.05, 100.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Glubzilla"
 max_hp = 170
 height = 2.75
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e239")
+model_scene = ExtResource("e263")
 model_scale = 0.65
 attack_damage = 11
 level = 6
@@ -60684,14 +60723,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="HangarDemon1" type="CharacterBody3D" parent="World/Skyport"]
 position = Vector3(102.00, 0.05, 102.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Hangar Demon"
 max_hp = 200
 height = 2.02
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e240")
+model_scene = ExtResource("e264")
 model_scale = 0.65
 attack_damage = 12
 level = 6
@@ -60703,14 +60742,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Imp1" type="CharacterBody3D" parent="World/Skyport"]
 position = Vector3(84.00, 0.05, 88.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Imp"
 max_hp = 110
 height = 1.55
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e241")
+model_scene = ExtResource("e265")
 model_scale = 0.55
 attack_damage = 8
 level = 6
@@ -60722,14 +60761,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="RotorFish1" type="CharacterBody3D" parent="World/Skyport"]
 position = Vector3(100.00, 0.05, 90.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Rotor Fish"
 max_hp = 120
 height = 2.25
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e242")
+model_scene = ExtResource("e266")
 model_scale = 0.6
 attack_damage = 9
 level = 6
@@ -60741,14 +60780,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SKYWYRM1" type="CharacterBody3D" parent="World/Skyport"]
 position = Vector3(94.00, 0.05, 94.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "SKY WYRM"
 max_hp = 520
 height = 3.47
 radius = 1.10
 wander_radius = 3
 move_speed = 1.6
-model_scene = ExtResource("e243")
+model_scene = ExtResource("e267")
 model_scale = 1.1
 is_boss = true
 respawn_time = 8.0
@@ -60766,14 +60805,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Pebbling2" type="CharacterBody3D" parent="World/Quarry"]
 position = Vector3(-66.00, 0.05, 17.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Pebbling"
 max_hp = 120
 height = 1.82
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e214")
+model_scene = ExtResource("e238")
 model_scale = 0.6
 attack_damage = 9
 aggressive = false
@@ -60786,14 +60825,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Rockpup1" type="CharacterBody3D" parent="World/Quarry"]
 position = Vector3(-98.00, 0.05, 21.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Rockpup"
 max_hp = 70
 height = 1.00
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e205")
+model_scene = ExtResource("e230")
 model_scale = 0.55
 attack_damage = 7
 aggressive = false
@@ -60806,14 +60845,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="NightNinja1" type="CharacterBody3D" parent="World/Uptown"]
 position = Vector3(4.00, 0.05, -203.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Night Ninja"
 max_hp = 230
 height = 1.95
 radius = 0.50
 wander_radius = 6
 move_speed = 2.4
-model_scene = ExtResource("e211")
+model_scene = ExtResource("e235")
 model_scale = 0.65
 attack_damage = 13
 level = 7
@@ -60825,14 +60864,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="BoulevardBirb1" type="CharacterBody3D" parent="World/Uptown"]
 position = Vector3(28.00, 0.05, -207.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Boulevard Birb"
 max_hp = 160
 height = 1.99
 radius = 0.50
 wander_radius = 6
 move_speed = 2.4
-model_scene = ExtResource("e235")
+model_scene = ExtResource("e259")
 model_scale = 0.6
 attack_damage = 10
 level = 7
@@ -60844,14 +60883,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="GrandWizard1" type="CharacterBody3D" parent="World/Uptown"]
 position = Vector3(50.00, 0.05, -203.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Grand Wizard"
 max_hp = 240
 height = 1.82
 radius = 0.50
 wander_radius = 6
 move_speed = 2.4
-model_scene = ExtResource("e198")
+model_scene = ExtResource("e223")
 model_scale = 0.7
 attack_damage = 14
 level = 7
@@ -60863,14 +60902,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="GutterDemon1" type="CharacterBody3D" parent="World/Uptown"]
 position = Vector3(68.00, 0.05, -207.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Gutter Demon"
 max_hp = 260
 height = 1.84
 radius = 0.50
 wander_radius = 6
 move_speed = 2.4
-model_scene = ExtResource("e224")
+model_scene = ExtResource("e248")
 model_scale = 0.65
 attack_damage = 14
 level = 7
@@ -60882,14 +60921,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="PenthouseAlpaca1" type="CharacterBody3D" parent="World/Uptown"]
 position = Vector3(86.00, 0.05, -203.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Penthouse Alpaca"
 max_hp = 220
 height = 2.43
 radius = 0.50
 wander_radius = 6
 move_speed = 2.4
-model_scene = ExtResource("e232")
+model_scene = ExtResource("e256")
 model_scale = 0.65
 attack_damage = 13
 level = 7
@@ -60901,14 +60940,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="LanternGhost1" type="CharacterBody3D" parent="World/Hollow"]
 position = Vector3(-204.00, 0.05, -117.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Lantern Ghost"
 max_hp = 150
 height = 2.03
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e215")
+model_scene = ExtResource("e239")
 model_scale = 0.6
 attack_damage = 10
 level = 5
@@ -60920,14 +60959,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="GraveOrc1" type="CharacterBody3D" parent="World/Hollow"]
 position = Vector3(-217.00, 0.05, -118.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Grave Orc"
 max_hp = 210
 height = 2.02
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e228")
+model_scene = ExtResource("e252")
 model_scale = 0.62
 attack_damage = 12
 level = 5
@@ -60939,14 +60978,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="HollowShaman1" type="CharacterBody3D" parent="World/Hollow"]
 position = Vector3(-207.00, 0.05, -133.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Hollow Shaman"
 max_hp = 200
 height = 2.56
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e227")
+model_scene = ExtResource("e251")
 model_scale = 0.65
 attack_damage = 12
 level = 5
@@ -60958,14 +60997,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Mothling1" type="CharacterBody3D" parent="World/Hollow"]
 position = Vector3(-222.00, 0.05, -130.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Mothling"
 max_hp = 130
 height = 1.52
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e217")
+model_scene = ExtResource("e241")
 model_scale = 0.55
 attack_damage = 9
 level = 5
@@ -60977,14 +61016,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="OldMushnub1" type="CharacterBody3D" parent="World/Hollow"]
 position = Vector3(-197.00, 0.05, -128.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Old Mushnub"
 max_hp = 190
 height = 2.61
 radius = 0.50
 wander_radius = 6
 move_speed = 2.3
-model_scene = ExtResource("e208")
+model_scene = ExtResource("e233")
 model_scale = 0.6
 attack_damage = 12
 level = 5
@@ -60996,14 +61035,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="ReedFrog1" type="CharacterBody3D" parent="World/Lake"]
 position = Vector3(-165.00, 0.05, 68.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Reed Frog"
 max_hp = 120
 height = 1.61
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e220")
+model_scene = ExtResource("e244")
 model_scale = 0.6
 attack_damage = 9
 aggressive = false
@@ -61016,14 +61055,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Lakefin1" type="CharacterBody3D" parent="World/Lake"]
 position = Vector3(-235.00, 0.05, 46.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Lakefin"
 max_hp = 90
 height = 1.65
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e237")
+model_scene = ExtResource("e261")
 model_scale = 0.6
 attack_damage = 8
 aggressive = false
@@ -61036,14 +61075,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="ShoreBunny1" type="CharacterBody3D" parent="World/Lake"]
 position = Vector3(-179.00, 0.05, 46.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Shore Bunny"
 max_hp = 100
 height = 1.72
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e207")
+model_scene = ExtResource("e232")
 model_scale = 0.5
 attack_damage = 8
 aggressive = false
@@ -61056,14 +61095,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="DrizzleGlub1" type="CharacterBody3D" parent="World/Lake"]
 position = Vector3(-209.00, 0.05, 42.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Drizzle Glub"
 max_hp = 110
 height = 2.05
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e225")
+model_scene = ExtResource("e249")
 model_scale = 0.55
 attack_damage = 8
 aggressive = false
@@ -61076,14 +61115,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Cragling1" type="CharacterBody3D" parent="World/Stonefields"]
 position = Vector3(-50.00, 0.05, 198.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Cragling"
 max_hp = 230
 height = 2.48
 radius = 0.50
 wander_radius = 5
 move_speed = 2.3
-model_scene = ExtResource("e234")
+model_scene = ExtResource("e258")
 model_scale = 0.65
 attack_damage = 13
 level = 6
@@ -61095,14 +61134,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="RubbleDino1" type="CharacterBody3D" parent="World/Stonefields"]
 position = Vector3(-21.00, 0.05, 199.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Rubble Dino"
 max_hp = 210
 height = 2.09
 radius = 0.50
 wander_radius = 5
 move_speed = 2.3
-model_scene = ExtResource("e219")
+model_scene = ExtResource("e243")
 model_scale = 0.65
 attack_damage = 12
 level = 6
@@ -61114,14 +61153,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="DustCactoro1" type="CharacterBody3D" parent="World/Stonefields"]
 position = Vector3(-13.00, 0.05, 216.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Dust Cactoro"
 max_hp = 180
 height = 2.37
 radius = 0.50
 wander_radius = 5
 move_speed = 2.3
-model_scene = ExtResource("e221")
+model_scene = ExtResource("e245")
 model_scale = 0.6
 attack_damage = 11
 level = 6
@@ -61133,14 +61172,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="QuarryYeti1" type="CharacterBody3D" parent="World/Stonefields"]
 position = Vector3(-58.00, 0.05, 218.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Quarry Yeti"
 max_hp = 240
 height = 1.83
 radius = 0.50
 wander_radius = 5
 move_speed = 2.3
-model_scene = ExtResource("e218")
+model_scene = ExtResource("e242")
 model_scale = 0.65
 attack_damage = 14
 level = 6
@@ -61152,14 +61191,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="CoreDemon1" type="CharacterBody3D" parent="World/Reactor"]
 position = Vector3(220.00, 0.05, 115.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Core Demon"
 max_hp = 290
 height = 2.17
 radius = 0.50
 wander_radius = 5
 move_speed = 2.5
-model_scene = ExtResource("e240")
+model_scene = ExtResource("e264")
 model_scale = 0.7
 attack_damage = 16
 level = 8
@@ -61171,14 +61210,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="VoltSquidle1" type="CharacterBody3D" parent="World/Reactor"]
 position = Vector3(203.00, 0.05, 114.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Volt Squidle"
 max_hp = 200
 height = 1.94
 radius = 0.50
 wander_radius = 5
 move_speed = 2.5
-model_scene = ExtResource("e216")
+model_scene = ExtResource("e240")
 model_scale = 0.65
 attack_damage = 12
 level = 8
@@ -61190,14 +61229,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="MeltdownOrc1" type="CharacterBody3D" parent="World/Reactor"]
 position = Vector3(215.00, 0.05, 102.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Meltdown Orc"
 max_hp = 270
 height = 2.17
 radius = 0.50
 wander_radius = 5
 move_speed = 2.5
-model_scene = ExtResource("e210")
+model_scene = ExtResource("e234")
 model_scale = 0.68
 attack_damage = 15
 level = 8
@@ -61209,14 +61248,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="IsotopeBlob1" type="CharacterBody3D" parent="World/Reactor"]
 position = Vector3(212.00, 0.05, 123.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Isotope Blob"
 max_hp = 220
 height = 3.07
 radius = 0.50
 wander_radius = 5
 move_speed = 2.5
-model_scene = ExtResource("e196")
+model_scene = ExtResource("e221")
 model_scale = 0.75
 attack_damage = 13
 level = 8
@@ -61228,14 +61267,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="DroneArmabee1" type="CharacterBody3D" parent="World/Reactor"]
 position = Vector3(198.00, 0.05, 103.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Drone Armabee"
 max_hp = 210
 height = 1.77
 radius = 0.50
 wander_radius = 5
 move_speed = 2.5
-model_scene = ExtResource("e233")
+model_scene = ExtResource("e257")
 model_scale = 0.6
 attack_damage = 12
 level = 8
@@ -61247,14 +61286,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="LakeGlub1" type="CharacterBody3D" parent="World/Nainital"]
 position = Vector3(-213.00, 0.05, -484.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Lake Glub"
 max_hp = 120
 height = 2.05
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e225")
+model_scene = ExtResource("e249")
 model_scale = 0.55
 attack_damage = 9
 aggressive = false
@@ -61267,14 +61306,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="MallRoadPigeon1" type="CharacterBody3D" parent="World/Nainital"]
 position = Vector3(-256.00, 0.05, -453.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Mall Road Pigeon"
 max_hp = 90
 height = 1.47
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e244")
+model_scene = ExtResource("e268")
 model_scale = 0.5
 attack_damage = 8
 aggressive = false
@@ -61287,14 +61326,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="NainaFox1" type="CharacterBody3D" parent="World/Nainital"]
 position = Vector3(-225.00, 0.05, -440.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Naina Fox"
 max_hp = 110
 height = 1.00
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e205")
+model_scene = ExtResource("e230")
 model_scale = 0.55
 attack_damage = 8
 aggressive = false
@@ -61307,14 +61346,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="ReedGlub1" type="CharacterBody3D" parent="World/Bhimtal"]
 position = Vector3(121.00, 0.05, -361.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Reed Glub"
 max_hp = 150
 height = 2.33
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e239")
+model_scene = ExtResource("e263")
 model_scale = 0.55
 attack_damage = 10
 aggressive = false
@@ -61327,14 +61366,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="BhimtalBunny1" type="CharacterBody3D" parent="World/Bhimtal"]
 position = Vector3(69.00, 0.05, -363.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Bhimtal Bunny"
 max_hp = 110
 height = 1.72
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e207")
+model_scene = ExtResource("e232")
 model_scale = 0.5
 attack_damage = 8
 aggressive = false
@@ -61347,14 +61386,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="HillAlpaking1" type="CharacterBody3D" parent="World/Bhimtal"]
 position = Vector3(81.00, 0.05, -398.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Hill Alpaking"
 max_hp = 130
 height = 1.98
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e231")
+model_scene = ExtResource("e255")
 model_scale = 0.6
 attack_damage = 9
 aggressive = false
@@ -61367,14 +61406,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="OreGoleling1" type="CharacterBody3D" parent="World/Kaladhungi"]
 position = Vector3(-359.00, 0.05, -94.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Ore Goleling"
 max_hp = 160
 height = 1.82
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e214")
+model_scene = ExtResource("e238")
 model_scale = 0.6
 attack_damage = 10
 aggressive = false
@@ -61387,14 +61426,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SmithOrc1" type="CharacterBody3D" parent="World/Kaladhungi"]
 position = Vector3(-331.00, 0.05, -106.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Smith Orc"
 max_hp = 170
 height = 1.40
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e200")
+model_scene = ExtResource("e225")
 model_scale = 0.6
 attack_damage = 11
 aggressive = false
@@ -61407,14 +61446,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SalCat1" type="CharacterBody3D" parent="World/Kaladhungi"]
 position = Vector3(-337.00, 0.05, -86.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Sal Cat"
 max_hp = 90
 height = 0.96
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e204")
+model_scene = ExtResource("e229")
 model_scale = 0.5
 attack_damage = 8
 aggressive = false
@@ -61427,14 +61466,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="DairyAlpaking1" type="CharacterBody3D" parent="World/Motahaldu/Farm"]
 position = Vector3(-76.00, 0.05, 307.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Dairy Alpaking"
 max_hp = 110
 height = 1.98
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e231")
+model_scene = ExtResource("e255")
 model_scale = 0.6
 attack_damage = 8
 aggressive = false
@@ -61447,14 +61486,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="FarmClucky1" type="CharacterBody3D" parent="World/Motahaldu/Farm"]
 position = Vector3(-68.00, 0.05, 306.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Farm Clucky"
 max_hp = 45
 height = 0.98
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e203")
+model_scene = ExtResource("e228")
 model_scale = 0.42
 attack_damage = 6
 aggressive = false
@@ -61467,14 +61506,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="FarmBok1" type="CharacterBody3D" parent="World/Motahaldu/Farm"]
 position = Vector3(-66.00, 0.05, 310.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Farm Bok"
 max_hp = 45
 height = 0.98
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e203")
+model_scene = ExtResource("e228")
 model_scale = 0.42
 attack_damage = 6
 aggressive = false
@@ -61487,14 +61526,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Moti1" type="CharacterBody3D" parent="World/Motahaldu/Farm"]
 position = Vector3(-82.00, 0.05, 311.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Moti"
 max_hp = 90
 height = 1.00
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e205")
+model_scene = ExtResource("e230")
 model_scale = 0.55
 attack_damage = 8
 aggressive = false
@@ -61507,14 +61546,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="FieldArmabee1" type="CharacterBody3D" parent="World/Motahaldu/Farm"]
 position = Vector3(-61.00, 0.05, 309.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Field Armabee"
 max_hp = 80
 height = 1.54
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e213")
+model_scene = ExtResource("e237")
 model_scale = 0.5
 attack_damage = 7
 aggressive = false
@@ -61527,14 +61566,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="MillBlob1" type="CharacterBody3D" parent="World/Lalkuan"]
 position = Vector3(-45.00, 0.05, 451.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Mill Blob"
 max_hp = 150
 height = 1.10
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e195")
+model_scene = ExtResource("e220")
 model_scale = 0.6
 attack_damage = 10
 aggressive = false
@@ -61547,14 +61586,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="JunctionNinja1" type="CharacterBody3D" parent="World/Lalkuan"]
 position = Vector3(-33.00, 0.05, 481.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Junction Ninja"
 max_hp = 170
 height = 1.67
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e197")
+model_scene = ExtResource("e222")
 model_scale = 0.6
 attack_damage = 11
 aggressive = false
@@ -61567,14 +61606,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="PorterYeti1" type="CharacterBody3D" parent="World/Lalkuan"]
 position = Vector3(-37.00, 0.05, 419.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Porter Yeti"
 max_hp = 190
 height = 1.45
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e238")
+model_scene = ExtResource("e262")
 model_scale = 0.6
 attack_damage = 12
 aggressive = false
@@ -61587,14 +61626,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SeedMushnub1" type="CharacterBody3D" parent="World/Pantnagar"]
 position = Vector3(-204.00, 0.05, 510.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Seed Mushnub"
 max_hp = 130
 height = 1.62
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e206")
+model_scene = ExtResource("e231")
 model_scale = 0.5
 attack_damage = 9
 aggressive = false
@@ -61607,14 +61646,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="PaddyFrog1" type="CharacterBody3D" parent="World/Pantnagar"]
 position = Vector3(-248.00, 0.05, 516.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Paddy Frog"
 max_hp = 150
 height = 1.47
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e220")
+model_scene = ExtResource("e244")
 model_scale = 0.55
 attack_damage = 10
 aggressive = false
@@ -61627,14 +61666,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="RunwayBirb1" type="CharacterBody3D" parent="World/Pantnagar"]
 position = Vector3(-228.00, 0.05, 536.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Runway Birb"
 max_hp = 120
 height = 1.42
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e236")
+model_scene = ExtResource("e260")
 model_scale = 0.55
 attack_damage = 9
 aggressive = false
@@ -61647,14 +61686,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SalTribal1" type="CharacterBody3D" parent="World/Chorgalia"]
 position = Vector3(437.00, 0.05, 158.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Sal Tribal"
 max_hp = 200
 height = 2.66
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e230")
+model_scene = ExtResource("e254")
 model_scale = 0.6
 attack_damage = 12
 aggressive = false
@@ -61667,14 +61706,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TimberMushnub1" type="CharacterBody3D" parent="World/Chorgalia"]
 position = Vector3(457.00, 0.05, 140.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Timber Mushnub"
 max_hp = 190
 height = 2.39
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e208")
+model_scene = ExtResource("e233")
 model_scale = 0.55
 attack_damage = 12
 aggressive = false
@@ -61687,14 +61726,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="NandhaurHywirl1" type="CharacterBody3D" parent="World/Chorgalia"]
 position = Vector3(431.00, 0.05, 146.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Nandhaur Hywirl"
 max_hp = 180
 height = 1.52
 radius = 0.50
 wander_radius = 5
 move_speed = 2.0
-model_scene = ExtResource("e217")
+model_scene = ExtResource("e241")
 model_scale = 0.55
 attack_damage = 11
 aggressive = false
@@ -61707,14 +61746,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="RidgeYeti1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(-150.00, 22.84, -300.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Ridge Yeti"
 max_hp = 260
 height = 1.75
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e218")
+model_scene = ExtResource("e242")
 model_scale = 0.62
 attack_damage = 14
 level = 7
@@ -61726,14 +61765,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="OakHywirl1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(20.00, 14.65, -330.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Oak Hywirl"
 max_hp = 220
 height = 1.52
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e217")
+model_scene = ExtResource("e241")
 model_scale = 0.55
 attack_damage = 13
 level = 7
@@ -61745,14 +61784,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="RidgeDragon1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(250.00, 26.97, -380.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Ridge Dragon"
 max_hp = 340
 height = 2.04
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e212")
+model_scene = ExtResource("e236")
 model_scale = 0.65
 attack_damage = 18
 level = 7
@@ -61764,14 +61803,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="LimestoneGoleling1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(330.00, 21.21, -310.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Limestone Goleling"
 max_hp = 280
 height = 1.89
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e214")
+model_scene = ExtResource("e238")
 model_scale = 0.62
 attack_damage = 15
 level = 7
@@ -61783,14 +61822,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TandaTribal1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(-430.00, 0.05, 40.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Tanda Tribal"
 max_hp = 200
 height = 2.44
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e227")
+model_scene = ExtResource("e251")
 model_scale = 0.62
 attack_damage = 12
 level = 7
@@ -61802,14 +61841,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TandaMonkroose1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(-300.00, 0.05, 90.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Tanda Monkroose"
 max_hp = 190
 height = 1.79
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e226")
+model_scene = ExtResource("e250")
 model_scale = 0.6
 attack_damage = 12
 level = 7
@@ -61821,14 +61860,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="ForestMushnub1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(-286.00, 0.05, 250.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Forest Mushnub"
 max_hp = 150
 height = 1.78
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e206")
+model_scene = ExtResource("e231")
 model_scale = 0.55
 attack_damage = 10
 level = 7
@@ -61840,14 +61879,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="CaneCactoro1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(-180.00, 0.05, 400.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Cane Cactoro"
 max_hp = 170
 height = 1.97
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e245")
+model_scene = ExtResource("e269")
 model_scale = 0.55
 attack_damage = 11
 level = 7
@@ -61859,14 +61898,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="RiverbedDino1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(80.00, 0.05, 330.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Riverbed Dino"
 max_hp = 230
 height = 2.00
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e219")
+model_scene = ExtResource("e243")
 model_scale = 0.62
 attack_damage = 13
 level = 7
@@ -61878,14 +61917,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="PaddyGlub1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(95.00, 0.05, 500.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Paddy Glub"
 max_hp = 160
 height = 2.05
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e225")
+model_scene = ExtResource("e249")
 model_scale = 0.55
 attack_damage = 10
 level = 7
@@ -61897,14 +61936,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TeraiFrog1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(260.00, 0.05, 520.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Terai Frog"
 max_hp = 180
 height = 1.61
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e220")
+model_scene = ExtResource("e244")
 model_scale = 0.6
 attack_damage = 11
 level = 7
@@ -61916,14 +61955,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="TeraiSquidle1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(300.00, 0.05, 380.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Terai Squidle"
 max_hp = 190
 height = 1.64
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e216")
+model_scene = ExtResource("e240")
 model_scale = 0.55
 attack_damage = 12
 level = 7
@@ -61935,14 +61974,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Elephant-grassCactoro1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(470.00, 0.05, 330.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Elephant-grass Cactoro"
 max_hp = 230
 height = 2.37
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e221")
+model_scene = ExtResource("e245")
 model_scale = 0.6
 attack_damage = 13
 level = 7
@@ -61954,14 +61993,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Dry-riverPigeon1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(330.00, 0.05, 60.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Dry-river Pigeon"
 max_hp = 120
 height = 0.90
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e201")
+model_scene = ExtResource("e226")
 model_scale = 0.5
 attack_damage = 9
 level = 7
@@ -61973,14 +62012,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="NandhaurDemon1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(470.00, 11.97, 20.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Nandhaur Demon"
 max_hp = 300
 height = 1.69
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e241")
+model_scene = ExtResource("e265")
 model_scale = 0.6
 attack_damage = 16
 level = 7
@@ -61992,14 +62031,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="FoundryDemon1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(-470.00, 0.05, -280.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Foundry Demon"
 max_hp = 280
 height = 1.76
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e224")
+model_scene = ExtResource("e248")
 model_scale = 0.62
 attack_damage = 15
 level = 7
@@ -62011,14 +62050,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="SpringSquidle1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(-380.00, 0.05, 330.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Spring Squidle"
 max_hp = 190
 height = 1.64
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e216")
+model_scene = ExtResource("e240")
 model_scale = 0.55
 attack_damage = 12
 level = 7
@@ -62030,14 +62069,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="ReedAlpaking1" type="CharacterBody3D" parent="World/Wildlife"]
 position = Vector3(-450.00, 0.05, 420.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "Reed Alpaking"
 max_hp = 210
 height = 2.24
 radius = 0.50
 wander_radius = 8
 move_speed = 2.0
-model_scene = ExtResource("e232")
+model_scene = ExtResource("e256")
 model_scale = 0.6
 attack_damage = 12
 level = 7
@@ -62049,14 +62088,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="ALPHASKULLCRUSHER1" type="CharacterBody3D" parent="World/Ruins"]
 position = Vector3(-96.00, 0.05, -96.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "ALPHA SKULLCRUSHER"
 max_hp = 420
 height = 2.02
 radius = 0.50
 wander_radius = 4
 move_speed = 2.0
-model_scene = ExtResource("e228")
+model_scene = ExtResource("e252")
 model_scale = 0.62
 attack_damage = 21
 is_alpha = true
@@ -62070,14 +62109,14 @@ mesh = SubResource("capsule_mesh")
 
 [node name="ALPHAVOIDWALKER1" type="CharacterBody3D" parent="World/Lab"]
 position = Vector3(18.00, 0.05, 118.00)
-script = ExtResource("e194")
+script = ExtResource("e219")
 display_name = "ALPHA VOIDWALKER"
 max_hp = 380
 height = 2.13
 radius = 0.50
 wander_radius = 4
 move_speed = 2.2
-model_scene = ExtResource("e223")
+model_scene = ExtResource("e247")
 model_scale = 0.6
 attack_damage = 19
 is_alpha = true
@@ -62089,21 +62128,21 @@ mesh = SubResource("capsule_mesh")
 
 [node name="Collision" type="CollisionShape3D" parent="World/Lab/ALPHAVOIDWALKER1"]
 
-[node name="Player" parent="." instance=ExtResource("e246")]
+[node name="Player" parent="." instance=ExtResource("e270")]
 position = Vector3(0, 1.1, 0)
 
 [node name="Graphics" type="Node" parent="."]
-script = ExtResource("e257")
+script = ExtResource("e281")
 grass_material = SubResource("grass_mat")
 
 [node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
-script = ExtResource("e247")
+script = ExtResource("e271")
 player = NodePath("../Player")
 
 [node name="IntroCamera" type="Camera3D" parent="." node_paths=PackedStringArray("player", "hud")]
-script = ExtResource("e248")
+script = ExtResource("e272")
 player = NodePath("../Player")
 hud = NodePath("../HUD")
 
 [node name="Game" type="Node" parent="."]
-script = ExtResource("e249")
+script = ExtResource("e273")

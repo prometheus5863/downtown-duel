@@ -58,6 +58,7 @@ const ZONES := [
 	["Pantnagar", Vector2(-222, 506), 48.0],
 	["Chorgalia", Vector2(445, 150), 42.0],
 ]
+const UI_ := preload("res://scripts/ui_style.gd")
 const Minimap := preload("res://scripts/minimap.gd")
 const PartyPanel := preload("res://scripts/party_panel.gd")
 const Data := preload("res://scripts/data.gd")
@@ -65,7 +66,11 @@ const CharacterMenu := preload("res://scripts/character_menu.gd")
 const FancyBar := preload("res://scripts/fancy_bar.gd")
 const AbilityPill := preload("res://scripts/ability_pill.gd")
 const ControlsMenu := preload("res://scripts/controls_menu.gd")
+const AtlasMenu := preload("res://scripts/atlas_menu.gd")
 var character_menu: CanvasLayer
+var atlas: CanvasLayer                 ## atlas_menu.gd (M)
+var _news: VBoxContainer               ## what the world is up to, under the minimap
+var _world: Node
 var _drag_hint := 6.0                  # s the drag hint stays up
 
 
@@ -174,7 +179,7 @@ func _ready() -> void:
 	pp.player = player
 	pp.touch = touch != null
 	pp.offset_left = 16
-	pp.offset_top = 70
+	pp.offset_top = 94
 	root.add_child(pp)
 	_cinema_hide.append(pp)
 	var mm: Control = Minimap.new()
@@ -222,6 +227,19 @@ func _ready() -> void:
 	character_menu = CharacterMenu.new()
 	character_menu.player = player
 	add_child(character_menu)
+	atlas = AtlasMenu.new()
+	atlas.player = player
+	add_child(atlas)
+	_news = VBoxContainer.new()
+	_news.anchor_left = 1.0
+	_news.anchor_right = 1.0
+	_news.offset_left = -330
+	_news.offset_right = -16
+	_news.offset_top = 224
+	_news.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_news.add_theme_constant_override("separation", 4)
+	root.add_child(_news)
+	_cinema_hide.append(_news)
 	_prompt = _label("", 26)
 	_prompt.anchor_left = 0.0
 	_prompt.anchor_right = 1.0
@@ -244,7 +262,7 @@ func _ready() -> void:
 	root.add_child(_zone_l)
 
 	# --- Intro title (centre) ---
-	_title = _label("DOWNTOWN DUEL", 84)
+	_title = _label("HALDWANI\nWorlds of Karma", 76)
 	_title.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -259,7 +277,11 @@ func _process(delta: float) -> void:
 	for id in player.inventory:
 		if Data.table("treats").has(id):
 			treats += player.inventory[id]
-	_info.text = "Lv %d   XP %d / %d   Coins %d   Treats %d\nRoute: %s   (defeated %d · spared %d · friends %d)" % [
+	if _world == null:
+		_world = get_tree().get_first_node_in_group("world_state")
+		if _world:
+			_world.news_added.connect(_on_news)
+	_info.text = ("%s · %s\n" % [_world.sim.date(), _world.sim.AGES[int(_world.sim.s.age)]] if _world else "") + "Lv %d   XP %d / %d   Coins %d   Treats %d\nRoute: %s   (defeated %d · spared %d · friends %d)" % [
 		player.level, player.xp, player.xp_to_next(), player.coins, treats,
 		player.route_name(), r.defeated, r.spared, r.friends]
 	_bottom.visible = not menus.is_open
@@ -293,7 +315,7 @@ func _process(delta: float) -> void:
 	else:
 		var key := "TALK" if touch else "[F]"
 		_cross.visible = false
-		var verb := "Shop at" if near.has_method("open_shop") else "Open" if near.get("opened") != null \
+		var verb := "Look at" if near.has_method("family") else "Trade with" if near.has_method("open_market") else "Shop at" if near.has_method("open_shop") else "Open" if near.get("opened") != null \
 			else "Use" if near.has_method("open_ledger") else "Talk to"
 		_prompt.text = "%s  %s %s" % [key, verb, near.display_name]
 	# Target panel follows whatever the player is locked on to.
@@ -314,6 +336,32 @@ func _process(delta: float) -> void:
 		if _welcome_t <= 0.0:
 			_welcome_t = 0.0
 			controls.show_welcome()
+
+
+## World news as small cards. Quiet ones only from the town you're in; big ones from everywhere.
+func _on_news(n: Dictionary) -> void:
+	if not n.k in ["age", "world"] and n.town != "" and n.town != _world.town_at(player.global_position, 60.0):
+		return
+	if _news.get_child_count() > (1 if touch else 3):
+		return                                     # enough to read; the atlas keeps them all
+	var card := PanelContainer.new()
+	var col: Color = {"age": UI_.GOLD, "love": Color(1.0, 0.55, 0.75), "sad": Color(0.6, 0.65, 0.75), "story": UI_.TEAL}.get(n.k, Color(0.75, 0.8, 0.85))
+	var sb := UI_.card_box(col, n.k == "age")
+	sb.bg_color = Color(0.04, 0.05, 0.07, 0.72)
+	sb.set_content_margin_all(7)
+	card.add_theme_stylebox_override("panel", sb)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := UI_.label(n.t, 14)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 290
+	card.add_child(l)
+	_news.add_child(card)
+	card.modulate.a = 0.0
+	var tw := card.create_tween()
+	tw.tween_property(card, "modulate:a", 1.0, 0.3)
+	tw.tween_interval(7.0)
+	tw.tween_property(card, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(card.queue_free)
 
 
 func _on_hurt(amount: int) -> void:

@@ -265,6 +265,28 @@ func aim_point() -> Vector3:
 
 # ------------------------------------------------------------------ brain
 
+## This kind has changed over the generations (sim.gd species): stronger, faster, shyer or friendlier than it was.
+func apply_nature(S: Dictionary) -> void:
+	if friend or is_dummy() or _state in ["chase", "windup", "lunge", "recover", "talk"]:
+		return
+	if not has_meta("born_as"):
+		set_meta("born_as", [max_hp, attack_damage, move_speed, aggressive])
+	var b: Array = get_meta("born_as")
+	var full := hp == max_hp
+	max_hp = maxi(roundi(b[0] * float(S.might)), 1)
+	hp = max_hp if full else mini(hp, max_hp)
+	attack_damage = maxi(roundi(b[1] * float(S.might)), 1)
+	move_speed = b[2] * float(S.speed)
+	aggressive = b[3]
+	if not is_alpha and not spared:
+		aggressive = float(S.calm) < 0.75 or (b[3] and float(S.calm) < 1.35)
+	health_changed.emit(hp, max_hp)
+
+
+func _world() -> Node:
+	return get_tree().get_first_node_in_group("world_state")
+
+
 const SLEEP_AT := 105.0                 # m from the player: beyond this a creature is hidden and costs nothing
 var _nap := 0.0
 
@@ -647,6 +669,8 @@ func _die() -> void:
 			_player.reward(4, 1, "training")
 		else:
 			_player.reward(max_hp / 2, max_hp / 8 + randi() % 5, "defeated")
+			if _world():
+				_world().creature_deed("hunt", species)
 		_give_alpha_drop()
 	_alert.visible = false
 	if _ring:
@@ -770,6 +794,8 @@ func talk_end(result: String) -> void:
 			bond = mini(bond + BOND_SPARE, 100)
 			if _player:
 				_player.reward(int(max_hp * 0.4), 0, "spared")
+				if _world():
+					_world().creature_deed("spare", species)
 				_give_alpha_drop()
 		"friend":
 			if _player:
@@ -985,6 +1011,7 @@ func adopt(p: Node, rec: Dictionary = {}, origin := "") -> void:
 		_friend_tag.outline_size = 10
 		_friend_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_friend_tag.position.y = height + 0.45
+		_friend_tag.visibility_range_begin = 3.8
 		add_child(_friend_tag)
 	_refresh_tag()
 	health_changed.emit(hp, max_hp)
@@ -1024,6 +1051,8 @@ func gain_xp(amount: int) -> bool:
 		record["level"] = level
 		_refresh_tag()
 		health_changed.emit(hp, max_hp)
+		if Data.creature(species).has("evolves_to") and level >= int(Data.creature(species).evolves_at) and _player.has_method("evolve"):
+			_player.evolve.call_deferred(self)
 	return up
 
 

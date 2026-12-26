@@ -267,6 +267,8 @@ func _physics_process(delta: float) -> void:
 			use_tool()
 		if Input.is_action_just_pressed("place_block"):
 			place_block()
+		if Input.is_action_just_pressed("eat"):
+			eat()
 		if Input.is_action_just_pressed("interact"):
 			var n := nearest_interactable()
 			if n:
@@ -662,6 +664,9 @@ func remove_item(id: String, n := 1) -> bool:
 ## Returns "party" or "storage".
 func befriend(e: Node) -> String:
 	route.friends += 1
+	var w := get_tree().get_first_node_in_group("world_state")
+	if w:
+		w.creature_deed("friend", String(e.species))
 	e.adopt(self, {}, String(get_parent().get_path_to(e)))
 	var where := "party"
 	if party.size() < MAX_PARTY:
@@ -673,6 +678,54 @@ func befriend(e: Node) -> String:
 	progress_changed.emit()
 	party_changed.emit()
 	return where
+
+
+## A companion grows into its next form (creatures.json evolves_to), keeping its name if you gave it one, level and XP.
+func evolve(e: Node) -> Node:
+	if not is_instance_valid(e) or not e in party:
+		return null
+	var was: Dictionary = Data_.creature(e.species)
+	if not was.has("evolves_to"):
+		return null
+	var now: Dictionary = Data_.creature(was.evolves_to)
+	var rec: Dictionary = e.make_record()
+	rec["species"] = was.evolves_to
+	if rec.name == was.name:
+		rec["name"] = now.name
+	rec["hp"] = -1
+	var i := party.find(e)
+	var c := preload("res://scripts/creature_factory.gd").spawn_companion(rec, self, e.global_position)
+	if c == null:
+		return null
+	party[i] = c
+	e.queue_free()
+	if c.has_method("react_affection"):
+		c.react_affection(30, true)
+	_popup("%s evolved into %s!" % [was.name, now.name], Color(1.0, 0.9, 0.5), 2.6)
+	party_changed.emit()
+	return c
+
+
+## Eat something from the bag: `id`, or whatever fits the wound best.
+func eat(id := "") -> bool:
+	if not alive or hp >= max_hp:
+		return false
+	if id == "":
+		var best := 1e9
+		for k in inventory:
+			var heal := int(Data_.table("materials").get(k, {}).get("heal", 0))
+			if heal > 0:
+				var off := absf(max_hp - hp - heal) + (20.0 if heal > max_hp - hp else 0.0)
+				if off < best:
+					best = off
+					id = k
+	var amount := int(Data_.table("materials").get(id, {}).get("heal", 0))
+	if amount <= 0 or not remove_item(id, 1):
+		return false
+	hp = mini(hp + amount, max_hp)
+	hp_changed.emit(hp, max_hp)
+	_popup("%s  +%d" % [item_name(id), amount], Color(0.5, 1.0, 0.6), 2.0)
+	return true
 
 
 ## Party member i -> storage.

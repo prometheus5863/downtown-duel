@@ -3,7 +3,7 @@ extends Node3D
 ## view or range cost nothing. xf = x, y, z, yaw, scale for each copy. col = trunk box (0 = walk through).
 
 @export var model_scene: PackedScene
-@export var xf: PackedFloat32Array = []
+@export var xf := PackedFloat32Array()
 @export var col := Vector3.ZERO
 @export var reach := 190.0                    ## m: not drawn beyond this
 @export var tint := Color.WHITE
@@ -11,6 +11,8 @@ extends Node3D
 @export var shadows := true
 
 const CHUNK := 80.0
+
+var _groves := []                             # [MultiMeshes, collision shapes, centre] per square, when this is a forest
 
 
 func _ready() -> void:
@@ -39,8 +41,12 @@ func _ready() -> void:
 		if not chunks.has(k):
 			chunks[k] = []
 		chunks[k].append(i)
+	if col != Vector3.ZERO and xf.size() > 5 * 60:
+		add_to_group("forest")
 	for k in chunks:
 		var ids: Array = chunks[k]
+		var grove := [[], [], Vector3((k.x + 0.5) * CHUNK, 0, (k.y + 0.5) * CHUNK)]
+		_groves.append(grove)
 		var at := Vector3((k.x + 0.5) * CHUNK, xf[ids[0] + 1], (k.y + 0.5) * CHUNK)
 		for p in parts:
 			var mm := MultiMesh.new()
@@ -56,6 +62,7 @@ func _ready() -> void:
 			if not shadows:
 				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mmi)
+			grove[0].append(mm)
 		if col != Vector3.ZERO:
 			var body := StaticBody3D.new()
 			body.set_meta("thin", col.x < 1.1)      # follow_cam.gd: trunks don't push the camera
@@ -67,6 +74,19 @@ func _ready() -> void:
 				cs.shape = shape
 				cs.position = Vector3(xf[i], xf[i + 1] + shape.size.y * 0.5, xf[i + 2])
 				body.add_child(cs)
+				grove[1].append(cs)
+
+
+## Shows as many trees as the nearest town has left standing (world_state.gd, once a year).
+func thin(world: Node) -> void:
+	for g in _groves:
+		var left: float = world.sim.s.towns[world.nearest_town(g[2])].forest
+		var n := ceili(clampf(0.25 + left * 1.5, 0.12, 1.0) * g[1].size())
+		for mm in g[0]:
+			mm.visible_instance_count = n
+		for i in g[1].size():
+			if g[1][i].disabled != (i >= n):
+				g[1][i].set_deferred("disabled", i >= n)
 
 
 func _at(i: int, off: Vector3) -> Transform3D:

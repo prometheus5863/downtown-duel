@@ -1,10 +1,10 @@
 """Zips the Web export for itch.io: export/web/* at the zip's top level (index.html first), into
-   export/downtown-duel-web.zip. Refuses an export whose pack looks unfinished.
+   export/haldwani-web.zip. Refuses an export whose pack looks unfinished.
    Run after exporting:  python tools/make_itch_zip.py ."""
 import os, sys, zipfile
 P = sys.argv[1] if len(sys.argv) > 1 else "."
 SRC = os.path.join(P, "export", "web")
-OUT = os.path.join(P, "export", "downtown-duel-web.zip")
+OUT = os.path.join(P, "export", "haldwani-web.zip")
 pck = os.path.join(SRC, "index.pck")
 if not os.path.exists(os.path.join(SRC, "index.html")) or not os.path.exists(pck):
     sys.exit("no export in export/web: run the Web export first")

@@ -7,3 +7,8 @@ extends "res://scripts/npc.gd"
 func _ready() -> void:
 	super()
 	add_to_group("market")
+
+
+## menus.gd opens the trade screen (trade_menu.gd) for this town.
+func open_market() -> String:
+	return town

@@ -33,6 +33,9 @@ func walk(from: Vector3, to: Vector3) -> Vector3:
 
 func _run() -> void:
 	var arena: Node = await t.world()
+	for g in get_nodes_in_group("growth"):              # check every building, also those the towns still have to grow into
+		g.refresh(4, 5)
+	await physics_frame
 	p = arena.get_node("Player")
 	var hud: Node = arena.get_node("HUD")
 	var gfx: Node = arena.get_node("Graphics")
@@ -61,12 +64,14 @@ func _run() -> void:
 				shut.append("%s at %s: got to %s" % [i.get_path(), gap, at])
 		else:                                      # open halls: some way out from the middle
 			no_door += 1
-			var found := false
-			for a in 16:
-				var at := walk(i.center + Vector3(0, 1.1, 0) + Vector3(randf() - 0.5, 0, randf() - 0.5),
-					i.center + Vector3(0, 1.1, 0) + Vector3.FORWARD.rotated(Vector3.UP, a * TAU / 16) * (maxf(i.half.x, i.half.z) + 5.0))
-				found = found or not i.contains(at)
-			if not found:
+			var ways := 0                              # from a grid of spots in the hall, in every direction
+			for spot in [Vector2.ZERO, Vector2(1.5, 0), Vector2(-1.5, 0), Vector2(0, 1.5), Vector2(0, -1.5)]:
+				for a in 16:
+					var mid: Vector3 = i.center + Vector3(spot.x, 1.1, spot.y)
+					var at := walk(mid, mid + Vector3.FORWARD.rotated(Vector3.UP, a * TAU / 16) * (maxf(i.half.x, i.half.z) + 5.0))
+					ways += int(not i.contains(at))
+			print("     %s: %d of 80 straight lines lead out" % [i.get_path(), ways])
+			if ways == 0:
 				shut.append("%s has no way out" % i.get_path())
 	t.ok(get_nodes_in_group("interior").size() >= 40, "the map has enterable buildings", str(get_nodes_in_group("interior").size()))
 	var inside := get_nodes_in_group("interior")

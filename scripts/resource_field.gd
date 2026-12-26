@@ -8,8 +8,8 @@ const Data := preload("res://scripts/data.gd")
 
 @export var kind := "rock"
 @export var model_scene: PackedScene
-@export var points: PackedVector3Array = []
-@export var yaws: PackedFloat32Array = []
+@export var points := PackedVector3Array()
+@export var yaws := PackedFloat32Array()
 
 var info := {}
 var _hp: PackedInt32Array = []
