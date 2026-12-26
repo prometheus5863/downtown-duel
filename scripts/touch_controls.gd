@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## On-screen controls for phones/tablets (multi-touch):
 ##   left 40% of screen  -> floating joystick (move)
-##   rest of screen      -> drag to turn the camera
+##   rest of screen      -> drag to turn the camera (also when the drag starts on a button), pinch to zoom,
+##                          double tap to look ahead; a flick glides on
 ##   buttons             -> Strike / Ember / Lock (TouchScreenButton = true multi-touch)
 ## Also: portrait warning overlay, lighter graphics for mobile GPUs, and a bigger UI on small screens
 ## (root content_scale_factor, from the screen's real size) so menus stay readable and tappable on phones.
@@ -10,12 +11,24 @@ var player: Node
 
 const JOY_R := 110.0
 const KNOB_R := 46.0
-const CAM_SENS := 0.007
+const CAM_TURN := 3.0              # rad for a slow drag as long as the screen is tall
+const CAM_FAST := 0.9              # quick drags turn up to this much further (+90 %)
+const TAP_TIME := 0.28
 
 var _joy_id := -1
 var _joy_origin := Vector2.ZERO
 var _cam_id := -1
 var _cam_last := Vector2.ZERO
+var _cam_from := Vector2.ZERO
+var _cam_ms := 0
+var _cam_free := false             # the drag left its button / passed the dead zone
+var _cam_button := false           # started on a button: only counts as a drag once it moves
+var _cam_v := Vector2.ZERO         # smoothed drag speed, rad/s
+var _cam_t := 0                    # time of the last drag event, us
+var _pinch_id := -1
+var _pinch_pos := Vector2.ZERO
+var _tap_ms := -10000
+var _tap_pos := Vector2.ZERO
 var _joy_base: Sprite2D
 var _joy_knob: Sprite2D
 var _buttons: Array = []           # [TouchScreenButton, radius, anchor_fn]
@@ -26,6 +39,7 @@ var _portrait: Control
 func _ready() -> void:
 	layer = 5
 	player.touch_mode = true
+	player.rig.touch_defaults()
 	_joy_base = _sprite(JOY_R, Color(1, 1, 1, 0.16))
 	_joy_knob = _sprite(KNOB_R, Color(1, 1, 1, 0.5))
 	_add_button("attack_strike", "STRIKE", 72, Color(1.0, 0.85, 0.3), func(s): return Vector2(s.x - 140, s.y - 150))
@@ -120,12 +134,14 @@ func _input(event: InputEvent) -> void:
 			_joy_id = -1
 			_set_move(Vector2.ZERO)
 		_cam_id = -1
+		_pinch_id = -1
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if _hits_button(event.position):
-				return                                   # TouchScreenButton handles it
+			var on_button := _hits_button(event.position)      # the button itself is handled by TouchScreenButton
 			var s := get_viewport().get_visible_rect().size
+			if event.position.x < s.x * 0.4 and on_button:
+				return
 			if event.position.x < s.x * 0.4 and _joy_id == -1:
 				_joy_id = event.index
 				_joy_origin = event.position
@@ -134,21 +150,77 @@ func _input(event: InputEvent) -> void:
 			elif _cam_id == -1:
 				_cam_id = event.index
 				_cam_last = event.position
+				_cam_from = event.position
+				_cam_button = on_button
+				_cam_free = false
+				_cam_ms = Time.get_ticks_msec()
+				_cam_v = Vector2.ZERO
+				player.rig.hold()
+			elif _pinch_id == -1 and not on_button:
+				_pinch_id = event.index
+				_pinch_pos = event.position
 		else:
 			if event.index == _joy_id:
 				_joy_id = -1
 				_set_move(Vector2.ZERO)
 				_reset_joystick()
 			elif event.index == _cam_id:
-				_cam_id = -1
+				_end_drag(event.position)
+			elif event.index == _pinch_id:
+				_pinch_id = -1
 	elif event is InputEventScreenDrag:
 		if event.index == _joy_id:
 			var v: Vector2 = (event.position - _joy_origin).limit_length(JOY_R * _k)
 			_joy_knob.position = _joy_origin + v
 			_set_move(v / (JOY_R * _k))
 		elif event.index == _cam_id:
-			player.rotate_camera((event.position - _cam_last) * CAM_SENS)
-			_cam_last = event.position
+			_drag(event.position)
+		elif event.index == _pinch_id:
+			_pinch(_cam_last, _cam_last, _pinch_pos, event.position)
+			_pinch_pos = event.position
+
+
+func _drag(at: Vector2) -> void:
+	if not _cam_free:                                        # thumbs wobble: ignore the first few pixels
+		if at.distance_to(_cam_from) < (22.0 if _cam_button else 5.0) * _k:
+			return
+		_cam_free = true
+		_cam_last = at
+		_cam_t = Time.get_ticks_usec()
+		return
+	if _pinch_id != -1:
+		_pinch(_cam_last, at, _pinch_pos, _pinch_pos)
+		_cam_last = at
+		return
+	var now := Time.get_ticks_usec()
+	var dt := clampf((now - _cam_t) / 1000000.0, 0.004, 0.1)
+	_cam_t = now
+	# measured in screen heights, so it feels the same on every phone; quick drags turn further than slow ones
+	var d := (at - _cam_last) / get_viewport().get_visible_rect().size.y
+	_cam_last = at
+	var turn := d * CAM_TURN * (1.0 + CAM_FAST * smoothstep(0.6, 3.0, d.length() / dt))
+	turn.y *= 0.75
+	player.rotate_camera(turn, true)
+	_cam_v = _cam_v.lerp(turn / dt, 0.4)
+
+
+func _end_drag(at: Vector2) -> void:
+	_cam_id = -1
+	if _cam_free:
+		if Time.get_ticks_usec() - _cam_t < 60000:           # let go while still moving
+			player.rig.fling(_cam_v)
+	elif not _cam_button and Time.get_ticks_msec() - _cam_ms < TAP_TIME * 1000.0:
+		var ms := Time.get_ticks_msec()
+		if ms - _tap_ms < TAP_TIME * 1500.0 and at.distance_to(_tap_pos) < 60.0 * _k:
+			player.rig.recentre()
+			ms = -10000
+		_tap_ms = ms
+		_tap_pos = at
+
+
+func _pinch(a0: Vector2, a1: Vector2, b0: Vector2, b1: Vector2) -> void:
+	var grow := a1.distance_to(b1) - a0.distance_to(b0)
+	player.zoom_camera(-grow / get_viewport().get_visible_rect().size.y * 12.0)
 
 
 func _set_move(v: Vector2) -> void:

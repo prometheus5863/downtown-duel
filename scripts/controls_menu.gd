@@ -13,16 +13,17 @@ var _root: Control
 var _welcome: PanelContainer
 
 const KEYS := [
-	["Move & camera", [["W A S D", "Move"], ["Shift", "Sprint"], ["Mouse", "Look around (click to capture, Esc frees it)"], ["Q / E", "Turn the camera"],
-		["Wheel", "Zoom"], ["Tab", "Lock on to the nearest creature"]]],
+	["Move & camera", [["W A S D", "Move"], ["Shift", "Sprint"], ["Mouse", "Look around (Esc frees the mouse, a click takes it back)"], ["Q / E", "Turn the camera"],
+		["Wheel", "Zoom"], ["Tab", "Lock on; flick the mouse sideways to switch target. Nobody near: look ahead"]]],
 	["Combat", [["J / Left click", "Strike"], ["K / Right click", "Ember (ranged)"], ["Space", "Dodge roll (dodge through attacks)"]]],
 	["Creatures & party", [["F", "Talk, pet, give treats, shop"], ["1  2  3  4  5", "Party: Attack · Follow · Hold · Return · Work"]]],
 	["World & menus", [["R", "Use tool: mine, chop, gather (hold)"], ["T", "Place a block in a mine"], ["C", "Character: gear, party, bag"],
 		["H", "This screen"], ["F2", "Graphics quality"], ["F5 / F9", "Save now / load last save"]]],
 ]
 const TOUCH := [
-	["Move & camera", [["Left thumb", "Move (hold it fully over to sprint)"], ["Drag on the right", "Look around"],
-		["LOCK", "Lock on to the nearest creature"]]],
+	["Move & camera", [["Left thumb", "Move (hold it fully over to sprint)"], ["Drag on the right", "Look around (also from a button: strike and turn with one thumb)"],
+		["Pinch / double tap", "Zoom / look ahead"],
+		["LOCK", "Lock on; swipe sideways to switch target"]]],
 	["Combat", [["STRIKE", "Melee attack"], ["EMBER", "Ranged attack"], ["DODGE", "Dodge roll (dodge through attacks)"]]],
 	["Creatures & party", [["TALK", "Talk, pet, give treats, shop (appears when something is near)"],
 		["ATK FLW HLD RET WRK", "Party orders (appear once you have companions)"]]],
@@ -125,6 +126,7 @@ func _build() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 12)
 	scroll.add_child(body)
+	body.add_child(_camera_options())
 	var flow := GridContainer.new()                  # two columns that share the width
 	flow.columns = 2
 	flow.add_theme_constant_override("h_separation", 12)
@@ -158,6 +160,45 @@ func _build() -> void:
 		body.add_child(l)
 
 
+## Camera speed, invert, auto-follow and shake, applied at once and remembered (follow_cam.gd).
+func _camera_options() -> Control:
+	var rig: Node = player.rig
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 8)
+	var title := UI.label("Camera", 19, UI.GOLD)
+	title.custom_minimum_size = Vector2(76, 44)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(title)
+	var speed := UI.label("", 16)
+	speed.custom_minimum_size = Vector2(112, 44)
+	speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speed.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var show_speed := func(): speed.text = "Speed %d %%" % roundi(rig.opt.sens * 100.0)
+	show_speed.call()
+	for step in [-0.1, 0.1]:
+		var b := UI.button("-" if step < 0.0 else "+", UI.TEAL, "", 18)
+		b.name = "SpeedDown" if step < 0.0 else "SpeedUp"
+		b.custom_minimum_size = Vector2(48, 44)
+		b.pressed.connect(func():
+			rig.set_opt("sens", clampf(snappedf(rig.opt.sens + step, 0.1), 0.3, 3.0))
+			show_speed.call())
+		row.add_child(b)
+		if step < 0.0:
+			row.add_child(speed)
+	for o in [["invert", "Invert up/down", false, true], ["follow", "Auto-follow", false, true], ["shake", "Shake", 0.0, 1.0]]:
+		var b := UI.button("", UI.TEAL, "", 16)
+		b.name = "Opt_" + o[0]
+		b.custom_minimum_size = Vector2(150, 44)
+		var show_it := func(): b.text = "  %s: %s" % [o[1], "On" if rig.opt[o[0]] else "Off"]
+		show_it.call()
+		b.pressed.connect(func():
+			rig.set_opt(o[0], o[2] if rig.opt[o[0]] else o[3])
+			show_it.call())
+		row.add_child(b)
+	return row
+
+
 # ------------------------------------------------------------------ first-run welcome card
 
 ## Shown once on a new game (after the intro), fades out by itself after a while.
@@ -185,7 +226,7 @@ func show_welcome() -> void:
 	v.add_child(UI.label("Welcome to Downtown Duel!", 22, UI.TEAL))
 	var lines := ["Left thumb moves, drag on the right to look.", "TALK to creatures to pet them and give treats.",
 		"Tap  ?  any time to see every control."] if touch else \
-		["WASD to move, click to look around.  J strike · K ember · Space dodge.",
+		["WASD to move, mouse to look around.  J strike · K ember · Space dodge.",
 		"F to talk to creatures: pet them and give treats to make friends.", "Press  H  any time to see every control."]
 	for l in lines:
 		v.add_child(UI.label(l, 17))

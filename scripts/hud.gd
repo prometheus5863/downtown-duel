@@ -262,6 +262,8 @@ func _process(delta: float) -> void:
 	var near: Node = null if menus.is_open or not player.can_control else player.nearest_interactable()
 	if near == null:
 		_prompt.text = ""
+		if touch == null and player.can_control and not menus.is_open and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			_prompt.text = "Click to look around"
 		_tool_t -= delta
 		if _tool_t <= 0.0 and not menus.is_open and player.can_control:
 			_tool_t = 0.15                        # ray + field scan at ~7 Hz is plenty for a prompt
