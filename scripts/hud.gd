@@ -59,6 +59,7 @@ const FancyBar := preload("res://scripts/fancy_bar.gd")
 const AbilityPill := preload("res://scripts/ability_pill.gd")
 const ControlsMenu := preload("res://scripts/controls_menu.gd")
 var character_menu: CanvasLayer
+var _drag_hint := 6.0                  # s the drag hint stays up
 
 
 func _ready() -> void:
@@ -263,7 +264,11 @@ func _process(delta: float) -> void:
 	if near == null:
 		_prompt.text = ""
 		if touch == null and player.can_control and not menus.is_open and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			_prompt.text = "Click to look around"
+			if not player.drag_look:
+				_prompt.text = "Click to look around"
+			elif _drag_hint > 0.0:
+				_drag_hint -= delta
+				_prompt.text = "Hold a mouse button and drag to look around"
 		_tool_t -= delta
 		if _tool_t <= 0.0 and not menus.is_open and player.can_control:
 			_tool_t = 0.15                        # ray + field scan at ~7 Hz is plenty for a prompt

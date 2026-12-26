@@ -98,6 +98,10 @@ var _since_hurt := 99.0
 var rig: Node                           ## follow_cam.gd
 var _want_capture := true               # mouse look wanted (Esc turns it off, a click on again)
 var _had_control := false
+var drag_look := false                  ## the browser refused to capture the mouse: hold a button and drag to look
+var _lock_wait := 0.0                   # s left for a requested capture to happen
+var _drag_btn := 0
+var _drag_len := 0.0
 var hero: RefCounted                    ## hero_anim.gd
 var sprinting := false
 var indoors: Node = null                ## interior.gd of the building we're in, or null
@@ -147,6 +151,20 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not can_control:
 		return
+	# Mouse capture refused (some embedded browsers): drag looks, a short click attacks.
+	if drag_look and not touch_mode and not talking and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			if event.pressed:
+				_drag_btn = event.button_index
+				_drag_len = 0.0
+			elif event.button_index == _drag_btn:
+				if _drag_len < 8.0:
+					_queued_attack = "strike" if _drag_btn == MOUSE_BUTTON_LEFT else "ember"
+				_drag_btn = 0
+		elif event is InputEventMouseMotion and _drag_btn != 0:
+			_drag_len += event.screen_relative.length()
+			if _drag_len >= 8.0:
+				rotate_camera(event.screen_relative * mouse_sensitivity * 1.8, true)
 	# Desktop: click to capture the mouse (mouse-look), Esc to release.
 	if event is InputEventMouseButton and event.pressed:
 		var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
@@ -156,6 +174,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_queued_attack = "ember"
 		elif event.button_index == MOUSE_BUTTON_LEFT and not touch_mode and not talking:
 			_want_capture = true
+			_lock_wait = 0.5
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom_camera(-0.8)
@@ -302,7 +321,15 @@ func _physics_process(delta: float) -> void:
 		hero.update(delta, self, _run_v if _roll_t < 0.0 else Vector3.ZERO, locked)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_lock_wait = 0.0
+		drag_look = false
+	elif _lock_wait > 0.0:
+		_lock_wait -= delta
+		if _lock_wait <= 0.0 and not drag_look:
+			drag_look = true
+			rig.touch_defaults()
 	if can_control != _had_control:
 		if can_control and not talking:
 			_grab_mouse()

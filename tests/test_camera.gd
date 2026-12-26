@@ -168,6 +168,31 @@ func _run() -> void:
 	await wait(60)
 	t.ok(absf(angle_difference(p.cam_pivot.rotation.y, p.global_rotation.y)) < 0.05, "recentre looks where the hero looks")
 
+	# --- a browser that refuses to capture the mouse (headless refuses too): drag looks, a short click attacks
+	var press := func(down: bool):
+		var e2 := InputEventMouseButton.new()
+		e2.button_index = MOUSE_BUTTON_LEFT
+		e2.pressed = down
+		p._unhandled_input(e2)
+	press.call(true)
+	press.call(false)
+	await create_timer(0.8).timeout
+	t.ok(p.drag_look, "refused mouse capture switches to drag-look")
+	var yaw: float = p.cam_pivot.rotation.y
+	press.call(true)
+	for i in 10:
+		var mv := InputEventMouseMotion.new()
+		mv.screen_relative = Vector2(20, 0)
+		p._unhandled_input(mv)
+	await wait(20)
+	t.ok(absf(angle_difference(yaw, p.cam_pivot.rotation.y)) > 0.5, "dragging turns the camera", str(p.cam_pivot.rotation.y - yaw))
+	p._queued_attack = ""
+	press.call(false)
+	t.ok(p._queued_attack == "", "letting go after a drag doesn't attack")
+	press.call(true)
+	press.call(false)
+	t.ok(p._queued_attack == "strike", "a short click does")
+
 	# --- options
 	rig.opt.invert = true
 	var pitch: float = p.spring_arm.rotation.x
