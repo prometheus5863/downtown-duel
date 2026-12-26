@@ -7,12 +7,15 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform sampler2D splat : filter_linear_mipmap, repeat_disable;
 uniform sampler2D detail : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cobble : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform float splat_size = 600.0;
+uniform sampler2D land : filter_linear, repeat_disable;   // R = wet climate, G = river gravel, B = height, A = forest
+uniform float splat_size = 1200.0;
 uniform float wetness : hint_range(0.0, 1.0) = 0.65;   // how much paving is covered by puddles
 varying vec3 wp;
+varying vec3 wn;                                       // slope of the hills (terrain.gd); up on the plain
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wn = MODEL_NORMAL_MATRIX * NORMAL;
 }
 
 vec3 unpack(vec2 rg, float strength) {
@@ -22,6 +25,7 @@ vec3 unpack(vec2 rg, float strength) {
 
 void fragment() {
 	vec4 s = texture(splat, wp.xz / splat_size + 0.5);
+	vec4 l = texture(land, wp.xz / splat_size + 0.5);
 	vec4 fine = texture(detail, wp.xz * 0.23);
 	vec4 mid = texture(detail, wp.xz * 0.061 + 0.37);
 	float patches = texture(detail, wp.xz * 0.011).a;
@@ -37,6 +41,8 @@ void fragment() {
 	vec3 grass = mix(vec3(0.115, 0.17, 0.045), vec3(0.23, 0.26, 0.085), patches);
 	grass = mix(grass, vec3(0.30, 0.26, 0.12), smoothstep(0.58, 0.8, broad) * 0.6);
 	grass = mix(grass, vec3(0.055, 0.115, 0.035), s.a * 0.75);
+	grass = mix(grass * vec3(1.45, 1.12, 0.95), grass, smoothstep(0.2, 0.62, l.r + (broad - 0.5) * 0.25));   // dry Bhabar, green Terai
+	grass = mix(grass, vec3(0.095, 0.10, 0.04), smoothstep(0.35, 0.85, l.a + (mid.b - 0.5) * 0.4) * 0.6);    // leaf litter under trees
 	grass *= 0.55 + fine.b * 0.9;
 	vec3 col = grass;
 	float rough = 0.95;
@@ -49,6 +55,21 @@ void fragment() {
 	col = mix(col, earth, dirt);
 	rough = mix(rough, 0.86 - smoothstep(0.62, 0.8, 1.0 - mid.b) * 0.3, dirt);
 	n = normalize(mix(n, unpack(mid.rg + (fine.rg - 0.5) * 0.7, 0.8), dirt));
+
+	// river bed: pale sand and rounded boulders
+	vec4 pb = texture(cobble, wp.xz * 0.83 + 0.13);
+	float bed = smoothstep(0.35, 0.65, l.g + (mid.b - 0.5) * 0.5);
+	vec3 gravel = mix(vec3(0.36, 0.33, 0.27), vec3(0.56, 0.54, 0.49), pb.a) * (0.65 + 0.45 * smoothstep(0.05, 0.6, pb.b));
+	gravel = mix(gravel, vec3(0.45, 0.40, 0.30), smoothstep(0.45, 0.6, patches));
+	col = mix(col, gravel, bed * (1.0 - dirt * 0.7));
+	rough = mix(rough, 0.8, bed);
+	n = normalize(mix(n, unpack(pb.rg, 0.9), bed * (1.0 - smoothstep(0.45, 0.6, patches) * 0.7)));
+
+	// bare rock where the hills are steep
+	float steep = smoothstep(0.80, 0.62, normalize(wn).y + (mid.b - 0.5) * 0.22);
+	vec3 cliff = mix(vec3(0.20, 0.185, 0.165), vec3(0.42, 0.39, 0.35), texture(detail, vec2(wp.x + wp.z, wp.y * 2.2) * 0.07).b) * (0.7 + fine.b * 0.5);
+	col = mix(col, cliff, steep * (1.0 - dirt));
+	rough = mix(rough, 0.88, steep);
 
 	// cobbles: rounded stones, dark mossy joints
 	vec4 cb = texture(cobble, wp.xz * 0.2);
@@ -76,6 +97,7 @@ void fragment() {
 
 	float far = smoothstep(25.0, 90.0, length(VERTEX));      // noise turns to shimmer far away: flatten it
 	n = normalize(mix(n, vec3(0.0, 1.0, 0.0), far * 0.8));
+	n = normalize(n + normalize(wn) - vec3(0.0, 1.0, 0.0));
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	SPECULAR = mix(0.35, 0.5, paved);
