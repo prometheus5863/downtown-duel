@@ -190,7 +190,6 @@ func _weighted(keys: Array, w: Dictionary, r: float) -> String:
 func _new_person(sex: String, t: String, born: int, parents: Array) -> Dictionary:
 	var id: int = s.next
 	s.next = id + 1
-	var names: Array = book.men if sex == "m" else book.women
 	var type := ""
 	var tr := []
 	if parents.size() == 2:
@@ -207,6 +206,7 @@ func _new_person(sex: String, t: String, born: int, parents: Array) -> Dictionar
 			type = "ISFJ"
 		tr = Minds.from_letters(type, self, id)
 	var last: String = String(parents[0].name).get_slice(" ", 1) if parents else book.last[int(rnd(id, 17) * book.last.size())]
+	var names := Data.first_names(last, sex != "m")
 	var first := int(rnd(id, 18) * names.size())
 	for k in 3:                                      # not a parent's or a big brother's name
 		if parents.any(func(q): return String(q.name).begins_with(names[first] + " ") or q.ch.any(func(c): return s.people.has(c) and String(s.people[c].name).begins_with(names[first] + " "))):

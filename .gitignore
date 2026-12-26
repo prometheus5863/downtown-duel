@@ -409,6 +409,8 @@ assets/**
 !assets/generated/shop_signs.png.import
 !assets/generated/splat.png
 !assets/generated/splat.png.import
+!assets/generated/stones.png
+!assets/generated/stones.png.import
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/License_Standard.txt
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Corner_Exterior_Wood.bin
 !assets/medieval-village/Medieval Village MegaKit\[Standard\]/glTF/Corner_Exterior_Wood.gltf

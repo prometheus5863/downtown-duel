@@ -42,10 +42,9 @@ func _ready() -> void:
 	r.seed = who * 613 + 29
 	_is = get_parent().get_meta("is", {"woman": false, "child": false, "old": false})
 	var t: Dictionary = Data.table("people")
-	var first: Array = t.women if _is.woman else t.men
-	display_name = "%s %s" % [first[r.randi() % first.size()], t.last[r.randi() % t.last.size()]]
-	if place and place.family != "":
-		display_name = "%s %s" % [display_name.get_slice(" ", 0), place.family]
+	var last: String = place.family if place and place.family != "" else t.last[r.randi() % t.last.size()]
+	var first := Data.first_names(last, _is.woman)
+	display_name = "%s %s" % [first[r.randi() % first.size()], last] if not shop.get("real", false) else "The shopkeeper"      # nobody is made up for a real shop
 	var j: Array = JOBS["f" if _is.woman else "m"]
 	_job = "retired" if _is.old else ("in class %d" % (2 + r.randi() % 8) if _is.child else String(j[r.randi() % j.size()]))
 	if role == "keeper":
@@ -247,6 +246,8 @@ func _prices() -> String:
 
 
 func _about() -> String:
+	if shop.get("real", false):
+		return "\"Me? I look after the shop. Ask me where something is, that I know.\""
 	if _is.child:
 		return "\"%s. I'm %s%s.\"" % [display_name.get_slice(" ", 0), _job, " in " + _from if _from != "" else ""]
 	var t := "\"%s. %s.\"" % [display_name, "I've worked all my life, now I walk" if _is.old else "I'm a " + _job if not _job[0] in "aeiou" else "I'm an " + _job]

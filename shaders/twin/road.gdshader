@@ -47,13 +47,14 @@ void fragment() {
 			c = mix(vec3(0.115, 0.115, 0.12), vec3(0.185, 0.18, 0.172), g.g) * (0.84 + 0.32 * n.g) * (0.66 + 0.68 * f.r); bump = f.r;
 			float lane = half_w > 2.6 ? half_w * 0.5 : 0.0, from = abs(ax - lane);
 			float track = smoothstep(0.42, 0.10, abs(from - 0.75)); c *= 1.0 - 0.13 * track; rough = 0.86 - 0.16 * track; c *= 1.0 - 0.13 * smoothstep(0.35, 0.05, from + (n.g - 0.5) * 0.3);          // polished wheel tracks, oil between them
-			if (d0 > 0.62) {                                                                                                                 // a mended piece
-				vec2 q = vec2(x - (d1 - 0.5) * half_w * 1.3, fract(along / 7.3) * 7.3 - 3.6), s = vec2(0.35 + 0.9 * d2, 0.5 + 2.2 * dice(cell + 71.0)); float e = max(abs(q.x) - s.x, abs(q.y) - s.y) + (n.r - 0.5) * 0.10;
-				float in_ = smoothstep(0.03, -0.03, e); c = mix(c, vec3(0.065, 0.065, 0.068) * (0.7 + 0.6 * f.r), in_ * 0.8); c *= 1.0 - 0.45 * smoothstep(0.07, 0.0, abs(e)); rough = mix(rough, 0.72, in_);
+			if (d0 > 0.80) {                                                                                                                 // a mended piece, its edges worn round
+				vec2 q = vec2(x - (d1 - 0.5) * half_w * 1.3, fract(along / 7.3) * 7.3 - 3.6), s = vec2(0.45 + 0.8 * d2, 0.6 + 1.9 * dice(cell + 71.0)), m = max(abs(q) - s + 0.35, 0.0);
+				float e = length(m) - 0.35 + (texture(detail, at * 0.16).g - 0.5) * 0.9 + (n.g - 0.5) * 0.28, in_ = smoothstep(0.05, -0.05, e);
+				c = mix(c, vec3(0.088, 0.088, 0.092) * (0.72 + 0.56 * f.r), in_ * 0.72); c *= 1.0 - 0.22 * smoothstep(0.05, 0.0, abs(e)); rough = mix(rough, 0.78, in_);
 			}
 		}
-		float old = smoothstep(0.50, 0.72, texture(detail, wp.xz * 0.0043 + 0.31).g + (kind > 2.5 ? 0.10 : 0.0)); crack *= mix(0.22, 1.0, old);      // here and there a stretch nobody has mended
-		c *= 1.0 - 0.42 * crack; bump -= crack;
+		float old = smoothstep(0.50, 0.72, texture(detail, wp.xz * 0.0043 + 0.31).g + (kind > 2.5 ? 0.10 : 0.0)); crack = smoothstep(0.30, 1.0, crack) * mix(0.15, 1.0, old);      // here and there a stretch nobody has mended
+		c *= 1.0 - 0.30 * crack; bump -= crack * 0.7;
 		if (kind > 2.5) {                                                                                                                    // a pothole now and then
 			vec2 q = vec2(x - (d2 - 0.5) * half_w * 1.2, fract(along / 7.3) * 7.3 - 1.5 - 4.0 * d1); float r = length(q * vec2(1.0, 0.8)) + (n.g - 0.5) * 0.5, big = d0 < 0.10 ? 0.24 + 0.3 * d2 : 0.0;
 			if (big > 0.0) { c = mix(c, dust * 0.8, smoothstep(big, big - 0.08, r)); c *= 1.0 - 0.4 * smoothstep(0.10, 0.0, abs(r - big)); }

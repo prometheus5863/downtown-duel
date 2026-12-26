@@ -11,6 +11,7 @@ const SHIRT := [Color(0.72, 0.76, 0.80), Color(0.35, 0.47, 0.62), Color(0.55, 0.
 const PANTS := [Color(0.13, 0.15, 0.20), Color(0.20, 0.18, 0.16), Color(0.32, 0.29, 0.24), Color(0.14, 0.20, 0.31), Color(0.42, 0.39, 0.33), Color(0.07, 0.07, 0.08)]
 const SAREE := [Color(0.62, 0.10, 0.14), Color(0.70, 0.42, 0.06), Color(0.10, 0.32, 0.28), Color(0.44, 0.10, 0.36), Color(0.12, 0.20, 0.48), Color(0.72, 0.30, 0.32), Color(0.38, 0.46, 0.14), Color(0.74, 0.62, 0.36), Color(0.10, 0.42, 0.52)]
 static var hero := {"wear": "shirt", "upper": "294d6b", "lower": "1a1f2b", "hair": "Hair_SimpleParted", "beard": false}      ## what the hero wears (shops change it)
+static var limbs: Node                                ## limbs.gd: moves them all (null in tools: everybody moves by themselves)
 static var rig: PackedScene
 static var src := {}
 static var mats := {}
@@ -48,6 +49,8 @@ static func make(who: int, want := "") -> Node3D:
 	setup()
 	var m: Node3D = rig.instantiate()
 	dress(m, who, want)
+	if is_instance_valid(limbs):
+		limbs.add(m)
 	return m
 
 
@@ -155,3 +158,6 @@ static func _wear(skel: Skeleton3D, mi: MeshInstance3D, mat: Material) -> void:
 	skel.add_child(mi)
 	mi.skeleton = NodePath("..")
 	mi.material_override = mat
+	if mat == mats.eye or String(mi.name).begins_with("Eyebrow") or String(mi.name).contains("Beard"):      # too small to see from afar
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 22.0

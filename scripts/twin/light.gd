@@ -8,6 +8,8 @@ var hour := 9.5:
 		hour = fposmod(v, 24.0)
 		_apply()
 var speed := 0.0                                ## hours per second (the game sets it)
+var indoors := false                            ## your eyes get used to a room by day
+var _eyes := 0.0
 var sun := DirectionalLight3D.new()
 var env := Environment.new()
 var sky := ShaderMaterial.new()
@@ -60,6 +62,10 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	if speed > 0.0:
 		hour += speed * dt
+	var to := 1.0 if indoors and sun.light_energy > 0.5 else 0.0
+	if _eyes != to:
+		_eyes = move_toward(_eyes, to, dt / 0.9)
+		env.tonemap_exposure = 0.97 * (1.0 + 0.30 * smoothstep(0.0, 1.0, _eyes))
 
 
 func _apply() -> void:

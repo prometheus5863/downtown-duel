@@ -7,7 +7,7 @@ const Tile := preload("res://scripts/twin/tile.gd")
 const Jobs := preload("res://scripts/twin/jobs.gd")
 const C := 32.0
 const LAWN := 30.0                             ## short dense blades between the tufts, this far from you
-enum { GRASS, PADDY, GREEN, CANE, STUBBLE, WEED, STONE }
+enum { GRASS, PADDY, GREEN, CANE, STUBBLE, WEED, STONE, PEBBLES }
 var reach := 92.0
 var world: Node3D                              ## world.gd: the street data, so that nothing grows on a road
 var meshes := []
@@ -15,7 +15,8 @@ var mat := ShaderMaterial.new()
 var lawn := ShaderMaterial.new()
 var carpet: Mesh
 var dense := true                              ## options.gd: not on the lowest quality
-var stone := StandardMaterial3D.new()
+var stone := ShaderMaterial.new()
+var gravel := ShaderMaterial.new()
 var cells := {}
 var busy := {}
 var done := []
@@ -29,12 +30,15 @@ func _ready() -> void:
 	lawn.shader = mat.shader
 	lawn.set_shader_parameter("reach", LAWN)
 	carpet = _tuft(72, 0.05, 0.15, 0.0075, 0.06, Color(0.20, 0.25, 0.08), Color(0.40, 0.40, 0.17))
-	stone.albedo_color = Color(0.52, 0.50, 0.46)
-	stone.roughness = 0.9
-	stone.vertex_color_use_as_albedo = true
+	stone.shader = load("res://shaders/twin/stone.gdshader")
+	stone.set_shader_parameter("reach", reach)
+	stone.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
+	gravel.shader = stone.shader
+	gravel.set_shader_parameter("reach", LAWN + C * 0.5)
+	gravel.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
 	meshes = [_tuft(20, 0.10, 0.27, 0.014, 0.10, Color(0.24, 0.30, 0.09), Color(0.42, 0.42, 0.16)), _tuft(26, 0.55, 0.80, 0.013, 0.22, Color(0.38, 0.36, 0.12), Color(0.66, 0.50, 0.17)),
 		_tuft(26, 0.20, 0.36, 0.016, 0.10, Color(0.13, 0.27, 0.05), Color(0.24, 0.40, 0.09)), _cane(), _tuft(20, 0.08, 0.16, 0.012, 0.02, Color(0.42, 0.34, 0.18), Color(0.62, 0.53, 0.32)),
-		_tuft(14, 0.30, 0.75, 0.020, 0.22, Color(0.20, 0.25, 0.08), Color(0.50, 0.45, 0.22)), _stone()]
+		_tuft(14, 0.30, 0.75, 0.020, 0.22, Color(0.20, 0.25, 0.08), Color(0.50, 0.45, 0.22)), _stones(1, 9, 7), _stones(13, 6, 4)]
 
 
 static func _blade(st: SurfaceTool, o: Vector3, a: float, h: float, wide: float, bend: float, c0: Color, c1: Color) -> void:
@@ -74,13 +78,31 @@ static func _cane() -> Mesh:
 	return st.commit()
 
 
-static func _stone() -> Mesh:
-	var s := SphereMesh.new()
-	s.radius = 0.5
-	s.height = 0.62
-	s.radial_segments = 7
-	s.rings = 4
-	return s
+## one stone a metre long, or a handful of small ones on a square metre
+static func _stones(n: int, seg: int, rows: int) -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r := RandomNumberGenerator.new()
+	r.seed = 41 + n
+	for i in n:
+		var o := Vector3(r.randf_range(-0.55, 0.55), 0.0, r.randf_range(-0.55, 0.55)) if n > 1 else Vector3.ZERO
+		var size := (Vector3(1.0, 0.62, r.randf_range(0.65, 0.95)) * (0.030 + 0.085 * pow(r.randf(), 2.0))) if n > 1 else Vector3(0.5, 0.36, 0.41)
+		var turn := Basis(Vector3.UP, r.randf() * TAU)
+		var w := [r.randf() * TAU, r.randf() * TAU, r.randf() * TAU]
+		var p := func(a: int, b: int) -> Vector3:
+			var t := PI * a / rows
+			var f := TAU * posmod(b, seg) / seg
+			var k := 1.0 + (0.13 * sin(2.0 * f + w[0]) + 0.09 * sin(3.0 * f + w[1] + t * 2.0)) * sin(t) + 0.07 * sin(4.0 * t + w[2] + f)
+			return o + turn * (Vector3(sin(t) * cos(f), cos(t), sin(t) * sin(f)) * size * k)
+		for a in rows:
+			for b in seg:
+				var q := [p.call(a, b), p.call(a, b + 1), p.call(a + 1, b + 1), p.call(a + 1, b)]
+				st.set_smooth_group(0)
+				for k: int in ([0, 1, 2, 0, 2, 3] if a > 0 and a < rows - 1 else ([0, 2, 3] if a == 0 else [0, 1, 2])):
+					st.add_vertex(q[k])
+	st.index()
+	st.generate_normals()
+	return st.commit()
 
 
 func _exit_tree() -> void:
@@ -112,7 +134,9 @@ func _process(_dt: float) -> void:
 			mm.buffer = g[1][t]
 			var i := MultiMeshInstance3D.new()
 			i.multimesh = mm
-			i.material_override = mat if t != STONE else stone
+			i.material_override = mat if t < STONE else (stone if t == STONE else gravel)
+			if t == PEBBLES:
+				i.visibility_range_end = LAWN + C * 0.75
 			i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if t == CANE else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			n.add_child(i)
 			if t == GRASS and dense:
@@ -220,7 +244,7 @@ func _fill(k: Vector2i) -> void:
 				Geo.CLASS.FOREST:
 					kind = GRASS if r3 < 0.30 else (WEED if r3 > 0.80 else -1)
 				Geo.CLASS.GRAVEL:
-					kind = STONE if r3 < 0.35 else (WEED if r3 > 0.985 else -1)
+					kind = STONE if r3 < 0.42 else (WEED if r3 > 0.988 else (PEBBLES if dense and r3 < 0.86 else -1))
 				Geo.CLASS.CROP:
 					var p := Geo.parcel(x, z)
 					if p[0] < 0.6:
@@ -239,8 +263,8 @@ func _fill(k: Vector2i) -> void:
 			var sx := size
 			var sy := size * (0.85 + 0.35 * r3)
 			if kind == STONE:
-				sx = 0.08 + 0.42 * r * r * r2
-				sy = sx * 0.7
+				sx = 0.14 + 0.55 * r * r * r2 if r3 > 0.008 else 0.7 + 0.8 * r2      # now and then a boulder the monsoon brought down
+				sy = sx * (0.75 + 0.4 * r2)
 			var c := cos(turn) * sx
 			var s := sin(turn) * sx
 			if not out.has(kind):

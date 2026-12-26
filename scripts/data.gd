@@ -26,6 +26,15 @@ static func rows(name: String) -> Dictionary:
 	return out
 
 
+## First names that go with a family name (people.json "folk": families whose names come from their own community).
+static func first_names(last: String, woman: bool) -> Array:
+	var t := table("people")
+	for g: Dictionary in t.folk:
+		if last in g.last:
+			return g.women if woman else g.men
+	return t.women if woman else t.men
+
+
 static func creatures() -> Dictionary:
 	return table("creatures")
 

@@ -80,6 +80,19 @@ func cyl(o: Vector3, r0: float, r1: float, h: float, col: Color, seg := 12, cap 
 			quad([t, t + p * r1, t + q * r1, t], Vector3.UP, col, [Vector2.ZERO, Vector2(p.x, p.z) * r1, Vector2(q.x, q.z) * r1, Vector2.ZERO])
 
 
+## a round thing with smooth shading
+func ball(o: Vector3, r: float, col: Color, seg := 7, rows := 4) -> void:
+	var p := func(i: int, j: int) -> Vector3: return Vector3(sin(PI * i / rows) * cos(TAU * j / seg), cos(PI * i / rows), sin(PI * i / rows) * sin(TAU * j / seg))
+	for i in rows:
+		for j in seg:
+			var q := [p.call(i, j), p.call(i, j + 1), p.call(i + 1, j + 1), p.call(i + 1, j)]
+			for k: int in ([0, 1, 2, 0, 2, 3] if i > 0 else [0, 2, 3]):
+				v.append(at * (o + q[k] * r))
+				n.append((at.basis * q[k]).normalized())
+				c.append(col)
+				uv.append(Vector2(q[k].x + q[k].z, q[k].y) * r)
+
+
 ## only stops you
 func block(o: Vector3, s: Vector3) -> void:
 	var k := v.size()

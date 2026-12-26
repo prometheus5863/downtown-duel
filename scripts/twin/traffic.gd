@@ -4,6 +4,7 @@ extends Node3D
 
 const Streets := preload("res://scripts/twin/streets.gd")
 const Vehicle := preload("res://scripts/twin/vehicle.gd")
+const Models := preload("res://scripts/twin/vehicle_models.gd")
 const Person := preload("res://scripts/twin/person.gd")
 const Geo := preload("res://scripts/twin/geo.gd")
 const COLORS := [Color(0.75, 0.75, 0.75), Color(0.70, 0.70, 0.68), Color(0.32, 0.33, 0.35), Color(0.06, 0.06, 0.07), Color(0.45, 0.05, 0.05), Color(0.07, 0.13, 0.30), Color(0.40, 0.33, 0.24), Color(0.10, 0.28, 0.35)]
@@ -11,7 +12,7 @@ var world: Node3D
 var player: Node3D
 var game: Node3D                                  ## game.gd: makes the people in the street talk
 var max_cars := 34
-var max_people := 36
+var max_people := 44
 var max_parked := 44
 var parked := {}                                  ## key -> node, vehicles left in front of the shops
 var _spots: Array = []
@@ -21,12 +22,16 @@ var walkers: Array = []
 var hour := 10.0
 var _t := 0.0
 var _n := 0
+var _n_frame := 0
+var _fresh := 4.0                                 ## while the curtain is down people may appear anywhere
 var rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	rng.seed = 77
 	Person.setup()
+	for k: String in Vehicle.KIND:                     # all bodies now, not when the first bus comes round the corner
+		Models.get_mesh(k)
 
 
 func _process(dt: float) -> void:
@@ -34,6 +39,8 @@ func _process(dt: float) -> void:
 		return
 	var me := Vector2(player.global_position.x, player.global_position.z)
 	_t -= dt
+	_n_frame += 1
+	_fresh -= dt
 	if _t <= 0.0:
 		_t = 0.12
 		var busy := 1.0 if hour > 7.5 and hour < 21.0 else 0.25
@@ -47,9 +54,14 @@ func _process(dt: float) -> void:
 			cars[i].n.queue_free()
 			cars.remove_at(i)
 	for i in range(walkers.size() - 1, -1, -1):
-		if not _walk(walkers[i], dt, me):
-			walkers[i].n.queue_free()
+		var w: Dictionary = walkers[i]
+		w.dt = w.get("dt", 0.0) + dt
+		if not w.new and (_n_frame + i) % 3 and w.get("far", false):      # those far off take three steps at once
+			continue
+		if not _walk(w, w.dt, me):
+			w.n.queue_free()
 			walkers.remove_at(i)
+		w.dt = 0.0
 
 
 func clear() -> void:
@@ -61,6 +73,7 @@ func clear() -> void:
 	walkers.clear()
 	parked.clear()
 	_spots_at = Vector2(1e9, 0)
+	_fresh = 4.0
 
 
 ## a random bit of street between lo and hi metres away; big roads and shop streets are the likely ones
@@ -163,6 +176,8 @@ func _park(me: Vector2) -> void:
 			if Vector2(parked[k].position.x, parked[k].position.z).distance_to(me) > 150.0:
 				parked[k].queue_free()
 				parked.erase(k)
+	if game and game.stalls.looking():
+		return
 	var space := get_world_3d().direct_space_state
 	var n := 0
 	while not _spots.is_empty() and parked.size() < max_parked and n < 4:
@@ -183,7 +198,7 @@ func _park(me: Vector2) -> void:
 		var qp := PhysicsShapeQueryParameters3D.new()
 		qp.shape = shape
 		qp.transform = Transform3D(Basis(), at + Vector3.UP * 1.3)
-		qp.collision_mask = 1
+		qp.collision_mask = 1 | 8
 		if not space.intersect_shape(qp, 1).is_empty() or Streets.built_on(world, p):
 			continue
 		var m := Vehicle.model(k, COLORS[(int(q[3]) >> 12) % COLORS.size()])
@@ -225,27 +240,13 @@ func _move(c: Dictionary, dt: float, me: Vector2) -> bool:
 	if d > 330.0:
 		return false
 	var dir: Vector2 = c.get("dir", Vector2.UP)
-	var room := 60.0                                   # free road ahead
-	for o in cars:
-		if not is_same(o, c):
-			var q: Vector2 = Vector2(o.n.position.x, o.n.position.z) - pos
-			var f := q.dot(dir)
-			if f > 0.0 and f < 30.0 and absf(q.cross(dir)) < 1.7 and o.get("dir", dir).dot(dir) > -0.3:
-				room = minf(room, f - o.half - c.half - 1.2)
-	var q := me - pos
-	var f := q.dot(dir)
-	if f > 0.0 and f < 26.0 and absf(q.cross(dir)) < 1.9:
-		room = minf(room, f - c.half - 1.8)
-	for w in walkers:
-		q = Vector2(w.n.position.x, w.n.position.z) - pos
-		f = q.dot(dir)
-		if f > 0.0 and f < 12.0 and absf(q.cross(dir)) < 1.0:
-			room = minf(room, f - c.half - 1.0)
-	for b in game.beasts.list if game else []:
-		q = Vector2(b.n.position.x, b.n.position.z) - pos
-		f = q.dot(dir)
-		if f > 0.0 and f < 16.0 and absf(q.cross(dir)) < 1.35:
-			room = minf(room, f - c.half - 1.7)
+	c.scan = c.get("scan", 0.0) - dt                   # look ahead ten times a second
+	if c.scan <= 0.0:
+		c.scan = rng.randf_range(0.08, 0.12)
+		c.room = _room(c, pos, dir, me)
+	else:
+		c.room -= c.v * dt * 0.5
+	var room: float = c.room
 	var bend: float = c.get("bend", 0.0)
 	var go: float = minf(c.want / (1.0 + bend * 3.0), sqrt(maxf(room, 0.0) * 5.0))
 	c.v = move_toward(c.v, go, (2.2 if go > c.v else 7.0) * dt)
@@ -277,6 +278,32 @@ func _move(c: Dictionary, dt: float, me: Vector2) -> bool:
 	return true
 
 
+## free road ahead (m)
+func _room(c: Dictionary, pos: Vector2, dir: Vector2, me: Vector2) -> float:
+	var room := 60.0
+	for o in cars:
+		if not is_same(o, c):
+			var q: Vector2 = Vector2(o.n.position.x, o.n.position.z) - pos
+			var f := q.dot(dir)
+			if f > 0.0 and f < 30.0 and absf(q.cross(dir)) < 1.7 and o.get("dir", dir).dot(dir) > -0.3:
+				room = minf(room, f - o.half - c.half - 1.2)
+	var q := me - pos
+	var f := q.dot(dir)
+	if f > 0.0 and f < 26.0 and absf(q.cross(dir)) < 1.9:
+		room = minf(room, f - c.half - 1.8)
+	for w in walkers:
+		q = Vector2(w.n.position.x, w.n.position.z) - pos
+		f = q.dot(dir)
+		if f > 0.0 and f < 12.0 and absf(q.cross(dir)) < 1.0:
+			room = minf(room, f - c.half - 1.0)
+	for b in game.beasts.list if game else []:
+		q = Vector2(b.n.position.x, b.n.position.z) - pos
+		f = q.dot(dir)
+		if f > 0.0 and f < 16.0 and absf(q.cross(dir)) < 1.35:
+			room = minf(room, f - c.half - 1.7)
+	return room
+
+
 func _place(c: Dictionary, dt: float) -> void:
 	var a := _at(c.way, c.s, c.fwd)
 	var b := _at(c.way, minf(c.s + 5.0 + c.v * 0.5, c.way.len), c.fwd)
@@ -298,9 +325,12 @@ func _place(c: Dictionary, dt: float) -> void:
 
 
 func _spawn_walker(me: Vector2) -> void:
-	var near := walkers.size() < max_people / 2
-	var s := _way_near(me, 12.0 if near else 40.0, 60.0 if near else 120.0, 6, true)
-	if s.is_empty():
+	var close := 0
+	for w in walkers:
+		close += 1 if Vector2(w.n.position.x, w.n.position.z).distance_squared_to(me) < 2500.0 else 0
+	var near := close < max_people / 2
+	var s := _way_near(me, 9.0 if near else 40.0, 50.0 if near else 105.0, 6, true)
+	if s.is_empty() or (_fresh <= 0.0 and _seen(s.p)):
 		return
 	var shops := Streets.busy(world, s.p)
 	if rng.randf() > 0.12 + shops * 0.12:
@@ -324,9 +354,25 @@ func _spawn_walker(me: Vector2) -> void:
 		walkers.append({"talk": game.meet(n, _n * 91 + g * 17) if game else null, "n": n, "way": s.way, "fwd": fwd, "s": _along(s, fwd) - g * 0.15, "v": 0.0 if stands else pace, "off": side * (s.way.w * 0.5 + (0.7 if s.way.kind < 5 else 0.1) + g * 0.75), "face": (g * PI + rng.randf_range(-0.5, 0.5)) if group == 2 else rng.randf() * TAU, "ap": ap, "new": true})
 
 
+## would you see somebody appear there?
+func _seen(p: Vector2) -> bool:
+	var v: Vector3 = Vector3(p.x, player.global_position.y, p.y) - player.camera.global_position
+	return v.length() < 46.0 and v.normalized().dot(-player.camera.global_basis.z) > 0.5
+
+
+## a parked vehicle or a cart
+func _stuff_at(p: Vector2) -> bool:
+	for k in parked:
+		var q: Vector3 = parked[k].position
+		if absf(q.x - p.x) < 0.8 and absf(q.z - p.y) < 0.8:
+			return true
+	return game != null and game.stalls.taken(p, 0.35)
+
+
 func _walk(w: Dictionary, dt: float, me: Vector2) -> bool:
 	var pos := Vector2(w.n.position.x, w.n.position.z)
-	if not w.new and pos.distance_to(me) > 150.0:
+	w.far = pos.distance_to(me) > 45.0
+	if not w.new and pos.distance_to(me) > 118.0:
 		return false
 	if w.talk and w.talk.talking:
 		w.n.rotation.y = lerp_angle(w.n.rotation.y, atan2(me.x - pos.x, me.y - pos.y), 1.0 - exp(-6.0 * dt))
@@ -354,7 +400,7 @@ func _walk(w: Dictionary, dt: float, me: Vector2) -> bool:
 		w.k = 0.0
 		for k: float in [1.0, 0.7, 0.4]:
 			var v: Vector2 = Vector2(ahead[1].y, -ahead[1].x) * (w.off * k + signf(w.off) * 0.25)
-			if not Streets.built_on(world, ahead[0] + v) and (w.v > 0.0 or not Streets.built_on(world, a[0] + v)):
+			if not Streets.built_on(world, ahead[0] + v) and not _stuff_at(ahead[0] + v) and (w.v > 0.0 or not (Streets.built_on(world, a[0] + v) or _stuff_at(a[0] + v))):
 				w.k = k
 				break
 	var p: Vector2 = a[0] + Vector2(u.y, -u.x) * w.off * w.k

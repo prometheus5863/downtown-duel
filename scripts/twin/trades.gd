@@ -17,6 +17,8 @@ const FACTS := ["Haldwani is named after the haldu tree. The Bhabar was once ful
 
 static func offers(p: Node3D) -> Array:
 	var g: Node3D = p.game
+	if p.shop.has("snack"):                                # a stall in the street (stalls.gd)
+		return ([p.shop.snack[0]] if not p.shop.snack.is_empty() else []) + ["Show me what you have"]
 	match SORT.get(int(p.shop.get("board", -1)), ""):
 		"medicine":
 			return ["Something for the pain (12 coins)"]
@@ -41,6 +43,13 @@ static func offers(p: Node3D) -> Array:
 static func choose(p: Node3D, o: String) -> Dictionary:
 	var g: Node3D = p.game
 	var me: Node = g.player
+	var snack: Array = p.shop.get("snack", [])
+	if not snack.is_empty() and o == snack[0]:
+		if not me.spend(snack[1]):
+			return _broke(p, snack[1])
+		me.hp = minf(me.hp + snack[2], me.max_hp)
+		me.hp_changed.emit(int(me.hp), me.max_hp)
+		return p._say(snack[3])
 	if o.begins_with("Something for the pain"):
 		if me.hp >= me.max_hp and me.party.is_empty():
 			return p._say("\"You look fine to me. Keep your money.\"")

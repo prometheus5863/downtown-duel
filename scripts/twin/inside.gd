@@ -37,6 +37,9 @@ var leaf: Node3D
 var high := 3.0
 var rooms: Array = []                                 ## {r: Rect2, role, floor, bay}
 var fans: Array = []
+var lamps: Array = []
+var probe: ReflectionProbe
+var _lit := -1.0
 var folk: Array = []
 var family := ""                                       ## last name of the people who live here
 var kit := Kit.new()
@@ -576,9 +579,9 @@ func _place(id: String, r: Rect2, y: float, anywhere := false) -> Vector2:
 				kit.at = Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), Vector3(foot.x, y + 0.02, foot.y))
 				kit.thing(id, rng)
 				if id in ["sofa", "chair", "cot", "bed"]:
-					var sit: float = {"sofa": 0.46, "chair": 0.20, "cot": 0.62, "bed": 1.62}[id]
+					var sit: float = {"sofa": 0.78, "chair": 0.60, "cot": 0.62, "bed": 1.62}[id]      # sitting hips are 0.32 behind the feet
 					var to_side := into if id in ["sofa", "chair"] else into.orthogonal() * (1.0 if rng.randf() < 0.5 else -1.0)
-					var place := foot + into * sit + (Vector2.ZERO if id in ["sofa", "chair"] else to_side * (w * 0.5 - 0.25))
+					var place := foot + into * sit + (Vector2.ZERO if id in ["sofa", "chair"] else to_side * (w * 0.5 - 0.06))
 					seats.append([Vector3(place.x, y + 0.02, place.y), atan2(to_side.x, to_side.y)])
 				kit.at = Transform3D()
 				return foot + into * d * 0.5
@@ -596,11 +599,12 @@ func _lamp(r: Rect2, y: float, fan: bool) -> void:
 	var l := OmniLight3D.new()
 	l.position = Vector3(c.x, y + 2.3, c.y)
 	l.omni_range = clampf(r.size.length() * 0.9, 3.5, 7.0) if not _shed else 11.0
-	l.light_energy = 0.85 if not _shed else 1.5
+	l.light_energy = 0.95 if not _shed else 1.5
 	l.light_color = Color(1.0, 0.95, 0.86)
 	l.light_specular = 0.2
 	l.omni_attenuation = 0.8
 	add_child(l)
+	lamps.append(l)
 	if fan and _free(Rect2(c - Vector2(0.1, 0.1), Vector2(0.2, 0.2))):
 		var k := Kit.new()
 		var brown := Kit.paint(Color(0.32, 0.20, 0.13), Kit.METAL)
@@ -721,7 +725,7 @@ func _finish() -> void:
 		leaf.position = _leaf[0]
 		add_child(leaf)
 	# indoors the light comes from windows and lamps, not from the whole sky
-	var probe := ReflectionProbe.new()
+	probe = ReflectionProbe.new()
 	probe.size = Vector3(box.size.x + 0.5, _floors * STEP + 0.3, box.size.y + 0.5)
 	probe.position = Vector3(box.get_center().x, _floors * STEP * 0.5, box.get_center().y)
 	probe.origin_offset = Vector3(0, 1.5 - _floors * STEP * 0.5, 0)
@@ -734,6 +738,16 @@ func _finish() -> void:
 	probe.max_distance = 25.0
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	add_child(probe)
+
+
+## by day the light of the street comes in at the windows and the open front; at night there are only the lamps
+func daylight(night: float) -> void:
+	if absf(night - _lit) < 0.02 or probe == null:
+		return
+	_lit = night
+	probe.ambient_color_energy = lerpf(0.92, 0.36, night)
+	for l: OmniLight3D in lamps:
+		l.light_energy = lerpf(1.45, 0.95, night) if not _shed else lerpf(2.0, 1.5, night)
 
 
 ## swing the door open (or let it stand open at once)

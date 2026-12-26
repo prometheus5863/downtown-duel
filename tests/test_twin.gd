@@ -165,7 +165,18 @@ func _walk() -> void:
 	var under := func() -> float: return p.global_position.y - Geo.height(p.global_position.x, p.global_position.z)
 	await t.frames(30)
 	t.ok(p.is_on_floor() and under.call() > 0.8 and under.call() < 1.6, "the hero stands on the street", "%.2f" % under.call())
-	t.ok(g.world.tiles.values().filter(func(q): return q.level == 0).size() >= 9, "the town around is there", str(g.world.tiles.size()))
+	var me := Vector2(p.global_position.x, p.global_position.z)      # every tile within the range of full detail, wherever the game starts
+	var c := Vector2i(floori(me.x / 256.0), floori(me.y / 256.0))
+	var due := 0
+	var there := 0
+	for z in range(-2, 3):
+		for x in range(-2, 3):
+			var k := c + Vector2i(x, z)
+			var a := Vector2(k) * 256.0
+			if me.distance_to(me.clamp(a, a + Vector2(256, 256))) < g.world.reach[0] - 15.0:
+				due += 1
+				there += int(g.world.tiles.has(k) and g.world.tiles[k].level == 0)
+	t.ok(due >= 4 and there == due, "the town around is there", "%d of %d tiles" % [there, due])
 	var from := p.global_position
 	Input.action_press("move_forward")
 	await t.frames(80)

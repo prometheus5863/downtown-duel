@@ -13,5 +13,5 @@ void fragment() {
 	else if (k > 0.55 && k < 0.7) { METALLIC = 0.8; ROUGHNESS = 0.35; }
 	else if (k > 0.35 && k < 0.5) { ROUGHNESS = 0.05; SPECULAR = 0.7; dust *= 0.3; }
 	else if (k < 0.3) { EMISSION = c * (0.10 + 5.0 * lamps * twin_night); ROUGHNESS = 0.2; }
-	ALBEDO = mix(c, vec3(0.42, 0.35, 0.26), dust * 0.55);
+	ALBEDO = mix(c, vec3(0.40, 0.34, 0.27), dust * 0.42);
 }

@@ -58,6 +58,7 @@ func _ready() -> void:
 			data[k] = Geo.read(k)
 	var noise: Texture2D = load("res://assets/generated/grain.png")
 	ground = _shader("terrain", noise)
+	ground.set_shader_parameter("stones", load("res://assets/generated/stones.png"))
 	for k in ["cls", "sat", "far_sat", "dirs"]:
 		ground.set_shader_parameter({"cls": "cls_map"}.get(k, k), Geo.tex[k])
 	ground.set_shader_parameter("height_map", Geo.tex.height)

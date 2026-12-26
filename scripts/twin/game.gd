@@ -6,6 +6,8 @@ const Geo := preload("res://scripts/twin/geo.gd")
 const Streets := preload("res://scripts/twin/streets.gd")
 const Vehicle := preload("res://scripts/twin/vehicle.gd")
 const Traffic := preload("res://scripts/twin/traffic.gd")
+const Stalls := preload("res://scripts/twin/stalls.gd")
+const Limbs := preload("res://scripts/twin/limbs.gd")
 const Person := preload("res://scripts/twin/person.gd")
 const Hud := preload("res://scripts/twin/hud.gd")
 const MapView := preload("res://scripts/twin/map_view.gd")
@@ -31,7 +33,7 @@ const BOARDS := ["General Store", "Medical Store", "Sweets & Snacks", "Hardware 
 	"Hair Salon", "Seeds & Fertiliser", "Dairy", "Bakery", "Furniture House", "Steel Utensils", "Footwear", "Jewellers", "Opticals", "Building Material", "Flour Mill", "Two Wheeler Repair", "Momo & Chowmein", "Fresh Juice", "Coaching Classes", "Property Dealer",
 	"Gift Corner", "Sports Goods", "Electronics", "Watch Repair", "Stationers", "Cold Drinks", "Computer Centre", "Tent House", "Paints & Sanitary", "Spices", "Tiles & Marble", "Dental Clinic", "Pathology Lab", "Tour & Travels", "Garments", "Farm Tools"]
 const LOOK := 2.4                                 ## how much it counts what you look at, against what is closest (m)
-const START := Vector2(1395, 430)                 ## Kaladhungi Road, in the middle of the bazaar
+const START := Vector2(1580, 508)                 ## the busiest shop street in the middle of town, the morning sun behind you
 const KIND_KEYS := ["scooter", "bike", "car", "jeep", "cycle", "tractor"]
 static var save_path := SAVE
 
@@ -39,6 +41,7 @@ static var save_path := SAVE
 @onready var light: Node3D = $Env
 var player: CharacterBody3D
 var traffic: Node3D
+var stalls: Node3D                                ## carts and tea stalls at the edge of the street
 var hud: CanvasLayer
 var map: Control
 var options: CanvasLayer                          ## Esc: pause, picture, sound, quit
@@ -85,11 +88,18 @@ func _ready() -> void:
 	player.dresser = func(m: Node3D) -> void: Person.dress(m, 1, "hero")
 	world.eye = player
 	_society()
+	Person.limbs = Limbs.new()
+	add_child(Person.limbs)
 	traffic = Traffic.new()
 	traffic.world = world
 	traffic.player = player
 	traffic.game = self
 	add_child(traffic)
+	stalls = Stalls.new()
+	stalls.world = world
+	stalls.player = player
+	stalls.game = self
+	add_child(stalls)
 	beasts = Beasts.new()
 	beasts.world = world
 	beasts.player = player
@@ -132,7 +142,7 @@ func _ready() -> void:
 	var ears := Sounds.new()
 	ears.game = self
 	add_child(ears)
-	travel(at, d.is_empty(), d.get("yaw", deg_to_rad(61)))
+	travel(at, d.is_empty(), d.get("yaw", deg_to_rad(75)))
 
 
 ## the living world: simulation, saving, the people of the simulation in the streets
@@ -154,7 +164,9 @@ func _society() -> void:
 	crowd = Residents.new()
 	crowd.rig = Person.rig
 	crowd.limit = 14
-	crowd.dresser = func(m: Node3D, p: Dictionary, age: int) -> void: Person.dress(m, int(p.id) * 7 + 3, "man" if p.sex == "m" else "woman", age)
+	crowd.dresser = func(m: Node3D, p: Dictionary, age: int) -> void:
+		Person.dress(m, int(p.id) * 7 + 3, "man" if p.sex == "m" else "woman", age)
+		Person.limbs.add(m)
 	crowd.router = _route
 	add_child(crowd)
 
@@ -182,14 +194,14 @@ func _note() -> void:
 # ------------------------------------------------------------------ people, homes, shops
 
 ## Everybody can be talked to: people in the street, behind a counter, at home.
-func meet(n: Node3D, who: int, role := "street", place: Node3D = null, bay := -1) -> Node3D:
+func meet(n: Node3D, who: int, role := "street", place: Node3D = null, bay := -1, shop := {}) -> Node3D:
 	var p: Node3D = Passer.new()
 	p.who = who
 	p.role = role
 	p.game = self
 	p.place = place
 	if role == "keeper":
-		p.shop = shop_at(place, bay)
+		p.shop = shop_at(place, bay) if shop.is_empty() else shop
 	n.add_child(p)
 	return p
 
@@ -362,7 +374,7 @@ func _look_round() -> void:
 		var s := v.length() + (1.0 - f.dot(v.normalized())) * LOOK + (1.2 if n.has_method("family") else 0.0) - (1.4 if n.get("role") == "keeper" else 0.0)
 		if s < best:
 			best = s
-			target = {"kind": "talk", "node": n, "label": "Look round %s" % n.display_name if n.has_method("family") else ("Talk to %s" % n.display_name if not n.get("role") else ("Talk to the shopkeeper" if n.role == "keeper" else "Talk"))}
+			target = {"kind": "talk", "node": n, "label": "Look round %s" % n.display_name if n.has_method("family") else ("Talk to %s" % n.display_name if not n.get("role") else ("Talk to the %s" % n._job if n.role == "keeper" else "Talk"))}
 	if not doors.door.is_empty():
 		var q := Geometry2D.get_closest_point_to_segment(Vector2(p.x, p.z), doors.door.w.a, doors.door.w.b)
 		var v := Vector3(q.x - p.x, 0, q.y - p.z)
@@ -440,6 +452,7 @@ func travel(to: Vector2, exact := false, yaw := INF) -> void:
 	world.floor_at = Vector2i(1 << 20, 0)
 	world._floor()
 	traffic.clear()
+	stalls.clear()
 	beasts.clear()
 	wild.clear()
 	doors.clear()
@@ -577,6 +590,7 @@ func _process(dt: float) -> void:
 	if player.riding == null and player.can_control and Input.is_action_just_pressed("cmd_call"):
 		_call()
 	traffic.hour = light.hour
+	light.indoors = doors.inside != null
 	# never fall through: the land is known everywhere
 	var y := Geo.height(player.global_position.x, player.global_position.z)
 	if player.riding == null and player.global_position.y < y - 2.0:

@@ -30,7 +30,7 @@ void fragment() {
 	} else {
 		bool arm = x > 0.19 && y > 1.2, leg = y < 0.95;
 		float neck = neck_y - 0.6 * z - (front ? 0.055 * smoothstep(0.034, 0.0, x) : 0.0), hem = skin_c.a > 0.85 ? 0.955 : 0.865;
-		c = texture(skin_tex, UV).rgb; c = mix(vec3(dot(c, vec3(0.35, 0.5, 0.15))), c, 0.45) * skin_c.rgb * 2.1; rough = 0.55; is_cloth = 0.0;
+		c = texture(skin_tex, UV).rgb; c = mix(vec3(dot(c, vec3(0.35, 0.5, 0.15))), c, 0.30) * mix(vec3(dot(skin_c.rgb, vec3(0.35, 0.5, 0.15))), skin_c.rgb, 0.82) * 2.25; rough = 0.55; is_cloth = 0.0;
 		if (arm ? x < upper.a : (y > hem && (y < neck || x > 0.155))) {
 			c = cloth(upper.rgb, trim.a, p); is_cloth = 1.0;
 			if (arm && x > upper.a - 0.016) c *= 0.74;

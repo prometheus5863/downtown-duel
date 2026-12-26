@@ -107,6 +107,8 @@ func _process(dt: float) -> void:
 			_build(b, shop.side, -1, true)
 	for id in places.keys():
 		var e: Dictionary = places[id]
+		if e.state == "ready":
+			e.node.daylight(world.night)
 		if e.state == "busy" or e.node == inside:
 			continue
 		var d := 1e9

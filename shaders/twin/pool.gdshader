@@ -15,5 +15,5 @@ void fragment() {
 	if (beam > 0.5) { float d = clamp(1.0 - UV.y, 0.0, 1.0),       // edge smoothing also asks a little past the edge
 			 x = abs(UV.x - 0.5) * 2.0; i = smoothstep(1.0, 0.15, x / (0.30 + 0.70 * d)) * smoothstep(0.0, 0.10, d) * pow(1.0 - d, 1.5) * 1.1; }
 	else { float r = length(UV - 0.5) * 28.0, q = 42.0 / (42.0 + r * r); i = max(q * sqrt(q) - 0.075, 0.0); }
-	ALBEDO = vec3(1.0, 0.92, 0.78) * i * (beam > 0.5 ? 0.13 : 0.074) * twin_night * (0.55 + 0.5 * texture(detail, wp.xz * 0.35).r + 0.5 * texture(detail, wp.xz * 1.3).r - 0.5 * texture(detail, wp.xz * 0.10).b);
+	ALBEDO = vec3(1.0, 0.92, 0.78) * i * (beam > 0.5 ? 0.13 : 0.074) * twin_night * (0.55 + 0.5 * texture(detail, wp.xz * 0.35).r + 0.5 * texture(detail, wp.xz * 1.3).r - 0.12 * texture(detail, wp.xz * 0.10).b);
 }

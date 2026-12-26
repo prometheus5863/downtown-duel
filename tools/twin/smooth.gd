@@ -18,7 +18,7 @@ func _init() -> void:
 	if OS.has_environment("HOUR"):
 		g.light.hour = float(OS.get_environment("HOUR"))
 	var arg := OS.get_cmdline_user_args()
-	for j: Array in [["walk", 1395, 430, 61, "", 16.0], ["ride", 1300, 380, 61, "bike", 16.0], ["highway", 560, 10480, 0, "car", 16.0]]:
+	for j: Array in [["walk", 1580, 508, 75, "", 16.0], ["ride", 1300, 380, 61, "bike", 16.0], ["highway", 560, 10480, 0, "car", 16.0]]:
 		if arg.is_empty() or j[0] in arg:
 			await drive(j)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(load("res://scripts/twin/game.gd").save_path))
