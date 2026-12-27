@@ -394,6 +394,10 @@ func _run_it() -> void:
 # ------------------------------------------------------------------ files
 
 func _files() -> void:
+	app.ui.plans()
+	await process_frame
+	t.ok(app.ui.window != null and not DirAccess.dir_exists_absolute(app.base), "looking at my plans makes no folder before something is saved")
+	app.ui.close()
 	app.plan.title = "Test: evening at the college"
 	app.commit("Title")
 	await _key(KEY_S, true)

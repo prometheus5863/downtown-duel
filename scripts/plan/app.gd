@@ -375,10 +375,12 @@ func checks() -> Array:
 	return _checks
 
 
-static func folder(kind: String) -> String:
+## whoever only looks passes make = false: no folder in Documents before something is saved
+static func folder(kind: String, make := true) -> String:
 	var b := base if base != "" else OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join(Ui.NAME)
 	var d := b.path_join(kind)
-	DirAccess.make_dir_recursive_absolute(d)
+	if make:
+		DirAccess.make_dir_recursive_absolute(d)
 	return d
 
 
@@ -410,7 +412,10 @@ func save_as() -> void:
 
 
 func open_file() -> void:
-	DisplayServer.file_dialog_show("Open a plan", folder("plans"), "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.json;Plans"]), func(ok: bool, files: PackedStringArray, _f: int) -> void:
+	var d := folder("plans", false)
+	if not DirAccess.dir_exists_absolute(d):
+		d = OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+	DisplayServer.file_dialog_show("Open a plan", d, "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.json;Plans"]), func(ok: bool, files: PackedStringArray, _f: int) -> void:
 		if ok and files.size() > 0:
 			open(Plan.read(files[0]), files[0]))
 

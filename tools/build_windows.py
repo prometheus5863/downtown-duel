@@ -64,15 +64,15 @@ if not PLANNER:
 os.makedirs(OUT, exist_ok=True)
 c, o = run([GODOT, "--headless", "--path", ".", "--export-release", PRESET, EXE])
 need(c == 0 and "ERROR" not in o and os.path.getsize(PCK) > (40 if PLANNER else 60) * 2**20, f"export: exe {os.path.getsize(EXE) / 1e6:.0f} MB, pack {os.path.getsize(PCK) / 1e6:.0f} MB", o)
-with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:                          # away from the project, so that nothing is found there by chance
-    c, o = run([GODOT, "--headless", "--main-pack", PCK, "-s", os.path.join(P, "tools", "check_pack.gd")], cwd=d)
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:                          # away from the project, so that nothing is found there by chance;
+    c, o = run([GODOT, "--headless", "--main-pack", PCK, "-s", os.path.join(P, "tools", "check_pack.gd")], cwd=d, APPDATA=d)   # settings and saves stay in it too
     need("PACK OK" in o, "pack: " + " ".join(re.findall(r"^pack: (.*)$", o, re.M)), o)
-    if PLANNER:                                                                             # its settings and plans stay in this folder too
+    if PLANNER:
         c, o = run([EXE, "--", "check=" + d.replace("\\", "/")], cwd=d, limit=120, APPDATA=d)
         r = json.load(open(os.path.join(d, "check.json"), encoding="utf8")) if os.path.exists(os.path.join(d, "check.json")) else {}
         need(c == 0 and r.get("ok") and "ERROR" not in o, f"the real program: {r.get('came')} people came, all out {r.get('empty')} s after the alarm, report written, exit code {c}", o + "\n" + json.dumps(r))
         try_it([], 8, APPDATA=d)
-if not PLANNER: try_it(["--resolution", "1280x720", "--", "windowed", "check"], 14)
+    else: try_it(["--resolution", "1280x720", "--", "windowed", "check"], 25, APPDATA=d)   # longer: it starts without a shader cache
 if "--no-zip" not in sys.argv:
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         z.write(EXE, NAME + ".exe"); z.write(PCK, NAME + ".pck"); z.write(os.path.join(P, "docs", README), "README.txt")

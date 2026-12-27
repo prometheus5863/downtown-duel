@@ -469,7 +469,7 @@ func plans() -> void:
 	for f: String in _files(Plan.EXAMPLES):
 		b.add_child(_card(Plan.read(f), f, false))
 	b.add_child(Look.head("My plans"))
-	var own := _files(app.folder("plans"))
+	var own := _files(app.folder("plans", false))
 	if own.is_empty():
 		b.add_child(Look.label("Nothing saved yet.", 12, Look.DIM))
 	for f: String in own:
@@ -478,6 +478,8 @@ func plans() -> void:
 
 static func _files(dir: String) -> Array:
 	var out := []
+	if not DirAccess.dir_exists_absolute(dir):
+		return out
 	for f in DirAccess.get_files_at(dir):
 		if f.ends_with(".json"):
 			out.append(dir.path_join(f))
