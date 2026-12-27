@@ -1,10 +1,11 @@
 # Haldwani Crowd Planner — project notes for Claude Code
 
-Godot **4.7.2**, GDScript. Four programs share this repo, newest first. **The crowd planner is the main one.** The owner wants it "as not a
+Godot **4.7.2**, GDScript. Five programs share this repo, newest first. **The crowd planner is the main one.** The owner wants it "as not a
 game but a crowd planner" (December 2026): quiet and exact, no game elements, no work on icons.
 
 | Program | Scene | Code | Export preset |
 |---|---|---|---|
+| Its page and browser version, [online](https://prometheus5863.github.io/haldwani-crowd-planner/) | `scenes/show.tscn` | `scripts/plan/show*.gd`, `site/` | Planner Web |
 | **Haldwani Crowd Planner** (`docs/PLANNER.md`) | `scenes/planner.tscn` | `scripts/plan/`, `shaders/plan/`, `tools/plan/` | Planner |
 | The real-size Haldwani as a game | `scenes/twin.tscn` (main scene) | `scripts/twin/`, `shaders/twin/`, `tools/twin/` | Windows |
 | Worlds of Karma, the small-world RPG (`docs/GAME.md`) | `scenes/arena.tscn` | `scripts/*.gd`, `tools/gen_world.py` | Web |
@@ -43,12 +44,28 @@ Windows releases: `python tools/build_windows.py planner` (or without a word for
 - `multimesh_set_mesh` only after `multimesh_allocate_data(…, use_indirect = true)`. Godot's triangle counter counts all possible figures.
 - CanvasItems added during `_process` are sorted one frame later: every brush in `land.gd` has its own `z_index`.
 - `land.gd` waits for its own signal `ticked`, so a freed node takes its waiting functions with it.
+- `dFdx`, `dFdy` and `fwidth` inside an `if` give "not a number" along the edge of the branch: black specks. Work them out before it.
+- In Compatibility a mesh's CUSTOM0/1 in RGBA8 arrive with their first part only: store floats (`pack_figures.gd`).
 - Things loaded by path aren't exported by themselves: `tools/twin/pack_list.py` follows the scripts (run by build_windows.py).
 
 **Tools** (`tools/plan/`, all need a window: `python tools/quiet.py <godot> --path . -s tools/plan/check.gd -- <plan>` opens it on a desktop of its
 own, not in the way of whoever works at the computer; `--position` beside the screen doesn't work, Godot moves it back): `check.gd` works a plan out and prints everything ·
 `ui_shot.gd` photographs the program doing what `DO="run; at 18.4; evac; shot x"` says · `smooth.gd` time between pictures ·
 `ground.gd` the walkable map as a picture · `shot.gd` a plan on the town · `make_figures.gd` people → `assets/plan/figures.res`.
+
+## Page and browser version
+- Online in a repository of its own, `prometheus5863/haldwani-crowd-planner`: finished files only, GitHub Pages, the Windows zip as a release. The sources are
+  here. `python tools/build_site.py` builds everything into `export/site` (its head lists the steps), `python tools/publish_site.py` puts it online and compares.
+  After a change of scripts or shaders both; of the calculation or an example `build_site.py runs film app shaders page check`. Ask before publishing.
+- A browser has no compute shaders, so it can't work a plan out: `tools/plan/record.gd` writes an example's run down, `pack_runs.py` packs it, `replay.gd`
+  plays it to the same panels. `show.gd` extends `app.gd` (`locked`: nothing can be changed), `show_ui.gd` extends `ui.gd`, `crowd_gl.gd` has the names of `crowd.gd`.
+- Compatibility renderer: `#if CURRENT_RENDERER == RENDERER_COMPATIBILITY` in the town's shaders, light and colours in `shaders/twin/web*.gdshaderinc`, shadows are
+  a picture (`shade.gd`). Try it without a browser: `tools/plan/show_shot.gd` with `--rendering-method gl_compatibility`.
+- `site/start.js` prepares the shaders before Godot asks for them; `shaders.json.gz` (`tools/plan/web_shaders.py`) must hold the very same texts, so it is made
+  again after every export. `site/town.js` builds the tiles on threads of the browser with the sums of `tile.gd` and `_trees()` in `world.gd`: change both
+  together, `test_web_town` compares them. The map comes from `.town` files (`pack_town.py`): the middle at once, the rest while people already watch.
+- Nothing is drawn flat one by one: a line or a dot costs a browser about 35 calls. `ink.gd` collects them (planner too).
+- The page itself is `site/index.html`, one file. What it says about the events must agree with the reports in `export/runs`, and it carries all map credits.
 
 ## Real-size map (planner and real-size game)
 - 28 x 19 km, 205,000 buildings. `world.gd` loads 256 m tiles around the camera (or `focus`) in three levels of detail on worker threads:
@@ -224,7 +241,7 @@ Separate, unrelated: Merkur-targeted slot prototype + RTP simulation (casino stu
 `python tools/run_tests.py . [names …] [--no-window]` runs every `tests/test_*.gd` whose name contains one of the names (none = all; PASS/FAIL
 lines; any engine `ERROR:` fails the run). Files with `## windowed` in their head need the graphics card and run on a desktop of their own (`tools/quiet.py`), three at a time;
 `## parts: a b | c` starts one process per part. The rest runs headless, four at a time, each with its own save file.
-Planner (`. plan crowd examples report`): `test_plan` (rules, files), `test_crowd` (the crowd against measurements), `test_planner` (mouse and keys), `test_examples`, `test_report`.
+Browser version: `test_web_town` (its tiles against those of `tile.gd`; needs Node). Planner (`. plan crowd examples report`): `test_plan` (rules, files), `test_crowd` (the crowd against measurements), `test_planner` (mouse and keys), `test_examples`, `test_report`.
 `test_world.gd` walks through every door and up every staircase.
 Tests use `tests/harness.gd` (`world()`, `ok()`, `eq()`) and a redirected save path. Run them before every commit.
 Single test: `godot --headless --path . -s res://tests/test_save.gd` (SceneTree script).

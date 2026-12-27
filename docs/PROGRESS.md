@@ -18,6 +18,7 @@ Plan: `docs/PLAN.md`. Spec: `docs/FABLE_BRIEF.md`.
 | Living world: map of Haldwani, 192 years of history (`WORLD.md`) | **done** |
 | Real-size Haldwani, 28 x 19 km, as a Windows game | **done** |
 | **Haldwani Crowd Planner** (`PLANNER.md`), the main program since 2026-12-27 | **done** |
+| The planner's page with a browser version, [online](https://prometheus5863.github.io/haldwani-crowd-planner/) | **done** |
 | M4 – M8 of the small-world RPG | on hold |
 
 ## Standing issues
@@ -33,6 +34,26 @@ Plan: `docs/PLAN.md`. Spec: `docs/FABLE_BRIEF.md`.
 | 2026-12-26 | Realism pass | Export OK, pack 155 MB (zip 90 MB), **PACK OK** (88 creatures, 11 resource fields, buildings, residents, shaders). In Chromium the intro flyover was seen rendering; the final build (sky tweak after that) boots with a clean console, but its frames weren't seen because the pane was hidden. |
 | 2026-11-17 | M3 | Export OK, pack 149 MB (zip about 86 MB). `tools/check_pack.gd` run against the exported pack: world loads, 65 creatures, 8 resource fields, mine generated, player model present (**PACK OK**). In Chromium the loading screen clears and the main loop runs with no game errors (only "zero-size framebuffer" WebGL warnings because the browser pane was hidden, so frames weren't visible). A "0.2 MB pack" seen once was a measuring mistake (the export command was piped through `head`, which returned before Godot finished writing). |
 | 2026-11-17 | M0 + M1 + M2 (`eeb024a`) | Export OK with no errors (Godot 4.7.2 templates installed from the official release). In Chromium (browser pane, served from `export/web` on localhost) the engine boots: WebGL 2 / Compatibility, single-threaded, no console errors. The exported `index.pck` also runs 600 frames headless in desktop Godot with zero errors, so every scene, script and `data/*.json` is in the pack. **Not seen:** in-browser gameplay frames (the pane was hidden, so the page didn't render). |
+
+---
+
+## The planner as a page: 3D in the browser (2026-12-27)
+**Why:** "can i host it all somewhere for free so i can just share a link and the person sees all this". GitHub Pages, in a public repository of its own
+(`haldwani-crowd-planner`) that holds only the finished page, with the Windows zip as a release. How it is built: `CLAUDE.md`, "Page and browser version".
+
+**Done**
+- The four examples in 3D in the browser: day and evacuation test, timeline, results, colours, walking, search, the whole map from Kathgodam to Lalkuan,
+  mouse and keys or fingers. They are recordings of real runs; a browser has no compute shaders and can't work a new plan out.
+- 26 MB instead of 190 until the town stands: the middle of the map first, people as pictures of 2048 points a row, everything packed.
+- 5 to 8 seconds until the town stands instead of minutes: shaders are prepared side by side while files are loading, tiles are built on threads of the
+  browser, light and shadows are the town's own instead of Godot's.
+- A page around it: half a minute of film, the events with their results and reports, what is real and what is estimated, how far to trust it.
+
+**Verified:** Edge on the RTX 4060 Laptop, window 1440x900: 4 to 16 ms a picture; phone size with touch: about 15 to 25 ms. `test_web_town`: the tiles of the
+browser are those of the Windows program. **Not tried:** real phones, Safari, Firefox.
+
+**Found on the way:** the ground of the Windows program had a circle of black specks 90 m around the camera (differences between neighbouring points worked out
+inside a branch). Gone in both versions. Walking no longer begins in front of a wall, and nobody's head is in the picture any more.
 
 ---
 

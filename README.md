@@ -4,6 +4,9 @@ Plan an event on the **real map of Haldwani**, let thousands of people walk thro
 the queues last and how fast everybody gets out. For Windows, made with Godot 4.7. The map covers 28 by 19 kilometres from Kathgodam to
 Lalkuan at true size: 205,000 real building outlines, the real streets with their names, the real lie of the land.
 
+**[Look at it in your browser](https://prometheus5863.github.io/haldwani-crowd-planner/)**: the 3D town with four events already worked out, their reports, and the
+download for Windows.
+
 ![The festival evening at the Ramlila Ground at its fullest minute](docs/planner/evening.jpg)
 
 - **Draw on the map:** event areas, places people want to be, gates with check lanes, barriers, one-way streets, emergency routes, stages,
@@ -23,6 +26,8 @@ Lalkuan at true size: 205,000 real building outlines, the real streets with thei
 How it works, what it was checked against, what is real and what is estimated, and all sources: **[docs/PLANNER.md](docs/PLANNER.md)**.
 
 ## Get it running
+Finished program for Windows: [download the zip](https://github.com/prometheus5863/haldwani-crowd-planner/releases/latest), unpack it, start it.
+
 From the project folder, with [Godot 4.7.2](https://godotengine.org) and Python 3:
 
 ```

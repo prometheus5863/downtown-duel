@@ -146,6 +146,14 @@ independent validation. It has not been compared with filmed crowds in Haldwani.
 - Traffic, rain, heat, fire, smoke and what a loudspeaker says are not in the calculation. Slopes and stairs don't slow anybody down.
 - Work the plan out with the police, the fire service, the hospital and the event's safety officer.
 
+## In the browser
+[The page](https://prometheus5863.github.io/haldwani-crowd-planner/) shows the four examples in 3D with nothing to install: the same town, people and results,
+from any side, at any minute and on foot. A browser can't do the calculation, so they were worked out beforehand with this program and written down every two
+seconds. That means: nothing can be changed there, and the alarm goes at one hour only (Ramlila Ground 20:00, bazaar 19:00, stadium 17:00, Gaula 05:20).
+It loads about 26 MB, needs WebGL 2 and is best on a computer. The numbers are those of the program; the picture is a little simpler.
+
+To plan something of your own you need the program for Windows, which the page offers too.
+
 ## Size and speed
 Up to 100,000 people on up to 2 by 2 kilometres; how fast depends on the graphics card. Tried on a laptop with an RTX 4060: the 2,500
 people of the festival evening take half a minute for five hours, 20,000 people on 2 km about two and a half minutes for three hours, and
