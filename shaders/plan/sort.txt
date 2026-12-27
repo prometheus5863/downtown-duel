@@ -1,0 +1,19 @@
+//@ Agents Pred Crowd Head Next Folk Awake
+// everybody into one list, cell by cell: neighbours on the ground are neighbours in memory. After this head[c] is where cell c begins.
+// Also who has to be worked on in this step: an audience that stands still among people who stand still is looked at once a second only.
+layout(local_size_x = 64) in;
+void main() {
+	uint i = gl_GlobalInvocationID.x;
+	if (i >= uint(par.count)) return;
+	uint c = next_[i];
+	if (c == NONE) return;
+	uint k = atomicAdd(head[c], 0xffffffffu) - 1u, s = agents[i].state; int n = par.count; vec2 p = agents[i].p, v = agents[i].v;
+	next_[i] = k;
+	folk[k] = Folk(p, v, pred[3 * n + int(i)].xy, i, s | uint(agents[i].r * 8192.0 + 0.5) << 3 | target(i) << 15 | waits(i) << 30);
+	if (s == STAYING && (uint(pc.step_) + i) % 10u != 0u && dot(v, v) < 0.0004) {
+		vec2 flow = around(p).yz;
+		if (dot(flow, flow) < 0.0003) { pred[k] = vec4(p, 0.0, -1.0); pred[n + int(k)] = pred[k]; pred[2 * n + int(k)] = vec4(0.0); return; }
+	}
+	uint a = atomicAdd(awake_count, 1u); awake[a] = k;
+	if ((a & 63u) == 0u) atomicAdd(awake_groups, 1u);
+}

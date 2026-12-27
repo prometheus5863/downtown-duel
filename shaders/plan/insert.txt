@@ -1,0 +1,17 @@
+//@ Agents Pred Head Next Acc
+// counts everybody into the 0.75 m search grid and into the square metres (four numbers: people | those who want to get on << 16, their speed x, y, and how fast those get on). next_ keeps the search cell until sort.txt turns it into a place in the list
+layout(local_size_x = 64) in;
+void main() {
+	uint i = gl_GlobalInvocationID.x;
+	if (i >= uint(par.count)) return;
+	next_[i] = NONE;
+	if (!walking(agents[i].state)) return;
+	vec2 p = agents[i].p, v = agents[i].v; ivec2 b = ivec2(p) >> 3;
+	if (any(lessThan(b, par.box.xy)) || any(greaterThanEqual(b, par.box.zw))) return;
+	uint c = cell(square(p)); atomicAdd(head[c], 1u); next_[i] = c;
+	ivec2 g = clamp(ivec2(p), ivec2(0), ivec2(par.m - 1));
+	int k = (g.y * par.m + g.x) * 4; uint s = agents[i].state;
+	bool on = s != STAYING && !(s == GOING && ((agents[i].hist >> 1) & 63u) > 0u && agents[i].pass_ == 0u);      // who queues at a way in is counted there, see lost()
+	atomicAdd(acc[k], on ? 65537 : 1); if (on) atomicAdd(acc[k + 3], int(round(dot(v, pred[3 * par.count + int(i)].xy) * 256.0)));
+	atomicAdd(acc[k + 1], int(round(v.x * 256.0))); atomicAdd(acc[k + 2], int(round(v.y * 256.0)));
+}

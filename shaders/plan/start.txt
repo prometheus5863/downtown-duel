@@ -1,0 +1,26 @@
+//@ Field Codes Marks Solid Goals
+// a fresh way map: 0 at the goal, far away everywhere else. pc.step_ = layer; pc.a = 0 place number pc.b, 1 way home number pc.b, 2 everything outside the event; pc.b = 1: only where a way home begins (no closed yards)
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(set = 0, binding = 18, std430) buffer List { uint list[]; };
+layout(set = 0, binding = 19, std430) buffer Args { uint args[]; };
+layout(set = 0, binding = 20, std430) buffer Flag { uint flag[]; };
+shared uint any_;
+void main() {
+	ivec2 c = ivec2(gl_GlobalInvocationID.xy); if (gl_LocalInvocationIndex == 0u) any_ = 0u; barrier();
+	vec4 q = texelFetch(codes, c, 0), m = texelFetch(marks, c, 0) * 255.0 + 0.5;
+	bool goal = q.r > 0.0 && texelFetch(solid, c, 0).r <= 0.28 && (pc.a == 0 ? int(m.r) == pc.b : (pc.a == 1 ? int(m.g) == pc.b : int(m.b) == 0));
+	if (goal && pc.a == 2 && pc.b == 1) { goal = false; for (int k = 0; k < par.homes; k++) if (imageLoad(field, ivec3(c, int(goals[par.goals + k].layer))).r < INF * 0.5) { goal = true; break; } }
+	imageStore(field, ivec3(c, pc.step_), vec4(goal ? 0.0 : INF)); if (goal) atomicOr(any_, 1u);
+	barrier();
+	if (gl_LocalInvocationIndex == 0u) {
+		uint nb = uint(par.n) / 16u;
+		if (any_ != 0u) {      // the blocks around a goal have to look at it too
+			for (int k = 0; k < 5; k++) {
+				ivec2 q = ivec2(gl_WorkGroupID.xy) + ivec2(k == 1 ? 1 : (k == 2 ? -1 : 0), k == 3 ? 1 : (k == 4 ? -1 : 0));
+				if (q.x < par.box.x || q.y < par.box.y || q.x >= par.box.z || q.y >= par.box.w) continue;
+				uint h = uint(q.x + q.y) & 1u, id = uint(q.y) * nb + uint(q.x);
+				if (atomicExchange(flag[h * nb * nb + id], 1u) == 0u) list[h * nb * nb + atomicAdd(args[h * 4u], 1u)] = id;
+			}
+		}
+	}
+}

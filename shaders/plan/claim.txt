@@ -1,0 +1,19 @@
+//@ Agents Codes Gates Lanes
+// who stands first in front of each checking lane
+layout(local_size_x = 64) in;
+void main() {
+	uint i = gl_GlobalInvocationID.x;
+	if (i >= uint(par.count)) return;
+	uint s = agents[i].state;
+	if (s != GOING || agents[i].pass_ != 0u) return;
+	vec2 p = agents[i].p;
+	uint g = uint(texelFetch(codes, clamp(ivec2(p / CELL), ivec2(0), ivec2(par.n - 1)), 0).g * 255.0 + 0.5);
+	if (g == 0u || g > uint(par.gates)) return;
+	Gate q = gates[g - 1u];
+	if (q.service <= 0.0) return;
+	float side = dot(p - q.a, q.n); vec2 ab = q.b - q.a; float u = dot(p - q.a, ab) / dot(ab, ab);
+	if (side >= 0.0 || side < -1.3 || u < 0.0 || u > 1.0) return;
+	uint lane = q.lane0 + min(uint(u * float(q.lanes)), q.lanes - 1u);
+	uint turn = min(uint(agents[i].wait + 45.0 + 30.0 * side), 4095u);       // who has waited longest goes first; a metre further back counts like half a minute less
+	atomicMin(lanes[lane * 4u], ((4095u - turn) << 20u) | (i & 0xfffffu));
+}

@@ -1,0 +1,171 @@
+//@ Agents Pred Head Field Codes Solid Crowd Gates Goals Folk Awake
+// where everybody wants to be a tenth of a second from now. Reads people, writes only pred.
+// The rule: look into 13 directions, see how far each one is free if the others keep walking as they do, and take the one that gets
+// you on best (Moussaid, Helbing, Theraulaz 2011). How fast depends on how full it is around you (Weidmann 1993).
+layout(local_size_x = 64) in;
+const int K = 13;
+const float AN[16] = float[](0.0, -0.2, 0.2, -0.42, 0.42, -0.68, 0.68, -1.0, 1.0, -1.35, 1.35, -1.75, 1.75, 0.0, 0.0, 0.0);      // left first; the last three fill the fourth vec4
+const float CA[16] = float[](1.0, 0.9800666, 0.9800666, 0.9130889, 0.9130889, 0.7775727, 0.7775727, 0.5403023, 0.5403023, 0.2190067, 0.2190067, -0.1782461, -0.1782461, 1.0, 1.0, 1.0), SA[16] = float[](0.0, -0.1986693, 0.1986693, -0.4077605, 0.4077605, -0.628793, 0.628793, -0.841471, 0.841471, -0.9757234, 0.9757234, -0.9839859, 0.9839859, 0.0, 0.0, 0.0);      // their cosines and sines
+const vec2 EIGHT[8] = vec2[](vec2(1.0, 0.0), vec2(0.7071068, 0.7071068), vec2(0.0, 1.0), vec2(-0.7071068, 0.7071068), vec2(-1.0, 0.0), vec2(-0.7071068, -0.7071068), vec2(0.0, -1.0), vec2(0.7071068, -0.7071068));
+float U(ivec2 c, int layer) { return imageLoad(field, ivec3(clamp(c, ivec2(0), ivec2(par.n - 1)), layer)).r; }
+// may people with this errand (1 to a place, 2 home, 4 fleeing) cross the line of this gate, in or out?
+bool opens(Gate w, bool in_, int errand) { return in_ ? (w.flags & 1u) != 0u && (errand == 1 || (errand == 2 && w.service <= 0.0)) : (w.flags & 2u) != 0u || (errand == 4 && (w.flags & 4u) != 0u); }
+// downhill on a way map
+vec2 way(vec2 p, int layer, int errand, out float far) {
+	vec2 g = p / CELL - 0.5; ivec2 i = ivec2(floor(g)); vec2 f = g - vec2(i);
+	float u[16], top = -1.0, low = INF; uint open_ = 0u;
+	for (int k = 0; k < 16; k++) { u[k] = U(i + ivec2((k & 3) - 1, (k >> 2) - 1), layer); if (u[k] < INF * 0.5) { open_ |= 1u << k; top = max(top, u[k]); low = min(low, u[k]); } }
+	if (open_ == 0u) {                                                    // squeezed into a slit: back to where one can walk
+		far = INF;
+		for (float r = 1.5; r < 6.1; r += 1.5) for (int k = 0; k < 8; k++) { vec2 d = EIGHT[k]; if (U(ivec2((p + d * r) / CELL), layer) < INF * 0.5) return d; }
+		return vec2(0.0);
+	}
+	if (open_ != 0xffffu) {                                               // walls about: only squares one can step to from here count, not what lies behind a thin wall
+		uint s = open_ & (1u << uint(5 + (f.x >= 0.5 ? 1 : 0) + (f.y >= 0.5 ? 4 : 0)));
+		if (s == 0u) { float near = 99.0; for (int k = 0; k < 16; k++) if ((open_ >> k & 1u) != 0u) { float d = distance(vec2((k & 3) - 1, (k >> 2) - 1), f); if (d < near) { near = d; s = 1u << k; } } }
+		for (int k = 0; k < 8; k++) s |= ((s << 1 & 0xeeeeu) | (s >> 1 & 0x7777u) | s << 4 | s >> 4) & open_;
+		if (s != open_) { top = -1.0; low = INF; for (int k = 0; k < 16; k++) { if ((s >> k & 1u) == 0u) u[k] = INF; else { top = max(top, u[k]); low = min(low, u[k]); } } }
+	}
+	uint at_gate = uint(texelFetch(codes, clamp(ivec2(p / CELL), ivec2(0), ivec2(par.n - 1)), 0).g * 255.0 + 0.5);
+	if (top - low > 6.0 || (at_gate > 0u && at_gate <= uint(par.gates))) {   // a gate may lie between that is shut for them: what is behind it doesn't count, however near it is
+		top = -1.0; float self = u[5 + (f.x >= 0.5 ? 1 : 0) + (f.y >= 0.5 ? 4 : 0)];
+		for (int k = 0; k < 16; k++) {
+			ivec2 c = i + ivec2((k & 3) - 1, (k >> 2) - 1); uint w = uint(texelFetch(codes, clamp(c, ivec2(0), ivec2(par.n - 1)), 0).g * 255.0 + 0.5);
+			if (w > 0u && w <= uint(par.gates)) { Gate q = gates[w - 1u]; bool a = dot(p - q.a, q.n) >= 0.0, b = dot((vec2(c) + 0.5) * CELL - q.a, q.n) >= 0.0; if (a != b && (!opens(q, b, errand) || (errand == 1 && !b && (q.flags & 8u) != 0u && u[k] + 0.9 * TOLL > self))) u[k] = INF; }
+			if (u[k] < INF * 0.5) top = max(top, u[k]);
+		}
+	}
+	if (top < 0.0) { far = INF; return vec2(0.0); }
+	for (int k = 0; k < 16; k++) if (u[k] >= INF * 0.5) u[k] = top + 0.7;
+	vec2 a = vec2(u[6] - u[4], u[9] - u[1]), b = vec2(u[7] - u[5], u[10] - u[2]), c = vec2(u[10] - u[8], u[13] - u[5]), d = vec2(u[11] - u[9], u[14] - u[6]);
+	far = mix(mix(u[5], u[6], f.x), mix(u[9], u[10], f.x), f.y);
+	vec2 s = mix(mix(a, b, f.x), mix(c, d, f.x), f.y); float l = length(s);
+	return l > 1e-5 ? -s / l : vec2(0.0);
+}
+// nobody walks exactly the same line: every group keeps a little to one side of the best way, as long as there is room
+vec2 own_way(vec2 p, int layer, int errand, uint seed, float room, out float far) {
+	vec2 e = way(p, layer, errand, far), o = (vec2(rnd(seed, 21u), rnd(seed, 22u)) - 0.5) * 5.0 * clamp((far - 5.0) * 0.0833333, 0.0, 1.0) * room;
+	if (far > INF * 0.5 || dot(o, o) < 0.04 || wall(p + o) > 0.03 || wall(p + o * 0.5) > 0.03) return e;
+	float other; vec2 w = way(p + o, layer, errand, other);
+	return abs(other - far) < 10.0 && dot(w, e) > -0.2 ? w : e;
+}
+vec2 turn(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
+void main() {
+	uint i = gl_GlobalInvocationID.x;
+	if (i >= awake_count) return;
+	uint me = awake[i]; i = folk[me].id;
+	Agent a = agents[i];
+	vec2 p = a.p; float speed = length(a.v), far = 0.0;
+	// where to
+	float here = around(p).x, loose = clamp(1.3 - here, 0.0, 1.0);
+	vec2 e = vec2(0.0); bool direct = false, stay = a.state == STAYING;
+	if (a.state == GOING || stay) {
+		vec2 d = a.aim - p; float l = length(d);
+		if (stay) { if (l > 0.6) e = d / l; direct = true; }
+		else { e = own_way(p, int(goals[a.goal].layer), 1, a.group, loose, far); if ((a.hist & 1u) != 0u || far < 0.4) { direct = true; e = l > 0.05 ? d / l : vec2(0.0); } }
+	} else e = own_way(p, a.state == FLEEING ? par.flee_layer : int(goals[uint(par.goals) + a.src].layer), a.state == FLEEING ? 4 : 2, a.group, loose, far);
+	uint line_ = (a.hist >> 1) & 63u; vec2 aim = a.aim;
+	if (a.state == GOING && line_ > 0u && line_ <= uint(par.gates) && a.pass_ == 0u) {      // in the queue for a checking lane
+		Gate w = gates[line_ - 1u]; vec2 t = w.a + (w.b - w.a) * ((float((a.way >> 16) & 255u) - 0.5) / float(w.lanes)) - w.n * 0.4, d = t - p; float l = length(d); bool see = l < 24.0; int m = int(l * 2.2222222) + 1;
+		for (int k = 1; k < m && see; k++) see = wall(p + d * (float(k) / float(m))) < (m - k > 3 ? 0.28 : 0.42);      // every half metre, or the corner of a house is missed; and a line one can't just see but walk along. The last metre is beside the posts
+		if (see) { aim = t; direct = true; e = l > 0.2 ? d / l : vec2(0.0); }
+	}
+	if (a.state == GOING && a.pass_ > 0u && a.pass_ <= uint(par.gates)) {      // let through: straight on, not to some other gate
+		Gate w = gates[a.pass_ - 1u]; vec2 ab = w.b - w.a, t = w.a + ab * clamp(dot(p - w.a, ab) / dot(ab, ab), 0.08, 0.92) + w.n, d = t - p;
+		aim = t; direct = true; e = normalize(d + w.n * 0.01);
+	}
+	uint g = uint(texelFetch(codes, clamp(ivec2(p / CELL), ivec2(0), ivec2(par.n - 1)), 0).g * 255.0 + 0.5);
+	if (g > 0u && g <= uint(par.gates) && a.state != STAYING) {             // in a gate that is shut for this direction: step back from the line
+		Gate w = gates[g - 1u]; float s = dot(p - w.a, w.n), c = dot(e, w.n);
+		bool in_ = (w.flags & 1u) != 0u && (a.state == GOING || w.service <= 0.0), out_ = (w.flags & 2u) != 0u || (a.state == FLEEING && (w.flags & 4u) != 0u);
+		if ((s < 0.0 && c > 0.1 && !in_) || (s >= 0.0 && c < -0.1 && !out_)) e -= w.n * c;      // walk along it
+		float l = length(e); e = l > 0.3 ? e / l : w.n * (s < 0.0 ? -1.0 : 1.0);
+	}
+	bool going = dot(e, e) > 0.1, rest = stay && !going;                    // rest: stands on the spot; an audience moves up while there's room in front
+	vec2 look = going ? e : vec2(cos(a.face), sin(a.face));
+	float like = a.v0 * (a.state == FLEEING ? par.rush : 1.0);
+	// how far is each direction free? Four directions at a time, and four people at a time from memory: the card is slow at waiting, not at adding up
+	vec4 dx[4], dy[4], open_n[4], open_a[4];                               // open_n: free until a wall or somebody, open_a: until somebody who comes the other way
+	float reach = 4.0;
+	for (int m = 0; m < 4; m++) {
+		int k = m * 4; vec4 c = vec4(CA[k], CA[k + 1], CA[k + 2], CA[k + 3]), s = vec4(SA[k], SA[k + 1], SA[k + 2], SA[k + 3]); dx[m] = look.x * c - look.y * s; dy[m] = look.x * s + look.y * c;
+		open_n[m] = vec4(reach); open_a[m] = vec4(1e9);
+	}
+	if (going) for (int k = 0; k < K; k++) {
+		vec2 d = vec2(dx[k >> 2][k & 3], dy[k >> 2][k & 3]);                // all five looks at once
+		vec4 w = vec4(wall(p + d * 0.35), wall(p + d * 0.90), wall(p + d * 1.45), wall(p + d * 2.00)); float w5 = wall(p + d * 2.55);
+		open_n[k >> 2][k & 3] = w.x > 0.42 ? 0.0 : (w.y > 0.42 ? 0.55 : (w.z > 0.42 ? 1.10 : (w.w > 0.42 ? 1.65 : (w5 > 0.42 ? 2.20 : reach))));
+	}
+	ivec2 h = square(p);
+	ivec2 push = ivec2(0); float front = 9.0; int dens = 0, ahead = 0, lazy = 0, R = here < 1.6 ? 4 : (here < 2.6 ? 3 : 2); float range = float(R) * HC;
+	uint info = folk[me].info, mine = heads(info);
+	float room = stay ? inversesqrt(max(goals[a.goal].comfort, 0.5)) : 0.80, packed = clamp((here - 2.6) * 0.7142857, 0.0, 1.0), side_ = mix(0.65, 1.0, packed), slim = mix(0.80, 1.0, packed);      // where it's packed nobody can turn sideways to let others pass
+	int x0 = max(h.x - R, 0), x1 = min(h.x + R, par.net.z - 1), y = max(h.y - R, 0), y1 = min(h.y + R, par.net.w - 1); uint at = 0u, end = 0u;
+	for (;;) {                                                             // one row of cells after the other is one stretch of the list
+		if (at >= end) { if (y > y1) break; at = head[cell(ivec2(x0, y))]; end = head[cell(ivec2(x1, y)) + 1u]; y++; if (at >= end) continue; }
+		Folk four[4]; for (uint q = 0u; q < 4u; q++) four[q] = folk[min(at + q, end - 1u)];
+		for (uint q = 0u; q < 4u; q++) {
+			uint j = at + q; Folk o = four[q]; vec2 d = o.p - p; float l2 = dot(d, d);
+			if (j >= end || j == me || l2 > range * range || aside(info, o.info)) continue;
+			float l = sqrt(l2); vec2 u = l > 0.002 ? d / l : vec2(cos(float(i)), sin(float(i))), vj = o.v;
+			float c1 = dot(u, look), same = dot(o.e, look); if (same < 0.5 && heads(o.info) == mine) same = 0.5;
+			if (l < 1.5) {
+				dens += int(round(0.8684264 * par.spare * (1.0 - l * 0.6666667) * (0.25 + 0.75 * max(c1, 0.0)) * 65536.0));
+				if (c1 > 0.5 && same > 0.3) { ahead++; float vf = dot(vj, look); if (vf < 0.10) lazy++; if (vf < 0.03 && c1 > 0.6) front = min(front, l); }
+				float own = !stay && same < -0.2 ? 1.25 : room;                          // keep clear of people coming towards you, less so of those walking along
+				if (l < own) { float k = (own - l) / own; push -= ivec2(round(u * (k * k + 0.25 * k) * (stay || c1 > -0.2 ? 1.0 : 0.35) * (same < -0.2 ? 1.5 : (same > 0.5 ? 0.7 : 1.0)) * 65536.0)); }
+			}
+			if (!going || c1 < -0.4) continue;
+			float r = (a.r + wide(o.info)) * (same < -0.2 ? side_ : ((o.info & 7u) == STAYING ? slim : 1.0)) + 0.03, in_ = l2 - r * r;      // passing each other, people turn their shoulders
+			bool against = same < -0.2;
+			for (int m = 0; m < 4; m++) {
+				vec4 wx = vj.x - dx[m] * like, wy = vj.y - dy[m] * like, b = d.x * wx + d.y * wy, f;
+				bvec4 hit = lessThan(b, vec4(0.0));
+				if (in_ <= 0.0) { f = vec4(0.0); hit = bvec4(uvec4(hit) & uvec4(greaterThan(u.x * dx[m] + u.y * dy[m], vec4(0.25)))); }
+				else { vec4 aa = wx * wx + wy * wy, disc = b * b - aa * in_; hit = bvec4(uvec4(hit) & uvec4(greaterThan(disc, vec4(0.0)))); f = max(like * (-b - sqrt(max(disc, 0.0))) / max(aa, 1e-12), 0.0); }
+				f = mix(vec4(1e9), f, hit);
+				if (against) open_a[m] = min(open_a[m], f); else open_n[m] = min(open_n[m], f);
+			}
+		}
+		at += 4u;
+	}
+	float rho = float(dens) / 65536.0, shut = 0.0;                          // beside a wall there is less room for the same number of people
+	for (int k = 0; k < 8; k++) { vec2 t = EIGHT[k], d = vec2(look.x * t.x - look.y * t.y, look.x * t.y + look.y * t.x); float w = 0.25 + 0.75 * max(dot(d, look), 0.0); shut += (wall(p + d * 0.45) * 0.55 + wall(p + d * 0.95) * 0.45) * w; }
+	rho /= max(1.0 - shut * 0.2564103, 0.35);
+	vec2 want = vec2(0.0), dir = e; float s = 0.0;
+	if (going) {
+		s = like;
+		{
+			if (direct) s = min(like * (stay ? 0.6 : 1.0), 0.25 + length(aim - p));
+			vec2 now = speed > 0.15 ? a.v / speed : e; float best = 1e9, open_ = 0.0;
+			for (int k = 0; k < K; k++) {
+				vec2 d = vec2(dx[k >> 2][k & 3], dy[k >> 2][k & 3]); vec3 c = around(p + d * 3.0); float fn = open_n[k >> 2][k & 3], fa = open_a[k >> 2][k & 3], free_ = min(fn, fa);
+				float full = c.x * (1.0 + 1.2 * max(-dot(c.yz, d), 0.0)), f = min(free_, reach * (0.55 + 0.45 * law(full)));
+				float cost = reach * reach + f * f - 2.0 * reach * f * dot(d, e) + 0.5 * (1.0 - dot(d, now)) + par.left * AN[k] + (fa <= fn ? 3.0 * (1.0 - f / reach) : 0.0);
+				if (cost < best) { best = cost; dir = d; open_ = free_; }
+			}
+			s = min(s, open_ * 2.0);
+			if (a.stuck > 20u) { dir = turn(e, (rnd(a.seed, uint(pc.step_) / 20u) - 0.5) * 4.4); s = like * 0.4; }      // wedged at a corner: feel the way round it
+		}
+		s = min(s, like * law(rho));
+		if (a.state != FLEEING && rho > 5.0 && around(p + dir * 1.5).x > 0.85 * here) s = 0.0;      // nobody walks into a wall of people
+		if (a.state == GOING && (goals[a.goal].kind & 1u) == 0u && far < 9.0 && rho > goals[a.goal].comfort * (0.9 + 0.5 * rnd(a.seed, 13u))) s = 0.0;      // wait beside a full stall, leave room for those who come away from it
+		if (a.state != FLEEING && !stay && ahead > 1 && lazy * 4 > ahead * 3 && rho > par.push_ * (0.85 + 0.3 * rnd(a.seed, 7u))) s = 0.0;      // a queue: wait instead of pushing
+		if (a.state != FLEEING && !stay && front < par.gap * (0.95 + 0.25 * rnd(a.seed, 8u))) s = 0.0;                     // and leave a little room to the one in front
+		if (stay && rho > goals[a.goal].comfort * (0.75 + 0.3 * rnd(a.seed, 12u))) s = 0.0;
+		want = dir * s;
+	}
+	vec2 away = vec2(push) / 65536.0; float al = length(away);
+	away *= min(al * 0.9, 0.55) / max(al, 0.001) * (stay ? 0.5 : 1.0);
+	if (going && !stay) { float b = dot(away, dir); if (b < 0.0) away -= dir * b * 0.9; b = dot(away, e); if (b < 0.0) away -= e * b * 0.9; }        // slow down for the people in front, don't walk backwards
+	want += away;
+	// friends and families stay together
+	if (a.lead != i && walking(agents[a.lead].state) && agents[a.lead].state == a.state && !stay) {
+		vec2 d = agents[a.lead].p - p; float l = length(d);
+		if (l > 1.3 && l < 18.0) want += d / l * min(0.35 * (l - 1.3), par.follow) * clamp((3.8 - rho) * 0.625, 0.0, 1.0);
+	}
+	vec2 v = a.v + (want - a.v) * par.ease; float vl = length(v), most = like * 1.25 + 0.2;
+	if (vl > most) v *= most / vl;
+	pred[me] = vec4(p + v * DT, 0.0, rho);
+	pred[2 * par.count + int(me)] = vec4(stay && s < 0.05 ? vec2(0.0) : e, s, front < 1.0 || lazy > 1 ? 1.0 : 0.0);
+}

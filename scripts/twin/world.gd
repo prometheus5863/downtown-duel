@@ -15,6 +15,7 @@ const CELLS := 192
 ## how far (metres) each level of detail reaches
 var reach := [330.0, 1100.0, 3600.0]
 var eye: Node3D                               ## what the world loads around (player or camera)
+var focus = null                              ## Vector2: detail around this point instead of the camera (the planner looks from far above)
 var tiles := {}                               ## Vector2i -> {level, node}
 var busy := {}
 var done: Array = []
@@ -206,7 +207,7 @@ func _process(_dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var e := Vector2(cam.global_position.x, cam.global_position.z)
+	var e: Vector2 = Vector2(cam.global_position.x, cam.global_position.z) if focus == null else focus
 	ground.set_shader_parameter("eye", e)
 	for n in get_children():
 		if n.has_meta("cell"):

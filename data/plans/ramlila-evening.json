@@ -1,0 +1,521 @@
+{
+	"version": 1,
+	"title": "Festival evening at the Ramlila Ground",
+	"note": "An invented example on the real ground: 2,500 people come to a stage show that ends at half past eight. The ways in are a little too slow for them: run it, then give the West gate more lanes and compare.",
+	"at": [
+		1678.0,
+		432.0
+	],
+	"size": 1024,
+	"start": 17.5,
+	"hours": 3.5,
+	"date": "",
+	"people": {
+		"count": 2500,
+		"from": 17.5,
+		"to": 19.0,
+		"rush": 0.5,
+		"inside": 0.0,
+		"leave": "end",
+		"end": 20.5,
+		"within": 12.0,
+		"stay": [
+			60.0,
+			150.0
+		],
+		"early": 0.1,
+		"kids": 0.12,
+		"old": 0.1,
+		"families": 0.6
+	},
+	"limit": 4.0,
+	"aware": 0.6,
+	"seed": 7,
+	"next": 28,
+	"items": [
+		{
+			"id": 1,
+			"type": "area",
+			"name": "Ramlila Ground",
+			"p": [
+				[
+					1662.0,
+					378.0
+				],
+				[
+					1709.0,
+					378.0
+				],
+				[
+					1709.0,
+					452.0
+				],
+				[
+					1696.5,
+					453.5
+				],
+				[
+					1692.0,
+					486.0
+				],
+				[
+					1634.0,
+					486.0
+				],
+				[
+					1632.5,
+					480.0
+				],
+				[
+					1642.0,
+					460.0
+				],
+				[
+					1652.0,
+					420.0
+				]
+			],
+			"fenced": true
+		},
+		{
+			"id": 2,
+			"type": "stage",
+			"name": "",
+			"p": [
+				[
+					1685.0,
+					425.0
+				]
+			],
+			"a": 0.0,
+			"w": 12.0,
+			"d": 8.0
+		},
+		{
+			"id": 3,
+			"type": "place",
+			"name": "Audience",
+			"p": [
+				[
+					1657.0,
+					437.0
+				],
+				[
+					1700.0,
+					437.0
+				],
+				[
+					1700.0,
+					444.5
+				],
+				[
+					1691.0,
+					449.5
+				],
+				[
+					1687.0,
+					460.0
+				],
+				[
+					1682.5,
+					469.0
+				],
+				[
+					1676.0,
+					469.0
+				],
+				[
+					1650.0,
+					467.0
+				],
+				[
+					1650.0,
+					452.0
+				]
+			],
+			"kind": "show",
+			"stay": [
+				240.0,
+				240.0
+			],
+			"comfort": 2.5,
+			"pull": 6.0
+		},
+		{
+			"id": 4,
+			"type": "stall",
+			"name": "Food stalls",
+			"p": [
+				[
+					1682.0,
+					386.0
+				],
+				[
+					1674.0,
+					410.0
+				]
+			],
+			"d": 3.0,
+			"side": 1,
+			"sell": "food",
+			"pull": 1.2
+		},
+		{
+			"id": 5,
+			"type": "gate",
+			"name": "West gate",
+			"p": [
+				[
+					1646.5,
+					442.0
+				],
+				[
+					1641.8,
+					460.5
+				]
+			],
+			"mode": "both",
+			"check": "bag",
+			"lanes": 3
+		},
+		{
+			"id": 6,
+			"type": "gate",
+			"name": "East gate",
+			"p": [
+				[
+					1709.0,
+					442.5
+				],
+				[
+					1709.0,
+					449.0
+				]
+			],
+			"mode": "both",
+			"check": "bag",
+			"lanes": 3
+		},
+		{
+			"id": 7,
+			"type": "gate",
+			"name": "South exit",
+			"p": [
+				[
+					1690.0,
+					486.0
+				],
+				[
+					1680.0,
+					486.0
+				]
+			],
+			"mode": "out",
+			"check": "none",
+			"lanes": 1
+		},
+		{
+			"id": 8,
+			"type": "gate",
+			"name": "North exit",
+			"p": [
+				[
+					1664.0,
+					378.0
+				],
+				[
+					1674.0,
+					378.0
+				]
+			],
+			"mode": "alarm",
+			"check": "none",
+			"lanes": 1
+		},
+		{
+			"id": 9,
+			"type": "home",
+			"name": "Bazaar side",
+			"p": [
+				[
+					1595.0,
+					508.0
+				]
+			],
+			"share": 2.0,
+			"r": 4.0
+		},
+		{
+			"id": 10,
+			"type": "home",
+			"name": "Bus station side",
+			"p": [
+				[
+					1665.0,
+					340.0
+				]
+			],
+			"share": 1.0,
+			"r": 4.0
+		},
+		{
+			"id": 11,
+			"type": "home",
+			"name": "Railway station side",
+			"p": [
+				[
+					1752.0,
+					405.0
+				]
+			],
+			"share": 1.0,
+			"r": 4.0
+		},
+		{
+			"id": 12,
+			"type": "home",
+			"name": "Railway bazaar side",
+			"p": [
+				[
+					1702.0,
+					521.0
+				]
+			],
+			"share": 1.5,
+			"r": 4.0
+		},
+		{
+			"id": 13,
+			"type": "route",
+			"name": "Ambulance way",
+			"p": [
+				[
+					1711.0,
+					486.5
+				],
+				[
+					1698.0,
+					486.9
+				],
+				[
+					1692.0,
+					488.2
+				],
+				[
+					1685.0,
+					488.0
+				],
+				[
+					1685.5,
+					474.0
+				],
+				[
+					1690.0,
+					462.0
+				],
+				[
+					1694.0,
+					452.0
+				],
+				[
+					1703.0,
+					446.0
+				],
+				[
+					1705.5,
+					436.0
+				],
+				[
+					1697.0,
+					424.0
+				]
+			],
+			"w": 3.5
+		},
+		{
+			"id": 14,
+			"type": "tent",
+			"name": "Guests",
+			"p": [
+				[
+					1693.0,
+					441.5
+				]
+			],
+			"a": 0.0,
+			"w": 11.0,
+			"d": 8.0
+		},
+		{
+			"id": 15,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1661.0,
+					394.0
+				]
+			],
+			"kind": "toilet",
+			"a": 1.805,
+			"n": 12
+		},
+		{
+			"id": 16,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1657.5,
+					409.0
+				]
+			],
+			"kind": "water",
+			"a": 1.8
+		},
+		{
+			"id": 17,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1647.0,
+					474.0
+				]
+			],
+			"kind": "firstaid",
+			"a": 0.0,
+			"n": 6
+		},
+		{
+			"id": 18,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1679.0,
+					479.0
+				]
+			],
+			"kind": "ambulance",
+			"a": 1.57
+		},
+		{
+			"id": 19,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1652.0,
+					433.0
+				]
+			],
+			"kind": "police",
+			"a": -1.4
+		},
+		{
+			"id": 20,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1655.0,
+					471.0
+				]
+			],
+			"kind": "tower",
+			"a": 0.0
+		},
+		{
+			"id": 21,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1701.0,
+					418.0
+				]
+			],
+			"kind": "control",
+			"a": 0.0
+		},
+		{
+			"id": 22,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1639.0,
+					481.0
+				]
+			],
+			"kind": "info",
+			"a": 0.0
+		},
+		{
+			"id": 23,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1653.5,
+					440.0
+				]
+			],
+			"kind": "light",
+			"a": 0.0
+		},
+		{
+			"id": 24,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1706.5,
+					451.0
+				]
+			],
+			"kind": "light",
+			"a": 3.0
+		},
+		{
+			"id": 25,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1693.0,
+					420.0
+				]
+			],
+			"kind": "power",
+			"a": 0.0
+		},
+		{
+			"id": 26,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1702.0,
+					504.0
+				]
+			],
+			"kind": "fire",
+			"a": 1.35
+		},
+		{
+			"id": 27,
+			"type": "service",
+			"name": "Assembly point, DK Park",
+			"p": [
+				[
+					1681.0,
+					372.0
+				]
+			],
+			"kind": "assembly",
+			"a": 0.0
+		}
+	]
+}

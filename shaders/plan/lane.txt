@@ -1,0 +1,17 @@
+//@ Agents Lanes
+// each lane lets the first one through, then needs its time for the next; and it stays busy until that person has walked on
+layout(local_size_x = 64) in;
+void main() {
+	uint k = gl_GlobalInvocationID.x;
+	if (k >= uint(pc.a)) return;
+	uint claim = lanes[k * 4u], last = lanes[k * 4u + 1u]; float free = uintBitsToFloat(lanes[k * 4u + 2u]);
+	lanes[k * 4u] = NONE;
+	if (last != NONE) {
+		last &= 0xfffffu; lanes[k * 4u + 1u] = last;
+		if (agents[last].pass_ != 0u && pc.t < free + 10.0) return;
+	}
+	if (claim == NONE || pc.t < free) return;
+	float service = uintBitsToFloat(lanes[k * 4u + 3u]);
+	lanes[k * 4u + 1u] = (claim & 0xfffffu) | NEW;
+	lanes[k * 4u + 2u] = floatBitsToUint(max(pc.t, free) + service * (0.6 + 0.8 * rnd(k * 977u + 5u, uint(pc.step_))));
+}

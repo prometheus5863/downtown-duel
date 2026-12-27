@@ -1,0 +1,17 @@
+//@ Head Sums
+// running total over the pc.b counts of the search grid, so that everybody gets a place in one list sorted by cell.
+// pc.a: 0 the sum of each block of 2048 cells, 1 running total of the blocks, 2 running total of the cells
+layout(local_size_x = 256) in;
+shared uint part[256];
+void main() {
+	uint l = gl_LocalInvocationIndex, group = gl_WorkGroupID.x, all = uint(pc.b), first = group * 2048u + l * 8u, blocks = (all + 2047u) / 2048u, own = 0u, v[16];
+	if (pc.a == 1) for (uint k = 0u; k < 16u; k++) { uint c = l * 16u + k; v[k] = c < blocks ? sums[c] : 0u; own += v[k]; }
+	else for (uint k = 0u; k < 8u; k++) { uint c = first + k; v[k] = c < all ? head[c] : 0u; own += v[k]; }
+	part[l] = own; barrier();
+	for (uint s = 1u; s < 256u; s <<= 1) { if ((l & s) != 0u) part[l] += part[(l & ~(s - 1u)) - 1u]; barrier(); }
+	if (pc.a == 0) { if (l == 255u) sums[group] = part[255]; return; }
+	uint run = part[l] - own;
+	if (pc.a == 1) { for (uint k = 0u; k < 16u; k++) { uint c = l * 16u + k; if (c < blocks) sums[c] = run; run += v[k]; } return; }
+	run += sums[group];
+	for (uint k = 0u; k < 8u; k++) { uint c = first + k; run += v[k]; if (c < all) head[c] = run; }
+}

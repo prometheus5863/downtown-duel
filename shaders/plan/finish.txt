@@ -1,0 +1,184 @@
+//@ Agents Pred Next Field Codes Marks Solid Crowd Gates Lanes Goals Spots Counts
+// the new place of everybody, gates, and what they do next. Every person touches only their own data here.
+layout(local_size_x = 64) in;
+// how far it is still. Somebody squeezed against a wall stands in a square of the wall: then the nearest open square counts
+float U(vec2 p, uint layer) {
+	ivec2 c = ivec2(p / CELL); float u = imageLoad(field, ivec3(clamp(c, ivec2(0), ivec2(par.n - 1)), int(layer))).r;
+	if (u > INF * 0.5) {
+		float near = 99.0;
+		for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+			ivec2 q = clamp(c + ivec2(x, y), ivec2(0), ivec2(par.n - 1)); float w = imageLoad(field, ivec3(q, int(layer))).r, d = distance((vec2(q) + 0.5) * CELL, p);
+			if (w < INF * 0.5 && d < near) { near = d; u = w; }
+		}
+	}
+	return u;
+}
+uint ground(vec2 p) { return uint(texelFetch(marks, clamp(ivec2(p / CELL), ivec2(0), ivec2(par.n - 1)), 0).b * 255.0 + 0.5); }      // number of the event area
+vec4 code(vec2 p) { return texelFetch(codes, clamp(ivec2(p / CELL), ivec2(0), ivec2(par.n - 1)), 0); }
+bool sees(vec2 a, vec2 b) {
+	vec2 d = b - a; float l = length(d);
+	if (l > 60.0) return false;
+	int k = int(l * 2.5) + 1;
+	for (int i = 1; i < k; i++) if (wall(a + d * (float(i) / float(k))) > 0.40) return false;
+	return true;
+}
+// the way home that is shortest from here; their own if it's open
+void go_home(inout Agent a) {
+	if (U(a.p, goals[uint(par.goals) + a.src].layer) < INF * 0.5) return;
+	float best = INF * 0.5; for (int k = 0; k < par.homes; k++) { float u = U(a.p, goals[par.goals + k].layer); if (u < best) { best = u; a.src = uint(k); } }
+}
+// The queue at a gate with checks: which gate and which lane. Everybody thinks about it once a second, in steps in which the counters are complete.
+void join(inout Agent a, uint i) {
+	uint had = (a.hist >> 1) & 63u, at = 0u, l = goals[a.goal].layer; float here = U(a.p, l), best = here + 25.0;
+	for (int k = 0; k < par.gates; k++) {
+		Gate w = gates[k]; if (w.service <= 0.0 || (w.flags & 1u) == 0u) continue;
+		vec2 ab = w.b - w.a, h = a.p - w.a; float u = clamp(dot(h, ab) / dot(ab, ab), 0.0, 1.0); vec2 d = h - ab * u;
+		if (dot(h, w.n) > -0.02 || dot(d, d) > 400.0) continue;             // only from outside
+		float via = length(d) + lost(uint(k)) + U(w.a + ab * clamp(u, 0.1, 0.9) + w.n * 1.4, l) - (had == uint(k) + 1u ? 60.0 : 0.0);      // who queues already only leaves for something much better
+		if (via < best) { best = via; at = uint(k) + 1u; }
+	}
+	bool again = at > 0u && at == had && rnd(a.seed, uint(pc.step_)) < 0.12;      // now and then somebody changes to a better lane
+	if (at == had && !again) return;
+	uint old = (a.way >> 16) & 255u, lane = 0u; a.hist = (a.hist & ~126u) | at << 1;
+	if (at > 0u) {
+		Gate w = gates[at - 1u]; float low = INF;
+		for (uint k = 0u; k < w.lanes; k++) {
+			// who is ahead of me there: everybody who waits for that lane, but no more than there is room for between me and its head (a half circle of 3 people per m2)
+			vec2 c = w.a + (w.b - w.a) * ((float(k) + 0.5) / float(w.lanes)) - w.n * 0.4; float d = distance(a.p, c), ahead = min(float(counts[C_LANES + int(min(w.lane0 + k, 255u))]), 4.7 * d * d);
+			float q = (ahead + rnd(a.group, 500u + k) - (again && old == k + 1u ? 1.0 : 0.0)) * w.service + d * par.unwalk;
+			if (q < low) { low = q; lane = k + 1u; }
+		}
+	}
+	a.way = (a.way & 0xffffu) | lane << 16;
+}
+void choose(inout Agent a, uint i) {
+	float all = 0.0; for (int k = 0; k < par.goals; k++) all += goals[k].pull;
+	float r = rnd(a.group, 100u + (a.hist >> 8)) * all; uint g = 0u;      // a family goes together
+	for (int k = 0; k < par.goals; k++) { r -= goals[k].pull; if (r <= 0.0) { g = uint(k); break; } }
+	a.goal = g; a.hist = (a.hist & ~127u) + 256u; a.way &= 0xffffu; a.state = GOING; a.t = pc.t;
+	if ((a.way & 255u) == 0u) a.wait = 0.0;                                // the queue at the way in counts, not the one at a stall outside
+	Goal q = goals[g];
+	a.aim = q.spots > 0u ? spots[q.spot0 + pcg(a.group ^ (a.hist >> 8)) % q.spots] + (vec2(rnd(a.seed, a.hist), rnd(a.seed, a.hist + 1u)) - 0.5) * (a.lead == i ? 0.6 : 2.0) : q.at;
+}
+void main() {
+	uint i = gl_GlobalInvocationID.x;
+	if (i >= uint(par.count)) return;
+	Agent a = agents[i];
+	if (a.state == GONE) return;
+	bool alarm = pc.t >= par.evac + par.evac_a + (par.evac_b - par.evac_a) * rnd(a.seed, 3u);
+	if (a.state == COMING) {
+		if (pc.t >= par.evac) { a.state = GONE; agents[i] = a; }
+		else if (pc.t >= a.born) {
+			Goal s = goals[uint(par.goals) + a.src]; float an = 6.2832 * rnd(a.seed, uint(pc.step_)), r = s.radius * sqrt(rnd(a.seed + 1u, uint(pc.step_)));
+			vec2 p = s.at + vec2(cos(an), sin(an)) * r;
+			if (code(p).r > 0.0 && wall(p) < 0.25 && around(p).x < 2.2) {
+				Agent b = a; b.p = p; b.q = p; b.v = vec2(0.0); b.tin = -1.0; b.tout = -1.0; b.seen = pc.t; b.wait = 0.0; choose(b, i);
+				if (U(p, goals[b.goal].layer) < INF * 0.5 || pc.t - a.born > 120.0) agents[i] = b;      // not in a closed yard; if there is no way from anywhere they come all the same, and turn back
+			}
+		}
+		if (pc.b == 1) atomicAdd(counts[a.state], 1);
+		return;
+	}
+	uint me = next_[i];
+	vec4 q = me == NONE ? vec4(a.p, 0.0, 0.0) : pred[pc.a * par.count + int(me)]; vec2 to = q.xy; float rho = q.w;
+	if (me != NONE) pred[3 * par.count + int(i)] = pred[2 * par.count + int(me)];
+	vec4 c0 = code(a.p), c1 = code(to);
+	if (c1.r == 0.0 && c0.r > 0.0) {                                       // never through a wall
+		vec2 x = vec2(to.x, a.p.y), y = vec2(a.p.x, to.y);
+		if (code(x).r > 0.0) to = x; else if (code(y).r > 0.0) to = y; else to = a.p;
+		c1 = code(to);
+	}
+	bool queues = false;                                                   // waits its turn: that isn't being stuck
+	if (a.pass_ > 0u) {                                                    // pushed away from the gate that let them in: back into the queue
+		Gate w = gates[a.pass_ - 1u]; vec2 ab = w.b - w.a, h = a.p - w.a; float s = dot(h, w.n), u = dot(h, ab) / length(ab);
+		if (a.state != GOING || s < -2.0 || s > 1.0 || u < -1.0 || u > length(ab) + 1.0) a.pass_ = 0u;
+	}
+	// gates
+	uint g0 = uint(c0.g * 255.0 + 0.5), g1 = uint(c1.g * 255.0 + 0.5), g = g0 > 0u && g0 <= uint(par.gates) ? g0 : (g1 <= uint(par.gates) ? g1 : 0u);
+	if (g > 0u) {
+		Gate w = gates[g - 1u]; vec2 ab = w.b - w.a; float s0 = dot(a.p - w.a, w.n), s1 = dot(to - w.a, w.n), u = dot(to - w.a, ab) / dot(ab, ab);
+		queues = w.service > 0.0 && s0 < 0.0 && a.state == GOING;
+		if (w.service > 0.0 && a.pass_ == 0u && s0 < 0.0) {
+			uint lane = w.lane0 + min(uint(max(dot(a.p - w.a, ab) / dot(ab, ab), 0.0) * float(w.lanes)), w.lanes - 1u);
+			if (lanes[lane * 4u + 1u] == ((i & 0xfffffu) | NEW)) a.pass_ = g;
+		}
+		if (u > -0.05 && u < 1.05 && (s0 < 0.0) != (s1 < 0.0)) {
+			bool in_ = s1 >= 0.0, urgent = a.state == FLEEING; uint need = in_ ? 1u : 2u;
+			bool ok = (w.flags & need) != 0u || (urgent && (w.flags & 4u) != 0u);
+			if (in_ && w.service > 0.0 && !urgent && a.pass_ != g) ok = false;
+			if (ok && a.state != STAYING && !(in_ && a.pass_ == g)) {       // only whose way leads there: nobody who has come through is pushed back again
+				uint l = a.state == GOING ? goals[a.goal].layer : (urgent ? uint(par.flee_layer) : goals[uint(par.goals) + a.src].layer); vec2 m = w.a + ab * clamp(u, 0.0, 1.0);
+				float inner = U(m + w.n * 0.7, l), outer = U(m - w.n * 0.7, l);
+				if (in_ ? outer < inner : inner < outer + (a.state == GOING && (w.flags & 8u) != 0u ? 0.9 * TOLL : 0.0)) ok = false;
+			}
+			if (ok) {
+				atomicAdd(counts[C_GATES + int(g - 1u) * 2 + (in_ ? 0 : 1)], 1); a.pass_ = 0u; a.hist &= ~126u; a.way &= 0xffffu;
+				if (in_) { if ((a.way & 255u) == 0u) { a.way |= g; a.slow1 = a.wait; } } else a.way = (a.way & 0xff00ffu) | g << 8;
+			}
+			else { to -= w.n * (s1 - (in_ ? -0.03 : 0.03)); }
+		}
+	}
+	if (code(to).r == 0.0) to = code(a.p).r > 0.0 ? a.p : to;               // the gate post counts as a wall too
+	if (code(a.p).r == 0.0) {                                              // something was built where this person stands: step out of it
+		vec2 g = vec2(wall(a.p + vec2(0.4, 0)) - wall(a.p - vec2(0.4, 0)), wall(a.p + vec2(0, 0.4)) - wall(a.p - vec2(0, 0.4)));
+		to = a.p - (dot(g, g) > 1e-4 ? normalize(g) : vec2(cos(a.face), sin(a.face))) * 0.12;
+	}
+	a.q = a.p; vec2 v = (to - a.p) * 10.0; float sp = length(v), most = a.v0 * 1.5 + 0.3;
+	if (sp > most) { v *= most / sp; sp = most; }
+	a.v = v; a.p = clamp(to, vec2(0.5), vec2(CELL * float(par.n) - 0.5));
+	if (rho >= 0.0) a.press += (q.z - a.press) * 0.1;
+	a.phase = fract(a.phase + sp * DT / (0.62 + 0.62 * a.v0));
+	uint area = ground(a.p);
+	if (area > 0u && g > 0u) { Gate w = gates[g - 1u]; float s = dot(a.p - w.a, w.n); if (s < 0.0 && ground(a.p - w.n * (1.4 + s)) != area) area = 0u; }      // the line counts, not the half metre of the map: nobody is there before they are through the gate
+	bool inside = area > 0u;
+	if (inside) { if (a.tin < 0.0) a.tin = pc.t; a.tout = pc.t; }
+	if (a.state != STAYING && sp < 0.25 * a.v0) a.wait += DT;
+	// two seconds without getting on although there is room and nobody in front is waiting: try another direction for four seconds
+	if (me != NONE && pred[2 * par.count + int(me)].w > 0.5) queues = true;
+	if (a.stuck > 20u) { a.stuck--; if (a.stuck == 20u) a.stuck = 0u; }
+	else if (a.state != STAYING && !queues && sp < 0.35 * a.v0 && rho < 1.5) { a.stuck++; if (a.stuck == 20u) a.stuck = 60u; }
+	else if (a.stuck > 0u) a.stuck--;
+	// look where you walk, or at what you came for
+	vec2 look = sp > 0.25 ? v : (a.state == GOING || a.state == STAYING ? goals[a.goal].at - a.p : vec2(cos(a.face), sin(a.face)));
+	float turn_ = atan(look.y, look.x) - a.face; turn_ -= 6.2831853 * round(turn_ * 0.1591549); a.face += clamp(turn_, -0.35, 0.35);
+	// what next
+	if (alarm && (a.state == GOING || a.state == STAYING || (a.state == LEAVING && inside))) { a.state = FLEEING; a.t = pc.t; }
+	else if (a.state == GOING) {
+		uint l = goals[a.goal].layer; float far = U(a.p, l); bool there = far < 0.4;
+		if (uint(pc.step_) % 10u == 0u && a.pass_ == 0u && par.gates > 0) join(a, i);
+		if ((uint(pc.step_) + i) % 10u == 0u) { bool s = far < 70.0 && sees(a.p, a.aim); a.hist = s ? a.hist | 1u : a.hist & ~1u; }
+		float d = length(a.aim - a.p), nice = goals[a.goal].comfort; bool show = (goals[a.goal].kind & 1u) != 0u && (goals[a.goal].area == 0.0 || uint(goals[a.goal].area) == area), full = rho > nice * (0.85 + 0.3 * rnd(a.seed, 11u)) && sp < 0.45 * a.v0;
+		// arrived, or it's as full as this person likes it: an audience is joined at the back and moves up when there's room
+		bool edge = there || (show && far < 12.0);                         // no room left inside: watch from the edge
+		if (d < 0.6 || ((there || (show && far < 40.0)) && (full || (edge && sp < 0.1 && pc.t - a.t > 90.0)) && rnd(a.seed, uint(pc.step_)) < 0.04)) {
+			a.state = STAYING; if (!show && d > 0.6) a.aim = a.p;
+			float z = rnd(a.group, 200u + (a.hist >> 8)); a.t = min(pc.t + mix(goals[a.goal].stay_a, goals[a.goal].stay_b, z * z), max(a.leave, pc.t));
+		}
+		else if (!show && pc.t - a.t > 900.0 && far < 60.0 && par.goals > 1) choose(a, i);      // no turn at this stall after a quarter of an hour
+		else if (!show && par.goals > 1 && far < 18.0 && uint(pc.step_) % 10u == 0u && float(counts[C_GOALS + int(a.goal)] + counts[C_WAITS + int(a.goal)]) > goals[a.goal].radius * (1.0 + 0.7 * rnd(a.group, 300u + (a.hist >> 8)))) choose(a, i);      // too many wait there already: somewhere else, the whole family (these counters are complete in steps that don't count)
+		else if (pc.t > a.leave) { a.state = LEAVING; a.t = pc.t; }
+		else if (far > INF * 0.5 && pc.t - a.t > 240.0) { a.state = LEAVING; a.kind |= 256u; a.t = pc.t; }              // no way in: goes home again
+	} else if (a.state == STAYING) {
+		if (pc.t >= a.leave) { a.state = LEAVING; a.t = pc.t; }
+		else if (pc.t >= a.t) choose(a, i);
+	} else {
+		uint l = a.state == FLEEING ? uint(par.flee_layer) : goals[uint(par.goals) + a.src].layer; float far = U(a.p, l);
+		if (a.state == FLEEING && far < 0.6) { a.state = LEAVING; a.t = pc.t; a.kind |= 512u; go_home(a); }
+		else if (a.state == LEAVING && far < 1.2) { a.state = GONE; a.seen = pc.t; }
+		else if (a.state == LEAVING && far > INF * 0.5 && par.homes > 1 && (uint(pc.step_) + i) % 20u == 0u) { uint s = a.src; go_home(a); if (a.src != s) a.kind |= 1024u; }      // that way is shut: take another
+	}
+	agents[i] = a;
+	if (pc.b == 1) {
+		atomicAdd(counts[a.state], 1);
+		if (a.state == STAYING) atomicAdd(counts[C_GOALS + int(a.goal)], 1);
+		else if (a.state == GOING && U(a.p, goals[a.goal].layer) < 18.0) atomicAdd(counts[C_WAITS + int(a.goal)], 1);
+		if (a.state == GOING && ((a.hist >> 1) & 63u) > 0u) atomicAdd(counts[C_LANES + int(min(gates[((a.hist >> 1) & 63u) - 1u].lane0 + ((a.way >> 16) & 255u) - 1u, 255u))], 1);
+		if (inside && area < 32u) atomicAdd(counts[C_AREAS + int(area) * 2], 1);
+		else if (a.state == GOING && sp < 0.35 * a.v0 && goals[a.goal].area > 0.0) {      // wants in: whose turn is it here? the nearest way in, 60 m around it
+			float best = 60.0; int at = -1;
+			for (int k = 0; k < par.gates; k++) if ((gates[k].flags & 1u) != 0u) { vec2 ab = gates[k].b - gates[k].a, h = a.p - gates[k].a; float d = length(h - ab * clamp(dot(h, ab) / dot(ab, ab), 0.0, 1.0)); if (d < best) { best = d; at = k; } }
+			uint mine = (a.hist >> 1) & 63u; if (mine > 0u) at = int(mine) - 1;
+			if (at >= 0) atomicAdd(counts[C_QUEUES + at], 1);
+		}
+	}
+}

@@ -1,0 +1,30 @@
+// Shared by the passes that show the film (scripts/plan/crowd.gd): two pictures and how far we are between them.
+#define COMING 0u
+#define GOING 1u
+#define STAYING 2u
+#define LEAVING 3u
+#define GONE 4u
+#define FLEEING 5u
+layout(set = 0, binding = 0, std140) uniform View {
+	vec4 plane[6]; vec4 eye; vec4 land; vec4 far; vec4 more; vec4 film; vec4 clip[8];
+	// eye xyz, w = tan(half fov) / tan(25 deg); land = corner x, z of the plan, first height sample x, z; far = where levels 1, 2, 3 begin, height grid step
+	// more = between the two pictures (0..1), clock, mode, size of the plan in metres; film = people, seconds between the pictures, square metres along one side, blend of the density
+} view;
+layout(set = 0, binding = 1, std430) readonly buffer Who { uvec4 who[]; };        // seed, sort and clothes, speed they like (float), group
+layout(set = 0, binding = 2, std430) readonly buffer A { uint fa[]; };
+layout(set = 0, binding = 3, std430) readonly buffer B { uint fb[]; };
+uint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }
+float rnd(uint seed, uint k) { return float(pcg(seed ^ pcg(k)) >> 8) / 16777216.0; }
+bool walking(uint s) { return s == GOING || s == STAYING || s == LEAVING || s == FLEEING; }
+struct Now { vec2 p; float speed; float face; float phase; float full; uint state; uint goal; bool here; };
+vec2 place(uint p) { return vec2(p & 0xffffu, p >> 16) / 65535.0 * view.more.w; }
+Now now(uint i) {
+	uint n = uint(view.film.x), wa = fa[n + i], wb = fb[n + i], sa = wa >> 16 & 7u, sb = wb >> 16 & 7u; bool ha = walking(sa), hb = walking(sb); float k = view.more.x; Now o;
+	o.here = ha && hb ? true : (ha ? k < 0.5 : (hb ? k >= 0.5 : false));
+	if (!o.here) return o;
+	vec2 a = place(ha ? fa[i] : fb[i]), b = place(hb ? fb[i] : fa[i]); uint w = k < 0.5 ? (ha ? wa : wb) : (hb ? wb : wa), v = ha ? wa : wb, z = hb ? wb : wa;
+	float l = distance(a, b), stride = 0.62 + 0.62 * uintBitsToFloat(who[i].z), f0 = float(v & 255u) / 256.0, f1 = float(z & 255u) / 256.0, p0 = float(v >> 8 & 255u) / 256.0, p1 = float(z >> 8 & 255u) / 256.0;
+	o.p = mix(a, b, k); o.speed = l / view.film.y; f1 -= round(f1 - f0); o.face = mix(f0, f1, k) * 6.283185;
+	float d = p1 - p0; o.phase = p0 + k * (d + round(l / stride - d)); o.state = w >> 16 & 7u; o.goal = w >> 19 & 31u; o.full = mix(float(v >> 24), float(z >> 24), k) / 32.0;
+	return o;
+}

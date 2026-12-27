@@ -1,0 +1,14 @@
+//@ Agents Crowd
+// one picture of the film: where everybody is and what they do, 8 bytes each (first all places, then the rest). Read by draw.txt and seen.txt
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 34, std430) writeonly buffer Track { uint track[]; };
+void main() {
+	uint i = gl_GlobalInvocationID.x;
+	if (i >= uint(par.count)) return;
+	Agent a = agents[i]; uint p = 0u, w = a.state << 16;
+	if (walking(a.state)) {
+		uvec2 q = uvec2(clamp(a.p * par.unit, 0.0, 1.0) * 65535.0 + 0.5); p = q.x | q.y << 16;
+		w |= uint(fract(a.face * 0.1591549) * 255.9) | uint(fract(a.phase) * 255.9) << 8 | min(a.goal, 31u) << 19 | uint(clamp(around(a.p).x, 0.0, 7.9) * 32.0) << 24;
+	}
+	track[i] = p; track[uint(par.count) + i] = w;
+}

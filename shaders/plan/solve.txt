@@ -1,0 +1,71 @@
+//@ Field Codes Solid Stat Pace Gates Marks Counts
+// distance to a goal around all walls (eikonal equation), solved in blocks of 16 x 16 cells; only blocks whose surroundings changed are worked on.
+// The blocks take turns like the two colours of a chessboard, so no block reads what another one is writing: the result is the same every time.
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(set = 0, binding = 18, std430) buffer List { uint list[]; };        // two halves of block numbers
+layout(set = 0, binding = 19, std430) buffer Args { uint args[]; };        // per round: blocks to work on, 1, 1, -
+layout(set = 0, binding = 20, std430) buffer Flag { uint flag[]; };        // two halves
+// nobody plans a way through a slit of less than about 0.9 m. A straight passage of 1 m has 0.25 of wall in its middle; people are pushed off walls from 0.32 on (contact.txt)
+shared float u[18 * 18]; shared float cost[18 * 18]; shared uint way_[18 * 18]; shared uint moved[4]; shared uint busy;
+// pc.t = how strongly crowds slow the way, pc.step_ = layer | rule << 8, pc.a = half to read, pc.b = round
+uint rule() { return uint(pc.step_ >> 8); }
+void load(ivec2 c, int k) {
+	if (c.x < 0 || c.y < 0 || c.x >= par.n || c.y >= par.n) { u[k] = INF; cost[k] = 0.0; way_[k] = 0u; return; }
+	u[k] = imageLoad(field, ivec3(c, pc.step_ & 255)).r;
+	vec4 q = texelFetch(codes, c, 0); float s = texelFetch(solid, c, 0).r, k0 = q.r * 255.0 / 32.0; uint g = uint(q.g * 255.0 + 0.5);
+	if (s > 0.28) k0 = 0.0; else k0 *= 1.0 + 2.2 * ramp(0.02, 3.0303030, s);
+	if ((rule() & 8u) != 0u && texelFetch(marks, c, 0).b > 0.0) k0 = 0.0;              // the event ground after an alarm
+	if (q.b > 0.5 && (rule() & 12u) == 0u && k0 > 0.0) k0 = max(k0 * 2.0, 4.0);         // the ambulance way is left free, until there's an alarm
+	if (g > 0u && g <= uint(par.gates) && rule() == 1u && k0 > 0.0) k0 += lost(g - 1u) * 0.5555556;       // a gate is 1.8 m deep on the map
+	if (pc.t > 0.0 && k0 > 0.0) { float d = texelFetch(stat, c / 2, 0).r; if (d > 0.6) k0 *= 1.0 + pc.t * (1.0 / max(min(law(d), mix(1.0, texelFetch(pace, c / 2, 0).r, ramp(1.0, 0.8333333, d))), 0.03) - 1.0); }      // as slow as it looks, or as it is: a queue before a narrow way hardly moves
+	uint w = g > 127u && rule() != 4u ? g : 0u;
+	if (g > 0u && g <= uint(par.gates)) {                                    // gates: which side of the line, and may one cross it in or out?
+		Gate q2 = gates[g - 1u]; w = dot((vec2(c) + 0.5) * CELL - q2.a, q2.n) < 0.0 ? 1u : 2u;
+		if ((q2.flags & 1u) != 0u && rule() != 4u && (rule() == 1u || q2.service <= 0.0)) w |= 4u;
+		if ((q2.flags & 2u) != 0u || (rule() == 4u && (q2.flags & 4u) != 0u)) w |= 8u;
+		if ((q2.flags & 8u) != 0u) w |= 16u;
+	}
+	cost[k] = k0; way_[k] = w;
+}
+// may one step from a cell of kind w to its neighbour of kind to, in direction d?
+bool allowed(uint w, uint to, vec2 d) {
+	if (w == 0u) return true;
+	if (w < 128u) return to == 0u || to > 127u || (w & 3u) == (to & 3u) || (w & ((w & 3u) == 1u ? 4u : 8u)) != 0u;
+	 float an = float(w - 128u) / 128.0 * 6.2832; return dot(vec2(cos(an), sin(an)), d) > -0.3;
+}
+// from inside the event ground (2) out through a gate on its border (16): see TOLL
+float toll(uint w, uint to) { return w < 128u && to < 128u && (w & 3u) == 2u && (to & 3u) == 1u && (w & 16u) != 0u && rule() == 1u ? TOLL : 0.0; }
+void main() {
+	uint nb = uint(par.n) / 16u, all = nb * nb, half_ = uint(pc.a), id = list[half_ * all + gl_WorkGroupID.x]; ivec2 b = ivec2(id % nb, id / nb) * 16, l = ivec2(gl_LocalInvocationID.xy);
+	uint me = gl_LocalInvocationIndex; int k = (l.y + 1) * 18 + l.x + 1;
+	if (me == 0u) { flag[half_ * all + id] = 0u; moved[0] = 0u; moved[1] = 0u; moved[2] = 0u; moved[3] = 0u; busy = 1u; u[0] = INF; u[17] = INF; u[17 * 18] = INF; u[17 * 18 + 17] = INF; }
+	load(b + l, k);
+	if (l.x == 0) load(b + l - ivec2(1, 0), k - 1);
+	if (l.x == 15) load(b + l + ivec2(1, 0), k + 1);
+	if (l.y == 0) load(b + l - ivec2(0, 1), k - 18);
+	if (l.y == 15) load(b + l + ivec2(0, 1), k + 18);
+	barrier();
+	float first = u[k], c = cost[k] * CELL; uint w = way_[k];
+	bool xm = allowed(w, way_[k - 1], vec2(-1, 0)), xp = allowed(w, way_[k + 1], vec2(1, 0)), ym = allowed(w, way_[k - 18], vec2(0, -1)), yp = allowed(w, way_[k + 18], vec2(0, 1)); float txm = toll(w, way_[k - 1]), txp = toll(w, way_[k + 1]), tym = toll(w, way_[k - 18]), typ = toll(w, way_[k + 18]);
+	for (int it = 0; it < 400; it++) {
+		if ((it & 7) == 0) { barrier(); bool go = busy != 0u; barrier(); if (!go) break; if (me == 0u) busy = 0u; barrier(); }
+		if (c > 0.0 && ((l.x + l.y + it) & 1) == 0) {
+			float x = min(xm ? u[k - 1] + txm : INF, xp ? u[k + 1] + txp : INF), y = min(ym ? u[k - 18] + tym : INF, yp ? u[k + 18] + typ : INF), lo = min(x, y), d = abs(x - y);
+			float nu = lo > INF * 0.5 ? INF : (d >= c ? lo + c : 0.5 * (x + y + sqrt(2.0 * c * c - d * d)));
+			if (nu < u[k] - 1e-4) { u[k] = nu; atomicOr(busy, 1u); }
+		}
+		barrier();
+	}
+	if (u[k] < first) {
+		imageStore(field, ivec3(b + l, pc.step_ & 255), vec4(u[k]));
+		if (l.x == 0) atomicOr(moved[0], 1u); if (l.x == 15) atomicOr(moved[1], 1u); if (l.y == 0) atomicOr(moved[2], 1u); if (l.y == 15) atomicOr(moved[3], 1u);
+	}
+	barrier();
+	if (me < 4u) {
+		ivec2 o = me == 0u ? ivec2(-1, 0) : (me == 1u ? ivec2(1, 0) : (me == 2u ? ivec2(0, -1) : ivec2(0, 1))), nbh = ivec2(id % nb, id / nb) + o;
+		if (moved[me] != 0u && nbh.x >= par.box.x && nbh.y >= par.box.y && nbh.x < par.box.z && nbh.y < par.box.w) {
+			uint q = uint(nbh.y) * nb + uint(nbh.x), o2 = 1u - half_;
+			if (atomicExchange(flag[o2 * all + q], 1u) == 0u) { uint s = atomicAdd(args[uint(pc.b + 1) * 4u], 1u); list[o2 * all + s] = q; }
+		}
+	}
+}

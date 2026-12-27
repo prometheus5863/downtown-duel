@@ -1,0 +1,13 @@
+//@ Acc CrowdW
+// people per m2, their mean speed, and how fast those get on who want to get on (-9: nobody does), smoothed over the neighbouring square metres
+layout(local_size_x = 8, local_size_y = 8) in;
+void main() {
+	ivec2 c = ivec2(gl_GlobalInvocationID.xy) + par.box.xy * 8;
+	if (c.x >= par.m || c.y >= par.m) return;
+	int s = 0, on = 0, way = 0; ivec2 v = ivec2(0);
+	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+		ivec2 q = clamp(c + ivec2(x, y), ivec2(0), ivec2(par.m - 1)); int k = (q.y * par.m + q.x) * 4, w = (2 - abs(x)) * (2 - abs(y)), a = acc[k];
+		if (a > 0) { s += (a & 0xffff) * w; on += (a >> 16) * w; v += ivec2(acc[k + 1], acc[k + 2]) * w; way += acc[k + 3] * w; }
+	}
+	imageStore(crowd_w, c, vec4(float(s) / 16.0, s > 0 ? vec2(v) / (256.0 * float(s)) : vec2(0.0), on > 0 ? float(way) / (256.0 * float(on)) : -9.0));
+}

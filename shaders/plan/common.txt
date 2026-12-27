@@ -1,0 +1,165 @@
+#version 450
+// Shared by all steps of the crowd engine (scripts/plan/engine.gd). Metres and seconds; positions count from the north-west corner of the plan.
+#define CELL 0.5
+#define HC 0.75
+#define INF 1e9
+#define NONE 0xffffffffu
+#define NEW 0x80000000u                      // this person was let through in this very step
+#define COMING 0u
+#define GOING 1u
+#define STAYING 2u
+#define LEAVING 3u
+#define GONE 4u
+#define FLEEING 5u
+struct Agent {                       // 128 bytes, the same order in engine.gd
+	vec2 p; vec2 v; vec2 q; vec2 aim;
+	float v0; float r; float t; float phase;
+	uint state; uint goal; uint pass_; uint seed;
+	float face; float press; float born; float leave;
+	uint lead; uint src; uint hist; uint kind;
+	float wait; float tin; float tout; float seen;
+	uint group; uint stuck; float slow1; uint way;            // hist: 1 sees the aim, 2..126 the gate somebody queues at << 1, from 256 on how often they chose a place. slow1: seconds spent waiting before going in; way: number of the first gate in, of the last gate out << 8, of the lane somebody queues for << 16
+};
+struct Gate { vec2 a; vec2 b; vec2 n; float service; uint flags; uint lanes; uint lane0; float pad0; float pad1; };       // n points in; flags: 1 in, 2 out, 4 in an emergency, 8 on the border of the event ground
+struct Goal { vec2 at; float radius; float pull;  uint layer; uint spot0; uint spots; uint kind; float stay_a; float stay_b; float comfort; float area; };      // places to go to (radius: how many people there's room for), then the ways home
+layout(set = 0, binding = 0, std140) uniform Params {
+	int n; int m; int hn; int count;
+	int gates; int goals; int homes; int flee_layer;
+	float evac; float evac_a; float evac_b; float limit;
+	float rush; float follow; float left; float push_;
+	float slow; float unjam; float ease; float spare;     // 1 / the density at which nobody moves any more; how much of a change of speed one step makes
+	float aware; float walk; float unwalk; float gap;     // how much people know about jams and queues; metres a second; 1 / that; metres left to the one in front
+	ivec4 box;                                 // the part of the map where anything happens, in blocks of 8 m: from xy to zw
+	ivec4 net;                                 // the search grid there: first cell, how many across and down
+	float unit;                                // 1 / the size of the map in metres
+} par;
+// The driver of the graphics card may swap in versions of these programs of its own, with values worked in that never change. All of it has to
+// come out the same to the last digit then, or somebody goes left instead of right and the evening is a different one. So engine.gd marks every
+// sum "as written", these functions are spelled out, nobody divides by a number that stays the same (the processor sends 1 / x), and the sines
+// of fixed angles are tables. tests/test_crowd.gd builds such a version and compares.
+float dot_(vec2 a, vec2 b) { return a.x * b.x + a.y * b.y; }
+float length_(vec2 v) { return sqrt(v.x * v.x + v.y * v.y); }
+float mix_(float a, float b, float t) { return a + (b - a) * t; }
+vec2 mix_(vec2 a, vec2 b, float t) { return a + (b - a) * t; }
+vec4 mix_(vec4 a, vec4 b, bvec4 t) { return mix(a, b, t); }
+float ramp(float from, float over, float x) { float t = clamp((x - from) * over, 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }      // smoothstep, over = 1 / its width
+#define dot dot_
+#define length length_
+#define distance(a, b) length_((a) - (b))
+#define normalize(v) ((v) / length_(v))
+#define mix mix_
+#ifdef W_Agents
+layout(set = 0, binding = 1, std430) buffer Agents { Agent agents[]; };
+#endif
+#ifdef W_Pred
+layout(set = 0, binding = 2, std430) buffer Pred { vec4 pred[]; };             // four parts: 0, 1 xy where to, z squeeze, w density (-1 = stands still); 2 the direction people want to go; all by place in the list. 3 the same direction, one step ago, by person
+#endif
+#ifdef W_Head
+layout(set = 0, binding = 3, std430) buffer Head { uint head[]; };                 // people per search cell, then where the cell begins in folk
+#endif
+#ifdef W_Next
+layout(set = 0, binding = 4, std430) buffer Next { uint next_[]; };                // the place of person i in folk
+#endif
+struct Folk { vec2 p; vec2 v; vec2 e; uint id; uint info; };                // info: state, radius * 8192 << 3, target << 15, queues at a gate << 30, has been let through it << 31
+#ifdef W_Folk
+layout(set = 0, binding = 25, std430) buffer FolkB { Folk folk[]; };           // everybody who is on the way, sorted by search cell
+#endif
+#ifdef W_Sums
+layout(set = 0, binding = 26, std430) buffer Sums { uint sums[]; };
+#endif
+#ifdef W_Acc
+layout(set = 0, binding = 5, std430) buffer Acc { int acc[]; };
+#endif
+#ifdef W_Codes
+layout(set = 0, binding = 6) uniform sampler2D codes;                       // r cost * 32 (0 = no way through), g gate number or 128 + direction of a one-way street, b kept free for ambulances
+#endif
+#ifdef W_Solid
+layout(set = 0, binding = 7) uniform sampler2D solid;                       // how much of a cell is wall (0..1, a little blurred)
+#endif
+#ifdef W_Field
+layout(set = 0, binding = 8, r32f) uniform image2DArray field;
+#endif
+#ifdef W_CrowdW
+layout(set = 0, binding = 9, rgba16f) uniform image2D crowd_w;
+#endif
+#ifdef W_Crowd
+layout(set = 0, binding = 10) uniform sampler2D crowd;                      // r people per m2, gb their mean speed, a how fast those get on who want to
+#endif
+#ifdef W_StatW
+layout(set = 0, binding = 11, rgba32f) uniform image2D stat_w;               // r mean of the last 10 s, g the highest, b seconds above the limit, a person seconds
+#endif
+#ifdef W_PaceW
+layout(set = 0, binding = 27, r16f) uniform image2D pace_w;                 // how fast people get on around here, mean of the last 15 s, 1 = as fast as on an empty street
+#endif
+#ifdef W_Pace
+layout(set = 0, binding = 28) uniform sampler2D pace;
+#endif
+#ifdef W_Gates
+layout(set = 0, binding = 12, std430) buffer Gates { Gate gates[]; };
+#endif
+#ifdef W_Lanes
+layout(set = 0, binding = 13, std430) buffer Lanes { uint lanes[]; };       // 4 per lane: claim, who was let through last (with NEW in that step), free from (float), seconds a person
+#endif
+#ifdef W_Goals
+layout(set = 0, binding = 14, std430) buffer Goals { Goal goals[]; };
+#endif
+#ifdef W_Spots
+layout(set = 0, binding = 15, std430) buffer Spots { vec2 spots[]; };
+#endif
+#ifdef W_Counts
+layout(set = 0, binding = 16, std430) buffer Counts { int counts[]; };      // 0..7 people per state, 8.. in and out per gate, then who is there per goal, then per area (people, highest density * 100), then who waits at a gate, who waits near a goal, who waits in each checking lane
+#endif
+#ifdef W_Blocks
+layout(set = 0, binding = 17, std430) buffer Blocks { uint blocks[]; };     // highest density * 1000 per 8 m block
+#endif
+#ifdef W_Stat
+layout(set = 0, binding = 22) uniform sampler2D stat;                      // the same memory, to read
+#endif
+#ifdef W_Raw
+layout(set = 0, binding = 23) uniform sampler2D raw;                       // share of wall, not blurred
+#endif
+#ifdef W_SolidW
+layout(set = 0, binding = 24, r16f) uniform image2D solid_w;
+#endif
+#ifdef W_Awake
+layout(set = 0, binding = 33, std430) buffer Awake { uint awake_groups; uint awake_y; uint awake_z; uint awake_count; uint awake[]; };      // places in folk that need work in this step
+#endif
+#ifdef W_Marks
+layout(set = 0, binding = 21) uniform sampler2D marks;                     // r number of the place to go to, g number of the way home, b area number
+#endif
+layout(push_constant, std430) uniform Push { float t; int step_; int a; int b; } pc;
+#define DT 0.1
+#define TOLL 150.0      // metres: whoever goes out through a gate of the event loses their place, so nobody does it on the way to something inside
+#define C_GATES 8
+#define C_GOALS (C_GATES + 2 * 64)
+#define C_AREAS (C_GOALS + 64)
+#define C_QUEUES (C_AREAS + 64)
+#define C_WAITS (C_QUEUES + 64)
+#define C_LANES (C_WAITS + 64)
+
+uint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }
+float rnd(uint seed, uint k) { return float(pcg(seed ^ pcg(k)) >> 8) / 16777216.0; }
+#ifdef W_Agents
+// where somebody is heading: people with the same target meet in a queue, they never have to get past each other
+uint target(uint i) { uint s = agents[i].state; return s == GOING ? agents[i].goal : (s == LEAVING ? 64u + agents[i].src : (s == FLEEING ? 200u : 300u + i % 32000u)); }
+uint waits(uint i) { return agents[i].state != GOING ? 0u : (agents[i].pass_ > 0u ? 2u : (((agents[i].hist >> 1) & 63u) > 0u ? 1u : 0u)); }
+#endif
+ivec2 square(vec2 p) { return clamp(ivec2(p / HC) - par.net.xy, ivec2(0), par.net.zw - 1); }
+uint cell(ivec2 h) { return uint(h.y * par.net.z + h.x); }
+float wide(uint info) { return float((info >> 3) & 4095u) / 8192.0; }
+uint heads(uint info) { return (info >> 15) & 32767u; }                 // where they are going
+// one of the two has been let through and the other one still queues: people step aside for that
+bool aside(uint a, uint b) { return ((a >> 31) & (b >> 30)) != 0u || ((b >> 31) & (a >> 30)) != 0u; }
+bool walking(uint s) { return s == GOING || s == STAYING || s == LEAVING || s == FLEEING; }
+#ifdef W_Solid
+float wall(vec2 p) { return textureLod(solid, p * par.unit, 0.0).r; }
+#endif
+#ifdef W_Crowd
+vec3 around(vec2 p) { return textureLod(crowd, p * par.unit, 0.0).rgb; }
+#endif
+#if defined(W_Gates) && defined(W_Counts)
+// what the queue at a way in costs, as metres of walking, for people who know about it
+float lost(uint k) { return par.aware * par.walk * float(counts[C_QUEUES + int(k)]) * gates[k].service / float(gates[k].lanes); }
+#endif
+// how fast people walk in a crowd of this density, 1 = as fast as they like (Weidmann 1993)
+float law(float d) { return d < 0.05 ? 1.0 : max(1.0 - exp2(-2.7598756 * (1.0 / d - par.unjam)), par.slow); }

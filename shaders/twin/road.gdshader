@@ -11,6 +11,7 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = NORMAL;
 	VERTEX.y += clamp(distance(wp, CAMERA_POSITION_WORLD) * 0.0016, 0.0, 2.5);       // stay above the coarser far ground
 }
+#include "res://shaders/plan/heat.gdshaderinc"
 void fragment() {
 	float raw = UV2.y + 0.01, code = floor(raw), paint_ = 1.0 - smoothstep(0.1, 0.3, raw - code); bool oneway = code > 63.5; code = mod(code, 64.0); bool paved = code > 31.5; float kind = mod(code, 32.0);
 	float half_w = UV2.x, x = UV.x, ax = abs(x), along = UV.y, bump = 0.0;
@@ -71,6 +72,7 @@ void fragment() {
 	float ragged = half_w + 0.35 - ((n.g - 0.3) * 0.7 + f.r * 0.12);
 	ALPHA = kind > 8.5 ? 1.0 : 1.0 - smoothstep(ragged - 0.12, ragged + 0.05, ax);
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	vec4 plan = plan_ground(wp.xz); c = mix(c, plan.rgb, plan.a); EMISSION += plan.rgb * plan.a * 0.12;
 	ALBEDO = c; ROUGHNESS = rough; SPECULAR = 0.3;
 	float amt = 1.0 - smoothstep(8.0, 30.0, length(VERTEX));
 	if (amt > 0.0 && kind != 11.0) {

@@ -1,0 +1,18 @@
+//@ Crowd StatW PaceW Marks Counts Blocks
+// the memory of the plan: mean of the last ten seconds, the highest value ever, time above the limit; every 5th step, so half a second at once
+layout(local_size_x = 8, local_size_y = 8) in;
+void main() {
+	ivec2 c = ivec2(gl_GlobalInvocationID.xy) + par.box.xy * 8;
+	if (c.x >= par.m || c.y >= par.m) return;
+	vec4 now = texelFetch(crowd, c, 0); float d = now.r; vec4 s = imageLoad(stat_w, c);
+	if (d == 0.0 && s.r < 0.001) { if (s.r != 0.0) { s.r = 0.0; imageStore(stat_w, c, s); imageStore(pace_w, c, vec4(1.0)); } return; }
+	// how fast people get on in the seven metres around: a queue as a whole, not the few who squeeze past in it
+	float pace = imageLoad(pace_w, c).r, all = 0.0, v = 0.0;
+	for (int y = -2; y <= 2; y += 2) for (int x = -2; x <= 2; x += 2) { vec4 q = texelFetch(crowd, clamp(c + ivec2(x, y), ivec2(0), ivec2(par.m - 1)), 0); if (q.a > -8.0) { all += q.r; v += q.r * q.a; } }
+	imageStore(pace_w, c, vec4(pace + ((all > 0.0 ? clamp(v / (all * par.walk), 0.0, 1.0) : 1.0) - pace) * 0.0333333));
+	s.r += (d - s.r) * 0.05; s.g = max(s.g, s.r); if (s.r > par.limit) s.b += 0.5; s.a += d * 0.5;
+	imageStore(stat_w, c, s);
+	atomicMax(blocks[(c.y >> 3) * (par.m >> 3) + (c.x >> 3)], uint(s.r * 1000.0));
+	uint area = uint(texelFetch(marks, c * 2 + 1, 0).b * 255.0 + 0.5);
+	if (area < 32u) atomicMax(counts[C_AREAS + int(area) * 2 + 1], int(s.r * 100.0));
+}

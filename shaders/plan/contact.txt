@@ -1,0 +1,36 @@
+//@ Pred Head Solid Folk Awake
+// nobody stands inside somebody else or in a wall; pc.a = which half of pred to read
+layout(local_size_x = 64) in;
+void main() {
+	if (gl_GlobalInvocationID.x >= awake_count) return;
+	uint me = awake[gl_GlobalInvocationID.x], info = folk[me].info, i = folk[me].id;
+	int from = pc.a * par.count, to = (1 - pc.a) * par.count, wish = 2 * par.count;
+	vec2 e = pred[wish + int(me)].xy; vec4 mine_ = pred[from + int(me)]; vec2 p = mine_.xy; float r = wide(info); bool rest = (info & 7u) == STAYING;
+	ivec2 h = square(folk[me].p), sum = ivec2(0); int hits = 0, squeeze = 0;
+	int x0 = max(h.x - 1, 0), x1 = min(h.x + 1, par.net.z - 1), y = max(h.y - 1, 0), y1 = min(h.y + 1, par.net.w - 1); uint at = 0u, end = 0u;
+	for (;;) {
+		if (at >= end) { if (y > y1) break; at = head[cell(ivec2(x0, y))]; end = head[cell(ivec2(x1, y)) + 1u]; y++; if (at >= end) continue; }
+		vec2 four[4]; for (uint q = 0u; q < 4u; q++) four[q] = pred[from + int(min(at + q, end - 1u))].xy;
+		for (uint q = 0u; q < 4u; q++) {
+			uint j = at + q; vec2 d = p - four[q]; float l2 = dot(d, d);
+			if (j >= end || j == me || l2 >= 0.25) continue;                    // nobody is wider than half a metre
+			uint other = folk[j].info; float want = r + wide(other);
+			if (l2 >= want * want || aside(info, other)) continue;
+			bool rests = (other & 7u) == STAYING;
+			if (dot(e, pred[wish + int(j)].xy) < -0.2 && heads(other) != heads(info)) want *= mix(0.65, 1.0, clamp((mine_.w - 2.6) * 0.7142857, 0.0, 1.0));      // passing each other, people turn their shoulders, as long as it isn't packed
+			else if (rest != rests) want *= 0.85;
+			if (l2 >= want * want) continue;
+			float l = sqrt(l2); vec2 u = l > 0.002 ? d / l : vec2(cos(float(i)), sin(float(i)));
+			float share = rest == rests ? 0.5 : (rest ? 0.32 : 0.68);          // who stands is harder to move
+			sum += ivec2(round(u * (want - l) * share * 65536.0)); hits++; squeeze += int((want - l) * 4096.0);
+		}
+		at += 4u;
+	}
+	if (hits > 0) p += vec2(sum) / 65536.0 * (hits > 1 ? 1.5 / float(hits) : 1.0);
+	// walls: the blurred share of wall rises from 0 to 1 over about a metre
+	for (int k = 0; k < 2; k++) {
+		float w = wall(p);
+		if (w > 0.32) { float e = 0.35; vec2 g = vec2(wall(p + vec2(e, 0)) - wall(p - vec2(e, 0)), wall(p + vec2(0, e)) - wall(p - vec2(0, e))); float l = length(g); if (l > 0.001) p -= g / l * min((w - 0.32) * 0.75, 0.25); }
+	}
+	pred[to + int(me)] = vec4(p, mine_.z + float(squeeze) / 4096.0, mine_.w);
+}

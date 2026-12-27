@@ -1,0 +1,545 @@
+{
+	"version": 1,
+	"title": "Football final at the District Stadium",
+	"note": "An invented example: the ground is real, the gates and stands are guesses. 5,000 people watch a final and all leave after the last whistle. The evacuation test takes about eight minutes, the most the guide allows. Draw an emergency exit in the west wall, towards Badripura Road, and compare.",
+	"at": [
+		1450.0,
+		204.0
+	],
+	"size": 1024,
+	"start": 14.0,
+	"hours": 4.0,
+	"date": "",
+	"people": {
+		"count": 5000,
+		"from": 14.0,
+		"to": 15.5,
+		"rush": 0.5,
+		"inside": 0.0,
+		"leave": "end",
+		"end": 17.25,
+		"within": 6.0,
+		"stay": [
+			60.0,
+			150.0
+		],
+		"early": 0.05,
+		"kids": 0.12,
+		"old": 0.1,
+		"families": 0.6
+	},
+	"limit": 4.0,
+	"aware": 0.6,
+	"seed": 7,
+	"next": 27,
+	"items": [
+		{
+			"id": 1,
+			"type": "area",
+			"name": "District Sports Stadium",
+			"p": [
+				[
+					1390.6,
+					109.5
+				],
+				[
+					1398.2,
+					105.6
+				],
+				[
+					1471.9,
+					145.9
+				],
+				[
+					1536.0,
+					177.4
+				],
+				[
+					1569.9,
+					194.0
+				],
+				[
+					1541.5,
+					256.0
+				],
+				[
+					1520.2,
+					302.5
+				],
+				[
+					1447.8,
+					256.0
+				],
+				[
+					1435.9,
+					248.4
+				],
+				[
+					1414.3,
+					238.2
+				],
+				[
+					1397.4,
+					228.8
+				],
+				[
+					1377.6,
+					218.4
+				],
+				[
+					1355.6,
+					204.2
+				],
+				[
+					1329.7,
+					187.8
+				],
+				[
+					1365.4,
+					146.3
+				]
+			],
+			"fenced": true,
+			"walls": true
+		},
+		{
+			"id": 2,
+			"type": "fence",
+			"name": "Around the pitch",
+			"p": [
+				[
+					1419.81,
+					133.53
+				],
+				[
+					1508.71,
+					179.29
+				],
+				[
+					1481.03,
+					233.08
+				],
+				[
+					1392.13,
+					187.32
+				],
+				[
+					1419.81,
+					133.53
+				]
+			]
+		},
+		{
+			"id": 3,
+			"type": "place",
+			"name": "North stand",
+			"p": [
+				[
+					1419.74,
+					120.56
+				],
+				[
+					1508.64,
+					166.32
+				],
+				[
+					1504.52,
+					174.33
+				],
+				[
+					1415.62,
+					128.57
+				]
+			],
+			"kind": "show",
+			"stay": [
+				240.0,
+				240.0
+			],
+			"comfort": 2.5,
+			"pull": 5.0,
+			"look": [
+				1450.76354980469,
+				182.639190673828
+			]
+		},
+		{
+			"id": 4,
+			"type": "place",
+			"name": "South stand",
+			"p": [
+				[
+					1385.65,
+					186.8
+				],
+				[
+					1474.55,
+					232.56
+				],
+				[
+					1470.66,
+					240.11
+				],
+				[
+					1381.76,
+					194.35
+				]
+			],
+			"kind": "show",
+			"stay": [
+				240.0,
+				240.0
+			],
+			"comfort": 2.5,
+			"pull": 5.0,
+			"look": [
+				1450.76354980469,
+				182.639190673828
+			]
+		},
+		{
+			"id": 5,
+			"type": "place",
+			"name": "West end",
+			"p": [
+				[
+					1401.32,
+					127.95
+				],
+				[
+					1416.43,
+					135.73
+				],
+				[
+					1394.47,
+					178.4
+				],
+				[
+					1385.58,
+					173.83
+				],
+				[
+					1387.59,
+					154.62
+				]
+			],
+			"kind": "show",
+			"stay": [
+				240.0,
+				240.0
+			],
+			"comfort": 2.5,
+			"pull": 2.5,
+			"look": [
+				1450.76354980469,
+				182.639190673828
+			]
+		},
+		{
+			"id": 6,
+			"type": "gate",
+			"name": "Gate 1, Badripura Road",
+			"p": [
+				[
+					1407.0,
+					110.4
+				],
+				[
+					1411.4,
+					112.8
+				]
+			],
+			"mode": "both",
+			"check": "ticket",
+			"lanes": 5
+		},
+		{
+			"id": 7,
+			"type": "gate",
+			"name": "Gate 2, north side",
+			"p": [
+				[
+					1517.5,
+					168.3
+				],
+				[
+					1522.0,
+					170.5
+				]
+			],
+			"mode": "both",
+			"check": "ticket",
+			"lanes": 5
+		},
+		{
+			"id": 8,
+			"type": "gate",
+			"name": "Gate 3, south side",
+			"p": [
+				[
+					1468.5,
+					269.3
+				],
+				[
+					1472.7,
+					272.0
+				]
+			],
+			"mode": "both",
+			"check": "ticket",
+			"lanes": 5
+		},
+		{
+			"id": 9,
+			"type": "home",
+			"name": "Badripura Road",
+			"p": [
+				[
+					1346.0,
+					92.0
+				]
+			],
+			"share": 1.0,
+			"r": 4.0
+		},
+		{
+			"id": 10,
+			"type": "home",
+			"name": "Nainital Road, town side",
+			"p": [
+				[
+					1513.0,
+					336.0
+				]
+			],
+			"share": 2.0,
+			"r": 4.0
+		},
+		{
+			"id": 11,
+			"type": "home",
+			"name": "Nainital Road, north",
+			"p": [
+				[
+					1572.0,
+					210.0
+				]
+			],
+			"share": 1.0,
+			"r": 4.0
+		},
+		{
+			"id": 12,
+			"type": "home",
+			"name": "Car park side",
+			"p": [
+				[
+					1424.0,
+					322.0
+				]
+			],
+			"share": 1.0,
+			"r": 4.0
+		},
+		{
+			"id": 13,
+			"type": "route",
+			"name": "Ambulance way",
+			"p": [
+				[
+					1466.0,
+					278.0
+				],
+				[
+					1470.6,
+					270.6
+				],
+				[
+					1481.0,
+					246.0
+				],
+				[
+					1483.62,
+					233.29
+				],
+				[
+					1507.41,
+					187.06
+				]
+			],
+			"w": 3.4
+		},
+		{
+			"id": 14,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1501.7,
+					208.86
+				]
+			],
+			"kind": "firstaid",
+			"a": 2.05,
+			"n": 6
+		},
+		{
+			"id": 15,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1495.92,
+					221.63
+				]
+			],
+			"kind": "ambulance",
+			"a": 2.05
+		},
+		{
+			"id": 16,
+			"type": "service",
+			"name": "Toilets, west",
+			"p": [
+				[
+					1374.31,
+					143.29
+				]
+			],
+			"kind": "toilet",
+			"a": 2.2,
+			"n": 14
+		},
+		{
+			"id": 17,
+			"type": "service",
+			"name": "Toilets, east",
+			"p": [
+				[
+					1515.09,
+					188.76
+				]
+			],
+			"kind": "toilet",
+			"a": 2.05,
+			"n": 14
+		},
+		{
+			"id": 18,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1385.06,
+					142.07
+				]
+			],
+			"kind": "water",
+			"a": 2.05
+		},
+		{
+			"id": 19,
+			"type": "service",
+			"name": "Drinking water, east",
+			"p": [
+				[
+					1509.16,
+					198.08
+				]
+			],
+			"kind": "water",
+			"a": 2.05
+		},
+		{
+			"id": 20,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1375.93,
+					157.61
+				]
+			],
+			"kind": "control",
+			"a": 2.05
+		},
+		{
+			"id": 21,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1414.35,
+					122.29
+				]
+			],
+			"kind": "info",
+			"a": 0.475
+		},
+		{
+			"id": 22,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1400.51,
+					120.79
+				]
+			],
+			"kind": "police",
+			"a": 0.475
+		},
+		{
+			"id": 23,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1382.73,
+					188.1
+				]
+			],
+			"kind": "tower",
+			"a": 0.0
+		},
+		{
+			"id": 24,
+			"type": "service",
+			"name": "",
+			"p": [
+				[
+					1452.0,
+					272.0
+				]
+			],
+			"kind": "fire",
+			"a": 2.05
+		},
+		{
+			"id": 25,
+			"type": "service",
+			"name": "Assembly point, south",
+			"p": [
+				[
+					1405.0,
+					290.0
+				]
+			],
+			"kind": "assembly",
+			"a": 0.0
+		},
+		{
+			"id": 26,
+			"type": "service",
+			"name": "Assembly point, north",
+			"p": [
+				[
+					1457.75,
+					121.01
+				]
+			],
+			"kind": "assembly",
+			"a": 0.0
+		}
+	]
+}

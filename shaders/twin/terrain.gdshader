@@ -113,6 +113,7 @@ vec4 ground(int c, vec2 p, vec4 f, vec4 g, float dist, out float bump, out vec2 
 	return vec4(y, 0.93);
 }
 
+#include "res://shaders/plan/heat.gdshaderinc"
 void fragment() {
 	vec2 p = wp.xz;
 	float dist = length(VERTEX);
@@ -141,6 +142,7 @@ void fragment() {
 	near_c *= vec3(0.80, 0.83, 0.82) * mix(1.0, 0.76, smoothstep(60.0, 500.0, dist));
 	near_c = mix(near_c, vec3(0.33, 0.29, 0.24) * (0.6 + 0.7 * f.r), smoothstep(0.28, 0.5, slope));
 	ALBEDO = mix(macro * (0.86 + 0.28 * g.g), near_c, close);
+	vec4 plan = plan_ground(p); ALBEDO = mix(ALBEDO, plan.rgb, plan.a); EMISSION = plan.rgb * plan.a * 0.12;
 	ROUGHNESS = mix(0.95, sum.a, close);
 	SPECULAR = 0.25;
 	float amt = close * (1.0 - smoothstep(25.0, 90.0, dist));

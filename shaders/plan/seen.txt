@@ -1,0 +1,20 @@
+// how full every square metre is at the moment shown. pc.level 0: count people, 1: smooth it into the picture that the heat map reads
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 7, std430) buffer Acc { uint acc[]; };
+layout(set = 0, binding = 8, r32f) uniform image2D full;
+layout(push_constant, std430) uniform Push { int room; int outfit; int level; int spare; } pc;
+void main() {
+	uint i = gl_GlobalInvocationID.x; int m = int(view.film.z);
+	if (pc.level == 0) {
+		if (i >= uint(view.film.x)) return;
+		Now a = now(i);
+		if (!a.here) return;
+		ivec2 g = clamp(ivec2(a.p), ivec2(0), ivec2(m - 1)); atomicAdd(acc[g.y * m + g.x], 1u);
+		return;
+	}
+	ivec2 c = ivec2(int(gl_WorkGroupID.x) * 64 + int(gl_LocalInvocationID.x), int(gl_WorkGroupID.y)); float s = 0.0;
+	if (c.x >= m || c.y >= m) return;
+	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { ivec2 q = clamp(c + ivec2(x, y), ivec2(0), ivec2(m - 1)); s += float(acc[q.y * m + q.x]) * float((2 - abs(x)) * (2 - abs(y))); }
+	float old = imageLoad(full, c).r, new_ = s / 16.0;
+	if (old != 0.0 || new_ != 0.0) { float v = mix(old, new_, view.film.w); imageStore(full, c, vec4(v < 0.004 ? 0.0 : v)); }
+}

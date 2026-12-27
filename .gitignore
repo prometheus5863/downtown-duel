@@ -881,6 +881,7 @@ assets/**
 !assets/people/woman.bin
 !assets/people/woman.gltf
 !assets/people/woman.gltf.import
+!assets/plan/figures.res
 !assets/sounds/License.txt
 !assets/sounds/bell.wav
 !assets/sounds/bell.wav.import
