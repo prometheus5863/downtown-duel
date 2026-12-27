@@ -124,8 +124,15 @@ func _twin(fails: Array, lit: RegEx) -> void:
 		await process_frame
 	for i in 120:
 		await process_frame
-	var near: int = g.world.tiles.values().filter(func(q): return q.level == 0).size()
-	if near < 9:
+	var me := Vector2(g.player.global_position.x, g.player.global_position.z)      # every tile within the range of full detail
+	var missing := 0
+	for z in range(-2, 3):
+		for x in range(-2, 3):
+			var k := Vector2i(floori(me.x / 256.0) + x, floori(me.y / 256.0) + z)
+			var a := Vector2(k) * 256.0
+			if me.distance_to(me.clamp(a, a + Vector2(256, 256))) < g.world.reach[0] - 15.0:
+				missing += int(not (g.world.tiles.has(k) and g.world.tiles[k].level == 0))
+	if missing > 0:
 		fails.append("the town did not build itself")
 	if g.world.data.buildings.size() < 4000000 or g.sims.sim.s.people.size() < 100 or g.player._model == null:
 		fails.append("buildings, people or the hero missing")
