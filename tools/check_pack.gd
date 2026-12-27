@@ -2,20 +2,25 @@ extends SceneTree
 ## Smoke test for an exported pack (catches files missing from the export):
 ##   godot --headless --main-pack export/web/index.pck -s <abs path>/tools/check_pack.gd
 ## Loads the world from the pack, steps it, and checks that the data tables and key assets came along.
-## A pack with scenes/twin.tscn (the real-size map, export/haldwani-windows/Haldwani.pck) is checked as that.
+## A pack with scenes/twin.tscn (the real-size map, export/haldwani-windows/Haldwani.pck) is checked as that, one with scenes/planner.tscn as the
+## crowd planner. The planner's crowd needs a graphics card, so tools/build_windows.py also lets the finished program check itself.
 ## Lives in tools/ (not exported); run it with an absolute path.
 
 
 func _init() -> void:
 	await process_frame
 	var fails := []
+	if ResourceLoader.exists("res://scenes/planner.tscn"):
+		await _planner(fails)
+		await _end(fails)
+		return
 	for t in ["creatures", "moves", "elements", "treats", "alphas", "materials", "blocks", "tools", "resources", "world", "people", "goods", "assets", "history"]:
 		if not FileAccess.file_exists("res://data/%s.json" % t):
 			fails.append("data/%s.json missing" % t)
 	# every file a script names must be in the pack (exports only follow scenes, not preloads in scripts)
 	var lit := RegEx.create_from_string('"(res://[A-Za-z0-9_ ./()\\[\\]-]+\\.[a-z]+)"')
 	if ResourceLoader.exists("res://scenes/twin.tscn"):
-		await _twin(fails, lit)
+		await _twin(fails)
 		await _end(fails)
 		return
 	var src: String = get_script().resource_path.get_base_dir().get_base_dir() + "/scripts"
@@ -92,10 +97,42 @@ func _end(fails: Array) -> void:
 	quit(0 if fails.is_empty() else 1)
 
 
-## the real-size Haldwani: every file its scripts name, the map data, a town that builds itself, people, a house from inside
-func _twin(fails: Array, lit: RegEx) -> void:
+## the crowd planner: every file its scripts name, all calculation steps, the examples, the page of the report, a town that builds itself
+func _planner(fails: Array) -> void:
 	var top: String = get_script().resource_path.get_base_dir().get_base_dir() + "/"
-	var todo: Array = Array(DirAccess.get_files_at(top + "scripts/twin")).filter(func(f): return f.ends_with(".gd")).map(func(f): return "res://scripts/twin/" + f)
+	var seen := _follow(fails, top, Array(DirAccess.get_files_at(top + "scripts/plan")).filter(func(f): return f.ends_with(".gd")).map(func(f): return "res://scripts/plan/" + f) + ["res://scripts/twin/world.gd", "res://scripts/twin/light.gd"])
+	if seen < 25:
+		fails.append("could not read the scripts to check what they need")
+	var many := {}
+	for q: Array in [["shaders/plan", ".txt"], ["shaders/plan", ".gdshaderinc"], ["shaders/twin", ".gdshaderinc"], ["data/plans", ".json"], ["data/report", ".html"], ["data/twin", ".bin"]]:
+		for f in DirAccess.get_files_at(top + q[0]):
+			if f.ends_with(q[1]):
+				many[q[0]] = int(many.get(q[0], 0)) + 1
+				if FileAccess.get_file_as_bytes("res://%s/%s" % [q[0], f]).is_empty():
+					fails.append("%s/%s missing or empty" % [q[0], f])
+	var Plan := load("res://scripts/plan/plan.gd")
+	for f in DirAccess.get_files_at("res://data/plans"):
+		var p: Dictionary = Plan.read("res://data/plans/" + f)
+		if p.is_empty() or p.items.size() < 5 or int(p.people.count) < 100:
+			fails.append("example %s can't be read" % f)
+	if load("res://scenes/planner.tscn") == null or load("res://assets/plan/figures.res") == null:
+		fails.append("the planner's scene or the figures of the people are missing")
+	var w: Node3D = load("res://scripts/twin/world.gd").new()
+	w.focus = Vector2(1678, 432)
+	root.add_child(Camera3D.new())
+	root.add_child(w)
+	var t0 := Time.get_ticks_msec()
+	while not w.ready_near and Time.get_ticks_msec() - t0 < 30000:
+		await process_frame
+	if not w.ready_near or w.tiles.size() < 8 or w.data.buildings.size() < 4000000:
+		fails.append("the town did not build itself")
+	print("pack: %d scripts, %d calculation steps, %d examples, %d tiles of the town" % [seen, many.get("shaders/plan", 0), many.get("data/plans", 0), w.tiles.size()])
+	w.queue_free()
+
+
+## every script used from here on; what they name must be there. How many there are
+func _follow(fails: Array, top: String, todo: Array) -> int:
+	var lit := RegEx.create_from_string('"(res://[A-Za-z0-9_ ./()\\[\\]-]+\\.[a-z0-9]+)"')
 	var seen := {}
 	while not todo.is_empty():
 		var s: String = todo.pop_back()
@@ -108,7 +145,14 @@ func _twin(fails: Array, lit: RegEx) -> void:
 				fails.append("%s (used by %s) missing" % [f, s.get_file()])
 			elif f.ends_with(".gd"):
 				todo.append(f)
-	if seen.size() < 40:
+	return seen.size()
+
+
+## the real-size Haldwani: every file its scripts name, the map data, a town that builds itself, people, a house from inside
+func _twin(fails: Array) -> void:
+	var top: String = get_script().resource_path.get_base_dir().get_base_dir() + "/"
+	var seen := _follow(fails, top, Array(DirAccess.get_files_at(top + "scripts/twin")).filter(func(f): return f.ends_with(".gd")).map(func(f): return "res://scripts/twin/" + f))
+	if seen < 40:
 		fails.append("could not read the scripts to check what they need")
 	var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/creatures.json"))
 	for id in rows:
@@ -151,7 +195,7 @@ func _twin(fails: Array, lit: RegEx) -> void:
 		if not room.build(b, g.doors.ways(b)[0].side) or room.rooms.is_empty():
 			fails.append("a house has no rooms")
 		room.free()
-	print("pack: %d scripts, %d tiles, %d people in the street, %d in the living world" % [seen.size(), g.world.tiles.size(), g.traffic.walkers.size(), g.sims.sim.s.people.size()])
+	print("pack: %d scripts, %d tiles, %d people in the street, %d in the living world" % [seen, g.world.tiles.size(), g.traffic.walkers.size(), g.sims.sim.s.people.size()])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://pack_test.json"))
 	g.queue_free()
 	await create_timer(0.3).timeout
