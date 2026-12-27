@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
+#include "res://shaders/twin/web.gdshaderinc"
 // Grass, crops, weeds. COLOR = blade colour, UV.y = height share. They shrink into the ground at the edge of their ring.
 uniform float reach = 92.0;
 uniform vec4 open_box[4];                                    // buildings you can walk into: nothing grows in there
@@ -17,4 +18,5 @@ void vertex() {
 void fragment() {
 	ALBEDO = c; ROUGHNESS = 0.8; SPECULAR = 0.15; BACKLIGHT = c * 0.7;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
+	WEB_LIGHT(1.0, BACKLIGHT);
 }

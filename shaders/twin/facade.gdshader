@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back;
+#include "res://shaders/twin/web.gdshaderinc"
 // Walls of north Indian town houses, drawn per storey and bay: plaster, paint bands, windows with sills, shades and grilles,
 // doors, rolling shutters on shop fronts, rain streaks. UV = metres along the wall and above the ground;
 // UV2 = wall length, building height; COLOR rgb = paint, a = kind (0 house, .2 shop front, .4 bare brick, .6 shed, .8 institution).
@@ -167,10 +168,12 @@ void fragment() {
 	EMISSION = emit;
 	AO = mix(0.6, 1.0, smoothstep(0.0, 1.2, m.y)); AO_LIGHT_AFFECT = 0.3;
 	float amt = 1.0 - smoothstep(18.0, 60.0, dist);
+	vec3 gx = dFdx(VERTEX), gy = dFdy(VERTEX); vec2 gb = vec2(dFdx(bump), dFdy(bump));      // not inside the if: at its edge they are no numbers
 	if (amt > 0.0) {
-		vec3 gx = dFdx(VERTEX), gy = dFdy(VERTEX), r1 = cross(gy, NORMAL), r2 = cross(NORMAL, gx);
+		vec3 r1 = cross(gy, NORMAL), r2 = cross(NORMAL, gx);
 		float det = dot(gx, r1);
-		vec3 gd = sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2);
-		NORMAL = normalize(mix(NORMAL, normalize(abs(det) * NORMAL - gd * 0.010), amt));
+		vec3 gd = sign(det) * (gb.x * r1 + gb.y * r2);
+		if (abs(det) > 0.0) NORMAL = normalize(mix(NORMAL, normalize(abs(det) * NORMAL - gd * 0.010), amt));
 	}
+	WEB_LIGHT(AO, vec3(0.0));
 }

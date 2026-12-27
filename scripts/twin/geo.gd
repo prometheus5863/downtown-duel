@@ -4,6 +4,10 @@ extends RefCounted
 ## B-spline over a 16 m grid) that shaders/twin/terrain.gdshader draws: everything that stands on the ground uses it.
 
 const DIR := "res://data/twin/"
+const WEB := "res://data/web/centre.town"
+static var web := OS.has_feature("browser") ## the browser version of the planner (tests can set it)
+static var _town := PackedByteArray()       ## its map file
+static var _from := 0
 static var meta: Dictionary = {}
 static var h: PackedFloat32Array            ## heights, row by row from the north-west corner
 static var w := 0
@@ -21,24 +25,71 @@ static var signs := {}                      ## tile -> real names on buildings, 
 enum CLASS { YARD, GRASS, CROP, ORCHARD, FOREST, GRAVEL, WATER, PAVED, SCRUB }
 
 
+static func has(name: String) -> bool:
+	return (meta.size if _town.is_empty() else meta.files).has(name)
+
+
 static func read(name: String) -> PackedByteArray:
-	return FileAccess.get_file_as_bytes(DIR + name + ".bin").decompress(int(meta.size[name]), FileAccess.COMPRESSION_DEFLATE)
+	if _town.is_empty():
+		return FileAccess.get_file_as_bytes(DIR + name + ".bin").decompress(int(meta.size[name]), FileAccess.COMPRESSION_DEFLATE)
+	var f: Array = meta.files[name]
+	var b := _town.slice(_from + int(f[0]), _from + int(f[0]) + int(f[1]))
+	return b if f[1] == f[2] else b.decompress(int(f[2]), FileAccess.COMPRESSION_DEFLATE)
+
+
+static func text(name: String) -> String:
+	return FileAccess.get_file_as_string(DIR + name + ".json") if _town.is_empty() else read(name).get_string_from_utf8()
+
+
+static func picture(name: String) -> Texture2D:
+	if _town.is_empty():
+		return load(DIR + name + ".png")
+	var i := Image.new()
+	i.load_webp_from_buffer(read(name))
+	i.generate_mipmaps()
+	return ImageTexture.create_from_image(i)
+
+
+## The browser version has its map in one small file: first only the middle of the town, later everything (tools/plan/pack_town.py).
+static func open(town: PackedByteArray) -> void:
+	_town = town
+	_from = 4 + town.decode_u32(0)
+	meta = JSON.parse_string(town.slice(4, _from).get_string_from_utf8())
+	w = 0
+	signs = {}
+	setup()
+
+
+## whoever needed the file has read it
+static func close() -> void:
+	_town = PackedByteArray()
+
+
+## all of the map that is there
+static func area() -> Rect2:
+	return Rect2(meta.area[0], meta.area[1], meta.area[2], meta.area[3])
 
 
 static func setup() -> void:
 	if w > 0:
 		return
-	meta = JSON.parse_string(FileAccess.get_file_as_string(DIR + "twin.json"))
+	if _town.is_empty():
+		if web:
+			var page := JavaScriptBridge.get_interface("planner") if OS.has_feature("web") else null      # there the page has fetched it (site/start.js)
+			open(JavaScriptBridge.js_buffer_to_packed_byte_array(page.town.map()) if page != null else FileAccess.get_file_as_bytes(WEB))
+			return
+		meta = JSON.parse_string(FileAccess.get_file_as_string(DIR + "twin.json"))
 	w = int(meta.w); d = int(meta.d); step = meta.step; x0 = meta.x0; z0 = meta.z0
 	var raw := read("ground")
 	h = raw.to_float32_array()
 	tex.height = ImageTexture.create_from_image(Image.create_from_data(w, d, false, Image.FORMAT_RF, raw))
-	tex.far_height = ImageTexture.create_from_image(Image.create_from_data(int(meta.far.w), int(meta.far.d), false, Image.FORMAT_RF, read("far")))
+	if has("far"):
+		tex.far_height = ImageTexture.create_from_image(Image.create_from_data(int(meta.far.w), int(meta.far.d), false, Image.FORMAT_RF, read("far")))
+		tex.far_sat = picture("far_sat")
 	cw = int(meta.cw)
 	cls = read("cls")
 	tex.cls = ImageTexture.create_from_image(Image.create_from_data(cw, int(meta.cd), false, Image.FORMAT_R8, cls))
-	tex.sat = load(DIR + "sat.png")
-	tex.far_sat = load(DIR + "far_sat.png")
+	tex.sat = picture("sat")
 	sat = tex.sat.get_image()
 	if sat.is_compressed():
 		sat.decompress()
@@ -48,7 +99,7 @@ static func setup() -> void:
 	for v in dirs:
 		b.append(int(v))
 	tex.dirs = ImageTexture.create_from_image(Image.create_from_data(int(meta.dw), b.size() / int(meta.dw), false, Image.FORMAT_R8, b))
-	var s: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "signs.json"))
+	var s: Dictionary = JSON.parse_string(text("signs"))
 	for k in ["signs", "boards"]:
 		for v in s[k]:
 			var t := Vector2i(floori(v[0] / 256.0), floori(v[1] / 256.0))
@@ -138,4 +189,4 @@ static func parcel(x: float, z: float) -> Array:
 
 
 static func inside(x: float, z: float, margin := 0.0) -> bool:
-	return x > x0 + margin and z > z0 + margin and x < -x0 + 1536.0 - margin and z < z0 + (d - 1) * step - margin
+	return x > x0 + margin and z > z0 + margin and x < x0 + (w - 1) * step - margin and z < z0 + (d - 1) * step - margin

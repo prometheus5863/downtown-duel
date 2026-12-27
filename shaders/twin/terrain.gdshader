@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
+#include "res://shaders/twin/web.gdshaderinc"
 #include "res://shaders/twin/parcel.gdshaderinc"
 // Rings of a grid around the camera, lifted by the height map. Same surface as geo.gd height().
 uniform sampler2D height_map : filter_nearest, repeat_disable;
@@ -34,6 +35,18 @@ float spline(sampler2D t, vec2 p) {                 // p in texels; texel centre
 	return s;
 }
 
+#ifdef WEB
+// height and slope from the same nine samples: a browser takes long to get ready for more
+vec3 spline3(sampler2D t, vec2 p) {
+	p = clamp(p, vec2(1.0), vec2(textureSize(t, 0)) - 2.001);
+	vec2 i = floor(p + 0.5), a = p - i; ivec2 c = ivec2(i); mat3 h;
+	for (int y = 0; y < 3; y++) h[y] = vec3(texelFetch(t, c + ivec2(-1, y - 1), 0).r, texelFetch(t, c + ivec2(0, y - 1), 0).r, texelFetch(t, c + ivec2(1, y - 1), 0).r);
+	vec2 l = 0.5 * (0.5 - a) * (0.5 - a), r = 0.5 * (0.5 + a) * (0.5 + a);
+	vec3 wx = vec3(l.x, 1.0 - l.x - r.x, r.x), wy = vec3(l.y, 1.0 - l.y - r.y, r.y), dx = vec3(a.x - 0.5, -2.0 * a.x, a.x + 0.5), dy = vec3(a.y - 0.5, -2.0 * a.y, a.y + 0.5);
+	return vec3(dot(wx * h, wy), dot(dx * h, wy), dot(wx * h, dy));
+}
+#endif
+
 float land(vec2 p, out float ins) {
 	vec2 e = min(p - area.xy, area.xy + area.zw - p);
 	ins = smoothstep(0.0, 500.0, min(e.x, e.y));
@@ -49,10 +62,18 @@ void vertex() {
 	float morph = clamp((max(dd.x, dd.y) - 0.72) / 0.2, 0.0, 1.0);
 	p -= mod(ij + half_cells, 2.0) * cell * morph;                  // slide onto the next ring's grid
 	float ins;
+#ifdef WEB
+	vec2 b = min(p - area.xy, area.xy + area.zw - p);
+	ins = smoothstep(0.0, 500.0, min(b.x, b.y));
+	vec3 s = mix(spline3(far_height, (p - far_area.xy) / far_grid) / vec3(1.0, far_grid, far_grid), spline3(height_map, (p - map_at) / grid) / vec3(1.0, grid, grid), ins);
+	float y = s.x;
+	vec3 n = normalize(vec3(-s.y, 1.0, -s.z));
+#else
 	float y = land(p, ins);
-	inside_v = ins;
 	float e = max(cell * 0.5, 4.0), q;
 	vec3 n = normalize(vec3(land(p - vec2(e, 0), q) - land(p + vec2(e, 0), q), 2.0 * e, land(p - vec2(0, e), q) - land(p + vec2(0, e), q)));
+#endif
+	inside_v = ins;
 	VERTEX = vec3(p.x - NODE_POSITION_WORLD.x, y - NODE_POSITION_WORLD.y, p.y - NODE_POSITION_WORLD.z);
 	NORMAL = n;
 	wp = vec3(p.x, y, p.y);
@@ -64,7 +85,7 @@ float hash(vec2 p) { p = fract(p * vec2(0.1031, 0.11369)); p += dot(p, p.yx + 19
 vec4 field(vec2 p, vec4 f, vec4 g, float dist, out float bump) {
 	float edge; vec2 uv, mid; uint id;
 	parcel(p, area.xy, edge, uv, mid, id);
-	int k = crop_of(textureLod(sat, (mid - area.xy) / area.zw, 0.0).rgb, id);
+	int k = crop_of(LIN(textureLod(sat, (mid - area.xy) / area.zw, 0.0).rgb), id);
 	float tone = 0.85 + 0.3 * unit(id, 16u), far = smoothstep(20.0, 90.0, dist);
 	float fw = fwidth(uv.y), row = mix(0.5 + 0.5 * sin(uv.y * 10.5), 0.5, clamp(fw * 2.2 - 0.15, 0.0, 1.0));
 	vec3 soil = mix(vec3(0.27, 0.19, 0.12), vec3(0.36, 0.27, 0.18), g.r) * (0.7 + 0.5 * f.r), c;
@@ -117,13 +138,19 @@ vec4 ground(int c, vec2 p, vec4 f, vec4 g, float dist, out float bump, out vec2 
 void fragment() {
 	vec2 p = wp.xz;
 	float dist = length(VERTEX);
-	vec3 macro = mix(texture(far_sat, (p - far_area.xy) / far_area.zw).rgb, texture(sat, (p - area.xy) / area.zw).rgb, inside_v);
+	vec3 macro = LIN(mix(texture(far_sat, (p - far_area.xy) / far_area.zw).rgb, texture(sat, (p - area.xy) / area.zw).rgb, inside_v));
 	macro = pow(macro, vec3(1.08)) * 1.05;
 	vec4 f = texture(detail, p * 0.21), g = texture(detail, p * 0.013 + 0.37);
 	// blend the classes of the four neighbouring 4 m cells, with a ragged edge
 	vec2 cp = (p - area.xy) / 4.0 - 0.5 + (vec2(texture(detail, p * 0.061).g, texture(detail, p * 0.061 + 0.47).g) - 0.5) * 1.9 + (f.r - 0.5) * 0.25;
 	vec2 ci = floor(cp), cf = smoothstep(0.2, 0.8, cp - ci);
 	vec4 sum = vec4(0.0); float bump = 0.0; vec2 lean = vec2(0.0), le;
+#ifdef WEB
+	{                                                                // one of the four, chosen by a fine grain
+		int c = int(texelFetch(cls_map, ivec2(ci) + ivec2(step(vec2(f.r, g.b), cf)), 0).r * 255.0 + 0.5);
+		sum = ground(c, p, f, g, dist, bump, lean);
+	}
+#else
 	if (dist < 900.0 && inside_v > 0.5) {
 		for (int k = 0; k < 4; k++) {
 			ivec2 o = ivec2(k & 1, k >> 1);
@@ -133,6 +160,7 @@ void fragment() {
 			sum += ground(c, p, f, g, dist, b, le) * wt; bump += b * wt; lean += le * wt;
 		}
 	}
+#endif
 	float close = (1.0 - smoothstep(120.0, 900.0, dist)) * step(0.5, inside_v);
 	// close up the satellite only tints: its 10 m pixels must not show
 	float lum = dot(macro, vec3(0.3, 0.6, 0.1));
@@ -146,12 +174,13 @@ void fragment() {
 	ROUGHNESS = mix(0.95, sum.a, close);
 	SPECULAR = 0.25;
 	float amt = close * (1.0 - smoothstep(25.0, 90.0, dist));
+	vec3 gx = dFdx(VERTEX), gy = dFdy(VERTEX); vec2 gb = vec2(dFdx(bump), dFdy(bump));      // not inside the if: at its edge they are no numbers
 	if (amt > 0.0) {
-		vec3 gx = dFdx(VERTEX), gy = dFdy(VERTEX);
 		vec3 r1 = cross(gy, NORMAL), r2 = cross(NORMAL, gx);
 		float det = dot(gx, r1);
-		vec3 gr = sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2);
-		NORMAL = normalize(mix(NORMAL, normalize(abs(det) * NORMAL - gr * 0.015), amt));
+		vec3 gr = sign(det) * (gb.x * r1 + gb.y * r2);
+		if (abs(det) > 0.0) NORMAL = normalize(mix(NORMAL, normalize(abs(det) * NORMAL - gr * 0.015), amt));
 	}
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(lean.x, 0.0, lean.y, 0.0)).xyz * 1.1 * close);
+	WEB_LIGHT(1.0, vec3(0.0));
 }

@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/twin/web.gdshaderinc"
 // Rooms and furniture. COLOR = paint (sRGB), a * 20 = what it is made of (scripts/twin/kit.gd), UV = metres.
 #include "goods.gdshaderinc"
 uniform sampler2D detail : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -29,4 +30,5 @@ void fragment() {
 	else if (p == 3) { vec2 q = abs(fract(u / 0.045) - 0.5); c *= 0.55 + 0.6 * smoothstep(0.1, 0.4, max(q.x, q.y)) * (1.0 - smoothstep(0.01, 0.05, px)) + 0.3 * smoothstep(0.01, 0.05, px); rough = 1.0; }
 	else { c *= 0.85 + 0.25 * n; }
 	ALBEDO = c; EMISSION = e; ROUGHNESS = rough; METALLIC = metal; SPECULAR = spec; AO = ao; AO_LIGHT_AFFECT = 0.0;
+	WEB_LIGHT(1.0, vec3(0.0));
 }

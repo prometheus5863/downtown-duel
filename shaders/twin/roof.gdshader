@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/twin/web.gdshaderinc"
 // Concrete: flat roofs, slabs, steps, boundary walls. Rain marks, cracks and dust from the noise picture; vertex colour = paint (roofs: from
 // the satellite picture), its alpha 0 = corrugated sheet.
 uniform sampler2D detail : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -16,4 +17,5 @@ void fragment() {
 		c *= 1.0 - 0.17 * smoothstep(0.30, 0.80, texture(detail, p * 0.09).g) - 0.10 * smoothstep(0.45, 0.62, a.g * 0.5 + b.g * 0.5) - 0.14 * b.g; c = mix(c, c * vec3(1.06, 0.98, 0.86), a.g); c *= 1.0 - 0.4 * texture(detail, p * 0.07).b;
 	} else { c *= 1.0 - 0.32 * smoothstep(0.42, 0.80, texture(detail, vec2(p.x * 0.35, p.y * 0.05)).g); c *= 1.0 - 0.3 * texture(detail, p * 0.2).b; }
 	ALBEDO = c; ROUGHNESS = rough; SPECULAR = 0.2; METALLIC = metal;
+	WEB_LIGHT(1.0, vec3(0.0));
 }

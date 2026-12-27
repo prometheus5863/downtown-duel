@@ -3,6 +3,7 @@ extends Node3D
 
 const Facade := preload("res://scripts/twin/facade.gd")
 const Marks := preload("res://scripts/twin/landmarks.gd")
+const Shade := preload("res://scripts/twin/shade.gd")
 var hour := 9.5:
 	set(v):
 		hour = fposmod(v, 24.0)
@@ -13,6 +14,7 @@ var _eyes := 0.0
 var sun := DirectionalLight3D.new()
 var env := Environment.new()
 var sky := ShaderMaterial.new()
+var to_light := Vector3.UP                        ## towards the sun or the moon
 
 
 func _ready() -> void:
@@ -20,6 +22,9 @@ func _ready() -> void:
 	w.environment = env
 	add_child(w)
 	add_child(sun)
+	if Shade.on:
+		_web()
+		return
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	sky.shader = load("res://shaders/twin/sky.gdshader")
@@ -59,6 +64,27 @@ func _ready() -> void:
 	_apply()
 
 
+## the browser version: no light of Godot's at all (see shade.gd), and a sky that is one sheet behind everything
+func _web() -> void:
+	sun.visible = false
+	env.background_mode = Environment.BG_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR            # the materials do it: web_tone.gdshaderinc
+	env.adjustment_enabled = false
+	env.fog_enabled = false
+	sky.shader = load("res://shaders/twin/web_sky.gdshader")
+	sky.set_shader_parameter("detail", load("res://assets/generated/grain.png"))
+	var q := QuadMesh.new()
+	q.size = Vector2(2, 2)
+	var m := MeshInstance3D.new()
+	m.mesh = q
+	m.material_override = sky
+	m.custom_aabb = AABB(Vector3.ONE * -60000.0, Vector3.ONE * 120000.0)
+	add_child(m)
+	_apply()
+
+
 func _process(dt: float) -> void:
 	if speed > 0.0:
 		hour += speed * dt
@@ -95,6 +121,15 @@ func _apply() -> void:
 	env.fog_light_energy = lerpf(0.25, 0.9, day)
 	env.ambient_light_energy = lerpf(0.75, 0.86, day)
 	env.ambient_light_color = Color(0.13, 0.15, 0.23).lerp(Color(0.78, 0.74, 0.68), day)
+	if Shade.on:
+		to_light = d
+		var s := sun.light_color.srgb_to_linear() * sun.light_energy
+		var a := env.ambient_light_color.srgb_to_linear() * env.ambient_light_energy
+		RenderingServer.global_shader_parameter_set("web_sun", Vector4(d.x, d.y, d.z, smoothstep(0.02, 0.17, d.y)))
+		RenderingServer.global_shader_parameter_set("web_warm", Vector4(s.r, s.g, s.b, 0.0))
+		RenderingServer.global_shader_parameter_set("web_sky", Vector4(a.r * 0.55 + top.r * 0.10 + far.r * 0.25, a.g * 0.55 + top.g * 0.10 + far.g * 0.25, a.b * 0.55 + top.b * 0.10 + far.b * 0.25, 0.0))
+		RenderingServer.global_shader_parameter_set("web_low", Vector4(a.r * 0.55 + far.r * 0.18, a.g * 0.55 + far.g * 0.17, a.b * 0.55 + far.b * 0.14, 0.0))
+		RenderingServer.global_shader_parameter_set("web_haze", Vector4(far.r * 0.85, far.g * 0.85, far.b * 0.85, 0.00007))
 	# everything that shines: lamps, windows, shops, headlights
 	var night := 1.0 - smoothstep(-0.03, 0.10, up)
 	RenderingServer.global_shader_parameter_set("twin_night", night)
@@ -107,4 +142,4 @@ func _apply() -> void:
 		w.night = night
 		if (night > 0.4) != Marks.dark:
 			Marks.dark = night > 0.4
-			get_tree().call_group("twin_text", "set_draw_flag", Label3D.FLAG_SHADED, not Marks.dark)
+			get_tree().call_group("twin_text", "set_draw_flag", Label3D.FLAG_SHADED, not Marks.dark and not Shade.on)

@@ -8,6 +8,10 @@ const Verge := preload("res://scripts/twin/verge.gd")
 const Marks := preload("res://scripts/twin/landmarks.gd")
 const Lamps := preload("res://scripts/twin/lamps.gd")
 const Jobs := preload("res://scripts/twin/jobs.gd")
+const Shade := preload("res://scripts/twin/shade.gd")
+const Kit := preload("res://scripts/twin/kit.gd")
+const Streets := preload("res://scripts/twin/streets.gd")
+const Builder := preload("res://scripts/twin/builder.gd")
 const T := 256.0
 const RINGS := 7
 const CELLS := 192
@@ -21,6 +25,7 @@ var busy := {}
 var done: Array = []
 var lock := Mutex.new()
 var jobs := Jobs.new()
+var builder: RefCounted                        ## the browser version: who builds the tiles there (builder.gd)
 var data := {}                                ## name -> PackedByteArray (index + records)
 var tw := 0
 var td := 0
@@ -40,33 +45,27 @@ var mast: Mesh                                ## a lamp post on a divider
 var pool := QuadMesh.new()
 var glow := QuadMesh.new()
 static var threads := DisplayServer.get_name() != "headless"      ## the dummy renderer of the tests can't make meshes on other threads
+static var solid := true                      ## walls that stop bodies; the browser version has nobody who could run into them
 var night := 0.0                              ## 0 day .. 1 night, set by light.gd
 var wire_mat := ShaderMaterial.new()
 var body: StaticBody3D
 var verge: Node3D
 var floor_at := Vector2i(1 << 20, 0)
 var ready_near := false
+var shade: Node                                ## the browser version's own shadows (shade.gd)
 
 
 func _ready() -> void:
 	add_to_group("twin")
 	add_to_group("terrain")
 	Geo.setup()
-	tw = int(Geo.meta.tw)
-	td = int(Geo.meta.td)
-	for k in ["lines", "buildings", "trees", "walls"]:
-		if Geo.meta.size.has(k):
-			data[k] = Geo.read(k)
+	builder = Builder.find()
 	var noise: Texture2D = load("res://assets/generated/grain.png")
 	ground = _shader("terrain", noise)
 	ground.set_shader_parameter("stones", load("res://assets/generated/stones.png"))
-	for k in ["cls", "sat", "far_sat", "dirs"]:
-		ground.set_shader_parameter({"cls": "cls_map"}.get(k, k), Geo.tex[k])
-	ground.set_shader_parameter("height_map", Geo.tex.height)
+	_lay()
+	ground.set_shader_parameter("far_sat", Geo.tex.far_sat)
 	ground.set_shader_parameter("far_height", Geo.tex.far_height)
-	var a: Array = Geo.meta.area
-	ground.set_shader_parameter("area", Vector4(a[0], a[1], a[2], a[3]))
-	ground.set_shader_parameter("map_at", Vector2(Geo.x0, Geo.z0))
 	var f: Dictionary = Geo.meta.far
 	ground.set_shader_parameter("far_area", Vector4(f.x0, f.z0, (f.w - 1) * f.step, (f.d - 1) * f.step))
 	ground.set_shader_parameter("far_grid", float(f.step))
@@ -79,8 +78,9 @@ func _ready() -> void:
 	sign_mat.shader = load("res://shaders/twin/sign.gdshader")
 	sign_mat.set_shader_parameter("boards", load("res://assets/generated/shop_signs.png"))
 	lamp_mat.shader = load("res://shaders/twin/lamp.gdshader")
-	glow_mat.shader = load("res://shaders/twin/glow.gdshader")
-	pool_mat = _shader("pool", noise)
+	if not Shade.on:                               # the browser version has no lamplight
+		glow_mat.shader = load("res://shaders/twin/glow.gdshader")
+		pool_mat = _shader("pool", noise)
 	pool.size = Vector2(28, 28)
 	pool.orientation = PlaneMesh.FACE_Y
 	glow.size = Vector2(2, 2)
@@ -92,12 +92,48 @@ func _ready() -> void:
 	verge = Verge.new()
 	verge.world = self
 	add_child(verge)
-	var lamps := Lamps.new()
-	lamps.world = self
-	add_child(lamps)
+	if Shade.on:
+		shade = Shade.new()
+		add_child(shade)
+	else:
+		var lamps := Lamps.new()
+		lamps.world = self
+		add_child(lamps)
 	body = StaticBody3D.new()
 	body.collision_layer = 1 | 32                    # also under the rooms you walk into (doors.gd)
 	add_child(body)
+
+
+## the map of geo.gd: the tiles to build, and the ground
+func _lay() -> void:
+	tw = int(Geo.meta.tw)
+	td = int(Geo.meta.td)
+	for k in ["lines", "buildings", "trees", "walls"]:
+		if Geo.has(k):
+			data[k] = Geo.read(k)
+	for k in ["cls", "sat", "dirs"]:
+		ground.set_shader_parameter({"cls": "cls_map"}.get(k, k), Geo.tex[k])
+	ground.set_shader_parameter("height_map", Geo.tex.height)
+	var a: Array = Geo.meta.area
+	ground.set_shader_parameter("area", Vector4(a[0], a[1], a[2], a[3]))
+	ground.set_shader_parameter("map_at", Vector2(Geo.x0, Geo.z0))
+
+
+## the browser version: everything around the middle of the town has arrived
+func widen(town: PackedByteArray) -> void:
+	var a: Array = Geo.meta.area
+	var had := Rect2i(int(a[0] / T) + 2, int(a[1] / T) + 2, int(a[2] / T) - 4, int(a[3] / T) - 4)       # so much of it was built up
+	jobs.finish()
+	busy.clear()
+	Geo.open(town)
+	_lay()
+	Geo.close()
+	for q: Dictionary in [Streets.cache, Streets.shops, Streets.walls, Streets.ends]:
+		q.clear()
+	for k: Vector2i in tiles.keys():
+		if not had.has_point(k):
+			tiles[k].node.queue_free()
+			tiles.erase(k)
 
 
 func height_at(x: float, z: float) -> float:
@@ -146,6 +182,10 @@ func _rings() -> void:
 
 
 func _tank() -> Mesh:
+	if Shade.on:                                    # Godot's standard material is what takes a browser so long
+		var k := Kit.new()
+		k.cyl(Vector3(0, -0.62, 0), 0.55, 0.42, 1.25, Kit.paint(Color(0.26, 0.26, 0.27), Kit.PLASTIC), 10)
+		return k.mesh()
 	var c := CylinderMesh.new()
 	c.top_radius = 0.42
 	c.bottom_radius = 0.55
@@ -209,6 +249,13 @@ func _process(_dt: float) -> void:
 		return
 	var e: Vector2 = Vector2(cam.global_position.x, cam.global_position.z) if focus == null else focus
 	ground.set_shader_parameter("eye", e)
+	if builder != null:
+		var t := Time.get_ticks_usec() + int(Jobs.spare * 1000.0)
+		while Time.get_ticks_usec() < t:
+			var o: Dictionary = builder.take()
+			if o.is_empty():
+				break
+			_place(o)
 	for n in get_children():
 		if n.has_meta("cell"):
 			var s: float = n.get_meta("cell") * 2.0
@@ -237,9 +284,14 @@ func _plan(e: Vector2, start_max: int) -> void:
 	want.sort_custom(func(a, b): return a[0] < b[0])
 	ready_near = want.is_empty() or want[0][0] > reach[0]
 	var room := 10 - busy.size()
+	if builder != null:
+		room = 48 - busy.size()
+		start_max = room
 	for w in want.slice(0, mini(maxi(room, 0), start_max)):
 		busy[w[1]] = true
-		if threads:
+		if builder != null:
+			builder.ask(w[1], w[2])
+		elif threads:
 			jobs.add(_make.bind(w[1], w[2]))
 		else:
 			_make(w[1], w[2])
@@ -281,12 +333,12 @@ func _make(k: Vector2i, level: int) -> void:
 	s = _span("trees", k)
 	if s.y > s.x:
 		out["trees"] = _trees(k, s, level)
-	if level == 0 and out.get("faces", PackedVector3Array()).size() > 0:
+	if solid and level == 0 and out.get("faces", PackedVector3Array()).size() > 0:
 		var shape := ConcavePolygonShape3D.new()
 		shape.backface_collision = true
 		shape.set_faces(out.faces)
 		out["shape"] = shape
-	if out.get("kerbs", PackedVector3Array()).size() > 0:
+	if solid and out.get("kerbs", PackedVector3Array()).size() > 0:
 		for q: Array in [["kerbs", "kerb"], ["stops", "stop"]]:
 			var c := ConcavePolygonShape3D.new()
 			c.backface_collision = true
@@ -333,15 +385,12 @@ func _trees(k: Vector2i, s: Vector2i, level: int) -> Array:
 func _plant(n: Node3D, parts: Array, level: int) -> void:
 	for p in parts:
 		var kind: int = p[0]
+		var b: PackedFloat32Array = p[-1]
+		if Shade.on and p.size() == 3:                    # builder.gd has them ready
+			b = Shade.white(b)
 		for lod in ([0, 1] if level == 0 else [level]):
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.use_custom_data = true
-			mm.mesh = Flora.meshes[kind][lod]
-			mm.instance_count = p[2].size() / 16
-			mm.buffer = p[2]
 			var i := MultiMeshInstance3D.new()
-			i.multimesh = mm
+			i.multimesh = Shade.many(Flora.meshes[kind][lod], b)
 			i.material_override = Flora.mats[lod]
 			if lod == 2:
 				i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -351,6 +400,8 @@ func _plant(n: Node3D, parts: Array, level: int) -> void:
 				else:
 					i.visibility_range_begin = 150.0
 			n.add_child(i)
+			if Shade.on and lod == 1:
+				Shade.cast(i, Flora.meshes[kind][2], b)
 
 
 func _take() -> void:
@@ -359,50 +410,58 @@ func _take() -> void:
 	done = done.slice(got.size())
 	lock.unlock()
 	for o in got:
-		var k: Vector2i = o.k
-		busy.erase(k)
-		var n := Node3D.new()
-		n.name = "T_%d_%d" % [k.x, k.y]
-		n.position = Vector3(k.x * T, 0, k.y * T)
-		var wall := _mesh(n, o.get("walls"), wall_mat, o.level < 2)
-		_mesh(n, o.get("roofs"), roof_mat, o.level < 2)
-		var road := _mesh(n, o.get("roads"), road_mat, false)
-		if road:
-			road.layers = 2
-		var tk: Array = o.get("tanks", [])
-		if tk.size() > 0 and o.level < 2:
-			_many(n, tank, tk)
-		if o.get("poles", []).size() > 0:
-			_many(n, pole, o.poles, roof_mat)
-		if o.get("arms", []).size() > 0:
-			_many(n, arm, o.arms, lamp_mat)
-		if o.get("masts", []).size() > 0:
-			_many(n, mast, o.masts, lamp_mat)
-		var heads: PackedVector3Array = o.get("heads", PackedVector3Array())
-		if heads.size() > 0:
-			_shine(n, k, heads, o.level < 2)
-		_mesh(n, o.get("wires"), wire_mat, false)
-		_mesh(n, o.get("signs"), sign_mat, false)
-		if o.level < 2:
-			Marks.place(n, k, o.level == 0, roof_mat)
-		for q in ["hedges", "bushes"]:
-			if o.get(q, PackedFloat32Array()).size() > 0:
-				o.trees = o.get("trees", []) + [[4, 0, o[q]]]
-		_plant(n, o.get("trees", []), o.level)
-		for q: Array in [["shape", 1], ["kerb", 1 | 32], ["stop", 64]]:         # 64: only for wheels
-			if o.has(q[0]):
-				var b := StaticBody3D.new()
-				var cs := CollisionShape3D.new()
-				cs.shape = o[q[0]]
-				b.collision_layer = q[1]
-				b.add_child(cs)
-				n.add_child(b)
-		add_child(n)
-		for i in heads.size():
-			heads[i] += n.position
-		if tiles.has(k):
-			tiles[k].node.queue_free()
-		tiles[k] = {"level": o.level, "node": n, "wall": wall, "heads": heads}
+		_place(o)
+
+
+## a finished tile
+func _place(o: Dictionary) -> void:
+	var k: Vector2i = o.k
+	busy.erase(k)
+	var n := Node3D.new()
+	n.name = "T_%d_%d" % [k.x, k.y]
+	n.position = Vector3(k.x * T, 0, k.y * T)
+	var wall := _mesh(n, o.get("walls"), wall_mat, o.level < 2)
+	var roof := _mesh(n, o.get("roofs"), roof_mat, o.level < 2)
+	if Shade.on and o.level < 2:
+		for m in [wall, roof]:
+			if m != null:
+				Shade.cast(m)
+	var road := _mesh(n, o.get("roads"), road_mat, false)
+	if road:
+		road.layers = 2
+	if o.get("tanks", []).size() > 0 and o.level < 2:
+		_many(n, tank, o.tanks)
+	if o.get("poles", []).size() > 0:
+		_many(n, pole, o.poles, roof_mat)
+	if o.get("arms", []).size() > 0:
+		_many(n, arm, o.arms, lamp_mat)
+	if o.get("masts", []).size() > 0:
+		_many(n, mast, o.masts, lamp_mat)
+	var heads: PackedVector3Array = o.get("heads", PackedVector3Array())
+	if heads.size() > 0 and not Shade.on:
+		_shine(n, k, heads, o.level < 2)
+	_mesh(n, o.get("wires"), wire_mat, false)
+	_mesh(n, o.get("signs"), sign_mat, false)
+	if o.level < 2:
+		Marks.place(n, k, o.level == 0, roof_mat)
+	for q in ["hedges", "bushes"]:
+		if o.get(q, PackedFloat32Array()).size() > 0:
+			o.trees = o.get("trees", []) + [[4, 0, o[q]]]
+	_plant(n, o.get("trees", o.get("plants", [])), o.level)
+	for q: Array in [["shape", 1], ["kerb", 1 | 32], ["stop", 64]]:         # 64: only for wheels
+		if o.has(q[0]):
+			var b := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			cs.shape = o[q[0]]
+			b.collision_layer = q[1]
+			b.add_child(cs)
+			n.add_child(b)
+	add_child(n)
+	for i in heads.size():
+		heads[i] += n.position
+	if tiles.has(k):
+		tiles[k].node.queue_free()
+	tiles[k] = {"level": o.level, "node": n, "wall": wall, "heads": heads}
 
 
 ## street lamps after dark: a star where the lamp is, and its light on the ground
@@ -438,13 +497,18 @@ func _mesh(p: Node3D, m, mat: Material, shadow: bool) -> MeshInstance3D:
 	return i
 
 
-func _many(p: Node3D, mesh: Mesh, at: Array, mat: Material = null) -> MultiMeshInstance3D:
+## at = Array of Transform3D, or their numbers one after the other
+func _many(p: Node3D, mesh: Mesh, at: Variant, mat: Material = null) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
-	mm.instance_count = at.size()
-	for i in at.size():
-		mm.set_instance_transform(i, at[i])
+	if at is PackedFloat32Array:
+		mm.instance_count = at.size() / 12
+		mm.buffer = at
+	else:
+		mm.instance_count = at.size()
+		for i in at.size():
+			mm.set_instance_transform(i, at[i])
 	var n := MultiMeshInstance3D.new()
 	n.multimesh = mm
 	n.material_override = mat

@@ -4,6 +4,7 @@ extends RefCounted
 
 const Geo := preload("res://scripts/twin/geo.gd")
 const Tile := preload("res://scripts/twin/tile.gd")
+const Shade := preload("res://scripts/twin/shade.gd")
 static var font: SystemFont
 static var cache := {}
 
@@ -164,6 +165,7 @@ static func _put(n: Node3D, kind: String, p: Vector3, yaw: float, mat: Material)
 	i.position = p
 	i.rotation.y = yaw
 	n.add_child(i)
+	Shade.cast(i)
 
 
 static func _text(n: Node3D, t: String, p: Vector3, yaw: float, w: float, h: float, c: Color) -> void:
@@ -173,7 +175,7 @@ static func _text(n: Node3D, t: String, p: Vector3, yaw: float, w: float, h: flo
 	l.font_size = 48
 	l.outline_size = 0
 	l.modulate = c
-	l.shaded = not dark
+	l.shaded = not dark and not Shade.on
 	l.add_to_group("twin_text")
 	l.double_sided = false
 	l.alpha_cut = Label3D.ALPHA_CUT_DISCARD

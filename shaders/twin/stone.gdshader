@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley;
+#include "res://shaders/twin/web.gdshaderinc"
 // Stones lying on the ground (verge.gd). Instance colour = tone. They sink into the ground at the edge of their ring.
 uniform float reach = 92.0;
 uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
@@ -15,4 +16,5 @@ void vertex() {
 void fragment() {
 	float n = texture(detail, at.xz * 1.1 + at.y * 0.9).r, up = (inverse(VIEW_MATRIX) * vec4(NORMAL, 0.0)).y;
 	ALBEDO = c * (0.68 + 0.6 * n) * mix(0.62, 1.0, smoothstep(-0.5, 0.5, up)); ROUGHNESS = 0.88; SPECULAR = 0.25;
+	WEB_LIGHT(1.0, vec3(0.0));
 }

@@ -5,6 +5,7 @@ extends Node3D
 const Geo := preload("res://scripts/twin/geo.gd")
 const Tile := preload("res://scripts/twin/tile.gd")
 const Jobs := preload("res://scripts/twin/jobs.gd")
+const Shade := preload("res://scripts/twin/shade.gd")
 const C := 32.0
 const LAWN := 30.0                             ## short dense blades between the tufts, this far from you
 enum { GRASS, PADDY, GREEN, CANE, STUBBLE, WEED, STONE, PEBBLES }
@@ -126,25 +127,17 @@ func _process(_dt: float) -> void:
 		var n := Node3D.new()
 		n.position = Vector3(g[0].x * C, 0, g[0].y * C)
 		for t in g[1]:
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.use_custom_data = true
-			mm.mesh = meshes[t]
-			mm.instance_count = g[1][t].size() / 16
-			mm.buffer = g[1][t]
+			var b: PackedFloat32Array = Shade.white(g[1][t]) if Shade.on else g[1][t]
 			var i := MultiMeshInstance3D.new()
-			i.multimesh = mm
+			i.multimesh = Shade.many(meshes[t], b)
 			i.material_override = mat if t < STONE else (stone if t == STONE else gravel)
 			if t == PEBBLES:
 				i.visibility_range_end = LAWN + C * 0.75
 			i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if t == CANE else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			n.add_child(i)
 			if t == GRASS and dense:
-				var low := mm.duplicate()
-				low.mesh = carpet
-				low.buffer = g[1][t]
 				var l := MultiMeshInstance3D.new()
-				l.multimesh = low
+				l.multimesh = Shade.many(carpet, b)
 				l.material_override = lawn
 				l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				l.visibility_range_end = LAWN + C * 0.75

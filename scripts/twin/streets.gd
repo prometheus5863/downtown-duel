@@ -14,7 +14,7 @@ static var ends := {}                         ## quantised end point -> [[way, a
 
 static func setup() -> void:
 	if names.is_empty():
-		var p: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/twin/places.json"))
+		var p: Dictionary = JSON.parse_string(Geo.text("places"))
 		names = p.names
 		places = p.places
 

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/twin/web.gdshaderinc"
 #include "res://shaders/twin/night.gdshaderinc"
 // Roads as ribbons. UV.x = metres from the middle, UV.y = metres along; UV2.x = half width; UV2.y = kind + paved * 32 + oneway * 64,
 // + 0.4 inside a junction (no paint there). Kind 9 is the raised divider between two carriageways.
@@ -75,8 +76,10 @@ void fragment() {
 	vec4 plan = plan_ground(wp.xz); c = mix(c, plan.rgb, plan.a); EMISSION += plan.rgb * plan.a * 0.12;
 	ALBEDO = c; ROUGHNESS = rough; SPECULAR = 0.3;
 	float amt = 1.0 - smoothstep(8.0, 30.0, length(VERTEX));
+	vec3 gx = dFdx(VERTEX), gy = dFdy(VERTEX); vec2 gb = vec2(dFdx(bump), dFdy(bump));      // not inside the if: at its edge they are no numbers
 	if (amt > 0.0 && kind != 11.0) {
-		vec3 gx = dFdx(VERTEX), gy = dFdy(VERTEX), r1 = cross(gy, NORMAL), r2 = cross(NORMAL, gx); float det = dot(gx, r1);
-		NORMAL = normalize(mix(NORMAL, normalize(abs(det) * NORMAL - sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2) * 0.008), amt));
+		vec3 r1 = cross(gy, NORMAL), r2 = cross(NORMAL, gx); float det = dot(gx, r1);
+		if (abs(det) > 0.0) NORMAL = normalize(mix(NORMAL, normalize(abs(det) * NORMAL - sign(det) * (gb.x * r1 + gb.y * r2) * 0.008), amt));
 	}
+	WEB_LIGHT(1.0, vec3(0.0));
 }
