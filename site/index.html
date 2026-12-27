@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haldwani Crowd Planner</title>
+<meta name="description" content="Plan an event on the real map of Haldwani, let thousands of people walk through it, and see where it gets too tight. Four examples to look at in 3D, right in the browser.">
+<link rel="canonical" href="https://prometheus5863.github.io/haldwani-crowd-planner/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prometheus5863.github.io/haldwani-crowd-planner/">
+<meta property="og:title" content="Haldwani Crowd Planner">
+<meta property="og:description" content="Thousands of people walk through an event on the real map of Haldwani. See where it gets too tight, and how long everybody needs to get out. In 3D, right in the browser.">
+<meta property="og:image" content="https://prometheus5863.github.io/haldwani-crowd-planner/media/link.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A festival on the Ramlila Ground in Haldwani, seen from above, with 2,400 people in front of the stage">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark; --bg: #fff; --soft: #f3f5f8; --ink: #191919; --dim: #5a626d; --line: #dfe3e9; --link: #1b64be; --go: #1b64be; --go2: #14509a; --bad: #c9302f; --warn: #9a6200; --good: #0a7d1c; }
+@media (prefers-color-scheme: dark) { :root { --bg: #12161b; --soft: #1b2129; --ink: #e9ecf0; --dim: #a7b0bc; --line: #2c343f; --link: #7db4f7; --go: #1f6fd1; --go2: #3381df; --bad: #ff8a86; --warn: #f2b84b; --good: #59cf6c; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+.in { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 6px; }
+header .in { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 26px; padding-top: 16px; padding-bottom: 12px; font-size: 15px; }
+header b { font-size: 16px; margin-right: auto; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 26px; } header a { color: var(--dim); text-decoration: none; }
+header a:hover { color: var(--link); text-decoration: underline; }
+h1 { font-size: clamp(30px, 4.6vw, 46px); line-height: 1.12; letter-spacing: -0.018em; font-weight: 680; margin: 26px 0 12px; max-width: 20em; text-wrap: balance; }
+h2 { font-size: clamp(24px, 3vw, 31px); line-height: 1.2; letter-spacing: -0.012em; font-weight: 660; margin: 0 0 10px; text-wrap: balance; }
+h3 { font-size: 19px; line-height: 1.3; font-weight: 640; margin: 0; }
+p { margin: 0 0 14px; max-width: 44em; }
+.lead { font-size: clamp(18px, 2vw, 20.5px); line-height: 1.5; color: var(--dim); max-width: 38em; margin-bottom: 22px; text-wrap: pretty; }
+.dim { color: var(--dim); } small, .small { font-size: 14.5px; line-height: 1.5; color: var(--dim); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.go { display: inline-block; background: var(--go); color: #fff; text-decoration: none; font-weight: 620; padding: 12px 22px; border-radius: 8px; border: 1px solid var(--go); }
+.go:hover { background: var(--go2); border-color: var(--go2); }
+.go.plain { background: transparent; color: var(--ink); border-color: var(--line); }
+.go.plain:hover { border-color: var(--link); color: var(--link); }
+section { padding: 60px 0 0; }
+img, video { display: block; max-width: 100%; height: auto; background: var(--soft); }
+.film { position: relative; margin: 26px 0 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #1c2430; }
+.film video { width: 100%; aspect-ratio: 16 / 9; }
+.film p { position: absolute; left: 14px; bottom: 14px; margin: 0; max-width: calc(100% - 130px); padding: 7px 13px; border-radius: 7px; background: rgba(18, 23, 31, .86); color: #fff; font-size: clamp(13px, 1.6vw, 16.5px); line-height: 1.4; }
+.film button { position: absolute; right: 14px; bottom: 14px; font: inherit; font-size: 14.5px; line-height: 1.4; padding: 7px 14px; border-radius: 7px; border: 0; background: rgba(18, 23, 31, .86); color: #fff; cursor: pointer; }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 24px; margin-top: 26px; }
+.card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.card div { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.card p { margin: 0; font-size: 16px; line-height: 1.5; }
+.card h3 a { color: inherit; text-decoration: none; }
+.card h3 a::after { content: ""; position: absolute; inset: 0; }
+.card:hover { border-color: var(--link); } .card:hover h3 { color: var(--link); }
+.card .foot { margin-top: auto; padding-top: 6px; display: flex; gap: 20px; font-size: 15.5px; }
+.card .foot a { position: relative; } .card .foot span { color: var(--link); font-weight: 600; }
+.bad { color: var(--bad); font-weight: 600; } .warn { color: var(--warn); font-weight: 600; } .good { color: var(--good); font-weight: 600; }
+.two { display: grid; grid-template-columns: 5fr 6fr; gap: 24px 44px; align-items: center; }
+.two img { border-radius: 12px; border: 1px solid var(--line); width: 100%; }
+.pics { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; margin-top: 24px; }
+figure { margin: 0; } figure img { border-radius: 10px; border: 1px solid var(--line); width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; } figcaption { font-size: 14.5px; color: var(--dim); margin-top: 8px; }
+ul { margin: 0 0 16px; padding-left: 1.15em; max-width: 44em; } li { margin: 5px 0; }
+.scroll { overflow-x: auto; margin: 18px 0 20px; } table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 16px; line-height: 1.45; }
+th { text-align: left; font-weight: 620; color: var(--dim); font-size: 14.5px; } th, td { padding: 9px 18px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 36px; margin-top: 18px; } .three p { font-size: 16px; line-height: 1.55; margin: 6px 0 0; }
+.note { background: var(--soft); border-radius: 12px; padding: 20px 24px; } .note p:last-child { margin: 0; }
+footer { margin-top: 72px; border-top: 1px solid var(--line); padding: 26px 0 44px; } footer p { font-size: 14.5px; line-height: 1.6; color: var(--dim); max-width: 62em; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } .three { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { body { font-size: 16.5px; } .in { padding: 0 18px; } section { padding-top: 46px; } .cards, .pics { grid-template-columns: 1fr; } h1 { margin-top: 14px; } .film { margin-left: -18px; margin-right: -18px; border-radius: 0; border-left: 0; border-right: 0; } .film p { left: 10px; bottom: 10px; max-width: calc(100% - 100px); padding: 5px 10px; } .film button { right: 10px; bottom: 10px; padding: 5px 11px; } .row .go { flex: 1 1 100%; text-align: center; } header b { flex: 1 1 100%; } nav { gap: 4px 20px; } nav a:last-child { display: none; }
+ table { min-width: 0; } tr:first-child { display: none; } tr { display: block; padding: 11px 0; border-bottom: 1px solid var(--line); } td { display: block; padding: 0; border: 0; } td:first-child { font-weight: 600; } td + td { color: var(--dim); } td:nth-child(2)::before { content: "This program: "; } td:nth-child(3)::before { content: "Should be: "; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header><div class="in">
+<b>Haldwani Crowd Planner</b>
+<nav><a href="#events">Examples</a><a href="#own">Plan your own</a><a href="#trust">Can I trust it?</a><a href="https://github.com/prometheus5863/downtown-duel">Source code</a></nav>
+</div></header>
+
+<main>
+<div class="in">
+<h1>See where the crowd gets too tight before the day comes</h1>
+<p class="lead">Draw an event on the real map of Haldwani, let thousands of people walk through it, and find out where they get stuck, how long they queue and how fast everybody gets out.</p>
+<div class="row">
+<a class="go" href="app/">Open the 3D town</a>
+<a class="go plain" href="#own">Get the Windows program</a>
+</div>
+<p class="small" style="margin-top:12px">The 3D town runs right here in the browser, with nothing to install. It loads about 26 MB and is best on a computer; newer phones may manage it too.</p>
+<div class="film">
+<video id="film" muted loop playsinline preload="none" poster="media/film.jpg" width="1280" height="720" aria-label="Half a minute of the program: a flight over the town, the plan of a festival with people coming in, a walk among them, an evacuation, and the bazaar before Diwali">
+<source src="media/film-small.mp4" type="video/mp4" media="(max-width: 700px)">
+<source src="media/film.mp4" type="video/mp4">
+</video>
+<p id="words">Haldwani, built from open map data: 205,000 houses on 28 by 19 kilometres</p>
+<button id="stop" type="button">Play</button>
+</div>
+</div>
+
+<section id="events"><div class="in">
+<h2>Four events to look at in 3D</h2>
+<p class="dim">The places are real, <strong>the events are invented</strong>, and none of them is an official plan. Every person in them was worked out one by one. Turn the town, drag along the timeline, walk among the people, and set off the alarm.</p>
+<div class="cards">
+<article class="card"><img src="media/ramlila.jpg" width="960" height="540" loading="lazy" alt="The Ramlila Ground from above: a stage, stalls, gates and a dense audience between houses">
+<div><h3><a href="app/?ramlila-evening">Festival evening at the Ramlila Ground</a></h3>
+<p>2,500 people, two gates with bag checks. The evening itself <span class="good">goes well:</span> never more than 4 people per m², and nineteen of twenty wait less than 4 minutes. After an alarm everybody is out in 3:10 minutes, but it gets <span class="bad">dangerously tight</span> just inside the West gate.</p>
+<p class="foot"><span>Open in 3D</span><a href="report/ramlila-evening/report.html">Read the report</a></p></div></article>
+<article class="card"><img src="media/bazaar.jpg" width="960" height="540" loading="lazy" alt="Bazaar road full of people between shops, seen from a rooftop">
+<div><h3><a href="app/?bazaar-diwali">Diwali shopping in the bazaar</a></h3>
+<p>9,000 people in an open bazaar without gates. <span class="bad">Dangerously tight:</span> 5.6 people per m² on Bazaar road shortly after 19:00. Above 5, people can no longer move by themselves.</p>
+<p class="foot"><span>Open in 3D</span><a href="report/bazaar-diwali/report.html">Read the report</a></p></div></article>
+<article class="card"><img src="media/stadium.jpg" width="960" height="540" loading="lazy" alt="The District Sports Stadium with full stands on three sides of the pitch">
+<div><h3><a href="app/?stadium-final">Football final at the District Stadium</a></h3>
+<p>5,000 people, three gates. <span class="bad">Too many for three gates:</span> after an alarm it gets dangerously tight beside the South stand, and everybody is out only after 7:50 minutes, on some days after 8:30. The guide allows 8 at most.</p>
+<p class="foot"><span>Open in 3D</span><a href="report/stadium-final/report.html">Read the report</a></p></div></article>
+<article class="card"><img src="media/gaula.jpg" width="960" height="540" loading="lazy" alt="Lanes beside the dry bed of the Gaula river, with people gathered between the houses and the water's edge">
+<div><h3><a href="app/?gaula-flood">Flood exercise beside the Gaula</a></h3>
+<p>1,400 people come out of the lanes beside the river bed. The siren goes at 05:20, and 4:40 minutes later the last of them is behind the line. <span class="good">No serious problem</span>, though it is tight for a moment on the way.</p>
+<p class="foot"><span>Open in 3D</span><a href="report/gaula-flood/report.html">Read the report</a></p></div></article>
+</div>
+</div></section>
+
+<section><div class="in two">
+<div>
+<h2>Stand among the people</h2>
+<p>Press <em>Walk</em> and you are down in the crowd at eye height, in the middle of the real street, with every person going their own way: families stay together, older people are slower, and whoever knows about a jam takes another way.</p>
+<p>Press <em>Evacuation test</em>: the alarm goes, everybody makes for the nearest way out, and the clock runs until the last one is through.</p>
+<p><a href="app/">Open the 3D town</a></p>
+</div>
+<img src="media/people.jpg" width="1280" height="720" loading="lazy" alt="View over the heads of a festival crowd towards the stage">
+</div></section>
+
+<section id="own"><div class="in">
+<h2>Plan your own event</h2>
+<p>Drawing and calculating needs a graphics card, so that part is a <strong>free program for Windows</strong>. It has the whole town in it and works without the internet.</p>
+<ul>
+<li><strong>Draw on the map:</strong> event ground, gates with check lanes, barriers, one-way streets, emergency routes, stages, stalls, first aid, water, toilets.</li>
+<li><strong>Press Run:</strong> up to 100,000 people arrive, queue, stay and go home by themselves.</li>
+<li><strong>Read the results:</strong> people per square metre at every spot and minute, waiting times, how many people the place can take.</li>
+<li><strong>Test it:</strong> an alarm at any minute, a gate closed, the same plan on other days.</li>
+<li><strong>Hand it over:</strong> a report with pictures, tables and India's national checklist, to print or to send (<a href="report/ramlila-evening/report.html">an example</a>).</li>
+</ul>
+<div class="row" style="margin-top:20px">
+<a class="go" href="https://github.com/prometheus5863/haldwani-crowd-planner/releases/latest/download/haldwani-crowd-planner-windows.zip">Download for Windows (87 MB)</a>
+<a href="https://github.com/prometheus5863/downtown-duel/blob/main/docs/PLANNER.md">Read the handbook</a>
+</div>
+<p class="small" style="margin-top:14px">For 64-bit Windows 10 or 11 and a graphics card with Vulkan. Unpack the zip and start the program in it; nothing is installed. Windows warns about an unknown publisher because the program isn't signed: choose <em>More info</em>, then <em>Run anyway</em>.</p>
+<div class="pics">
+<figure><img src="media/plan.jpg" width="1200" height="675" loading="lazy" alt="The program with tools on the left, the plan on the map in the middle and the results on the right"><figcaption>Drawing a plan on the map</figcaption></figure>
+<figure><img src="media/report.jpg" width="1200" height="675" loading="lazy" alt="A page of the report with key figures and pictures"><figcaption>The report it writes</figcaption></figure>
+</div>
+</div></section>
+
+<section id="trust"><div class="in">
+<h2>Can I trust it?</h2>
+<div class="note"><p><strong>It is a planning aid, not a certified safety check and not a permission.</strong> It doesn't replace the police, the fire service or a safety officer, and nobody outside this project has checked it. Use it to find weak spots early, then walk the ground and measure every gate.</p></div>
+<p style="margin-top:20px">What it does was compared with published measurements of how people really walk:</p>
+<div class="scroll"><table>
+<tr><th>Situation</th><th>This program</th><th>Should be</th></tr>
+<tr><td>People through an opening, 1 to 5 m wide</td><td>77 to 82 per metre and minute</td><td>at most 82 (Green Guide)</td></tr>
+<tr><td>Walking in a crowd of 1.8 people per m²</td><td>0.74 metres a second</td><td>0.70 (Weidmann)</td></tr>
+<tr><td>Walking in a crowd of 2.4 people per m²</td><td>0.47 metres a second</td><td>0.48 (Weidmann)</td></tr>
+<tr><td>Walking in a crowd of 3.4 people per m²</td><td>0.20 metres a second</td><td>0.25 (Weidmann)</td></tr>
+<tr><td>1,000 people leave a room by two doors instead of four</td><td>1.8 times as long</td><td>about twice as long (RiMEA)</td></tr>
+</table></div>
+<p>What it can't know: people push, turn back for a child or follow a rumour. Rain, heat, smoke and traffic are not in it. The handbook has <a href="https://github.com/prometheus5863/downtown-duel/blob/main/docs/PLANNER.md#checked-against-measurements">all checks and limits</a>.</p>
+<h3 style="margin-top:34px">What is real in the picture</h3>
+<div class="three">
+<div><p><strong>Real, from open data:</strong> streets and their names, the outlines of 205,000 buildings, the lie of the land, where trees stand and how tall they are.</p></div>
+<div><p><strong>Estimated:</strong> how many storeys a house has, its colour and its face, walls around plots, and the width of streets where the map doesn't say it.</p></div>
+<div><p><strong>Invented:</strong> the people, shops without a name on the map, and the four events with their gates and numbers.</p></div>
+</div>
+</div></section>
+</main>
+
+<footer><div class="in">
+<p>Streets, names and places © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Buildings: <a href="https://sites.research.google/open-buildings/">Google Open Buildings</a> (CC BY 4.0), <a href="https://github.com/microsoft/GlobalMLBuildingFootprints">Microsoft building footprints</a> (ODbL). Land: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. Trees: canopy heights by Meta and the World Resources Institute (CC BY 4.0). Colours: contains modified Copernicus Sentinel-2 data 2026. Figures: <a href="https://quaternius.com">Quaternius</a> (CC0). Made with <a href="https://godotengine.org/license/">Godot</a> (MIT). The map files on this page may be used under the ODbL.</p>
+<p>This page sets no cookies and counts no visitors. <a href="https://github.com/prometheus5863/downtown-duel">Source code</a> · <a href="https://github.com/prometheus5863/haldwani-crowd-planner/issues">Report a problem</a></p>
+</div></footer>
+
+<script>
+// the film: starts by itself unless the visitor wants less motion or less data, and says what it shows (the times are those of SCENES in tools/plan/film.gd)
+const film = document.getElementById("film"), stop = document.getElementById("stop"), words = document.getElementById("words");
+const WORDS = [[0, "Haldwani, built from open map data: 205,000 houses on 28 by 19 kilometres"], [6, "Draw a plan, press Run, and people come: each one is worked out on their own"], [12, "Stand among them at eye height"], [17.5, "The alarm goes. The colours show how close people stand"], [25, "The bazaar before Diwali, 9,000 people"]];
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData);
+let wanted = !calm, seen = false;
+const go = () => { if (wanted && seen) film.play().catch(() => {}); else film.pause(); };
+film.addEventListener("timeupdate", () => { const t = WORDS.filter(w => film.currentTime >= w[0]).pop()[1]; if (words.textContent !== t) words.textContent = t; });
+for (const e of ["play", "pause"]) film.addEventListener(e, () => { stop.textContent = film.paused ? "Play" : "Pause"; });
+stop.addEventListener("click", () => { wanted = film.paused; seen = true; go(); });
+new IntersectionObserver(l => { seen = l[0].isIntersecting; go(); }, { threshold: 0.15 }).observe(film);
+</script>
+</body>
+</html>

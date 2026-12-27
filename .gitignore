@@ -1,6 +1,8 @@
 # Godot cache & builds
 .godot/
 export/
+# made by tools/build_site.py
+data/web/
 *.tmp
 
 # Raw asset formats Godot doesn't use (glTF versions are committed)
