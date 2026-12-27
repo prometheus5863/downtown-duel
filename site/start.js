@@ -139,14 +139,37 @@ window.planner = (() => {
   const readiness = () => { const t = performance.now(); if (waiting.all && t - asked > 400) { asked = t; part = waiting.done() / waiting.all; } return waiting.all ? part : 1; };
 
   // files that are packed on the server: name -> promise of a Response
-  const packed = {}, sizes = {}, come = {};
+  const packed = {}, sizes = {}, come = {}, plain = window.fetch.bind(window);
+  let missed = 0;                                                         // tries in a row that brought nothing
+  // A file that survives a lost connection: it goes on where it stopped, and gives up after half a minute without anything new.
+  function steady(name, file) {
+    let got = 0, skip = 0, from = null, tries = 0;
+    return new ReadableStream({
+      async pull(to) {
+        for (;;) try {
+          if (!from) {
+            const r = await plain(file, got ? { headers: { Range: "bytes=" + got + "-" } } : {});
+            if (!r.ok) throw Object.assign(new Error(file + ": " + r.status), { final: r.status < 500 });
+            skip = got && r.status !== 206 ? got : 0; from = r.body.getReader();          // 206: the server goes on where we were, else it began again
+          }
+          let { done, value } = await from.read();
+          if (done) return to.close();
+          const n = Math.min(skip, value.length); skip -= n;
+          if (n === value.length) continue;
+          tries = missed = 0;
+          if (n) value = value.subarray(n);
+          got += value.length; come[name] = got; return to.enqueue(value);
+        } catch (e) {
+          from = null; missed = ++tries; log(file + " stopped after " + got + ": " + e.message);
+          if (e.final || tries > 7) { to.error(e); if (window.planner.lost) window.planner.lost(); return; }
+          await new Promise(r => setTimeout(r, Math.min(400 * 2 ** tries, 6000)));
+        }
+      }
+    });
+  }
   function bring(name, size, type) {
     sizes[name] = size; come[name] = 0;
-    packed[name] = fetch(name + ".gz").then(r => {
-      if (!r.ok) throw new Error(name + ": " + r.status);
-      const count = new TransformStream({ transform(c, to) { come[name] += c.byteLength; to.enqueue(c); } });
-      return new Response(r.body.pipeThrough(count).pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": type } });
-    });
+    packed[name] = Promise.resolve(new Response(steady(name, name + ".gz").pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": type } }));
     if (type === "application/wasm" && WebAssembly.compileStreaming) {     // the browser translates Godot while it is still coming
       const ready = WebAssembly.compileStreaming(packed[name]).then(m => { log("Godot is translated"); return m; }), usual = WebAssembly.instantiateStreaming;
       ready.catch(() => {});
@@ -155,28 +178,24 @@ window.planner = (() => {
     }
     packed[name].catch(() => {});
   }
-  const plain = window.fetch.bind(window);
   window.fetch = (what, how) => { const n = String(what && what.url || what).split("?")[0].split("/").pop(), r = packed[n]; if (r) { delete packed[n]; return r; } return plain(what, how); };
   const loaded = () => { let a = 0, b = 0; for (const n in sizes) { a += Math.min(come[n], sizes[n]); b += sizes[n]; } return [a, b]; };
 
   function open(name, size) {                                             // the same for a file that isn't packed: name -> promise of its bytes
-    sizes[name] = size; come[name] = 0;
-    return plain(name).then(r => {
-      if (!r.ok) throw new Error(name + ": " + r.status);
-      const count = new TransformStream({ transform(c, to) { come[name] += c.byteLength; to.enqueue(c); } });
-      return new Response(r.body.pipeThrough(count)).arrayBuffer();
-    });
+    if (size) sizes[name] = size;
+    return new Response(steady(name, name)).arrayBuffer();
   }
 
   // ------------------------------------------------------------------ the town, tile by tile
   const town = (() => {
-    const T = 256, hands = [], made = new Map(), wanted = new Set(), done = []; let map = null, era = 0, left = 0, whole = "";
+    const T = 256, hands = [], made = new Map(), wanted = new Set(), done = []; let map = null, era = 0, left = 0, whole = "", code = "town.js";
+    const tools = () => open("town.js").then(b => { code = URL.createObjectURL(new Blob([b], { type: "text/javascript" })); });       // what the threads run
     const key = (x, z, level) => x + "," + z + "," + level;
     const send = (x, z, level) => { let h = hands[0]; for (const o of hands) if (o.jobs < h.jobs) h = o; h.jobs++; left++; made.set(key(x, z, level), null); h.postMessage({ x, z, level, era }); };
     function begin(bytes) {                                               // a map: the middle of the town, later all of it
       map = bytes; era++; made.clear(); wanted.clear(); done.length = 0; left = 0;
       if (!hands.length) for (let i = Math.min(Math.max((navigator.hardwareConcurrency || 2) - 2, 1), 4); i > 0; i--) {
-        const h = new Worker("town.js"); hands.push(h);
+        const h = new Worker(code); hands.push(h);
         h.onmessage = e => {
           const r = e.data; if (r.ready) { log("a thread has the map"); return; }
           h.jobs--; if (r.era !== era) return;
@@ -198,10 +217,10 @@ window.planner = (() => {
     function ask(x, z, level) { const k = key(x, z, level), r = made.get(k); if (r) { made.delete(k); done.push(r); } else { wanted.add(k); if (r === undefined) send(x, z, level); } }
     function all(name) {                                                  // the whole map in place of its middle, for whoever travels
       whole = "coming";
-      plain(name).then(r => { if (!r.ok) throw new Error(name + ": " + r.status); return r.arrayBuffer(); }).then(b => { begin(b); whole = "there"; }).catch(() => { whole = "failed"; });
+      open(name).then(b => { begin(b); whole = "there"; }).catch(() => { whole = "failed"; });
     }
-    return { begin, ahead, ask, all, next: () => done.shift() || null, state: () => whole, map: () => { const m = map; map = null; return m; } };      // Godot takes the map once
+    return { tools, begin, ahead, ask, all, next: () => done.shift() || null, state: () => whole, map: () => { const m = map; map = null; return m; } };      // Godot takes the map once
   })();
 
-  return { warm, readiness, bring, open, loaded, stats, used, log, town, started: false, get attributes() { return attributes; } };
+  return { warm, readiness, bring, open, loaded, stats, used, log, town, started: false, lost: null, get missed() { return missed; }, get attributes() { return attributes; } };
 })();

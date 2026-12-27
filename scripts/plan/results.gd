@@ -663,7 +663,7 @@ static func swing(plan: Dictionary, f: Dictionary, g: Dictionary, others: Array)
 		finds.append({"state": "bad", "title": "On another day: dangerously tight", "text": "%.1f people per m² %s with the chance number %d. This run was a lucky one." % [w.v, w.spot, w.seed], "src": "still", "evac": false})
 	elif w.v > float(plan.limit) and f.worst <= float(plan.limit):
 		finds.append({"state": "warn", "title": "On another day: tight", "text": "%.1f people per m² %s with the chance number %d. Your limit is %.1f." % [w.v, w.spot, w.seed, plan.limit], "src": "still", "evac": false})
-	add.call("Most at the same time", "Most people at the same time", f.peak, "peak", func(v: float) -> String: return Look.num(v))
+	add.call("Most at once", "Most people at the same time", f.peak, "peak", func(v: float) -> String: return Look.num(v))
 	if f.wait95 >= 10.0 or others.any(func(q): return q.wait95 >= 10.0):
 		add.call("Waiting time", "One in twenty waits longer than", f.wait95, "wait95", long)
 	if not g.is_empty() and others.all(func(q): return q.at >= 0.0):
@@ -671,7 +671,7 @@ static func swing(plan: Dictionary, f: Dictionary, g: Dictionary, others: Array)
 		w = add.call("Everybody out after", "After an alarm everybody is out in", here, "out", long)
 		if w.v > CLEAR * 60.0 and here <= CLEAR * 60.0:
 			finds.append({"state": "bad", "title": "On another day the way out takes too long", "text": ("Not everybody gets out" if w.v > 1e8 else "Everybody is out only after %s" % minutes(w.v)) + " with the chance number %d. The guide allows 8 minutes at most." % w.seed, "src": "guide", "evac": true})
-		add.call("Fullest on the way out", "People per m² at the fullest spot on the way out", g.worst, "out_worst", tight)
+		add.call("Fullest on way out", "People per m² at the fullest spot on the way out", g.worst, "out_worst", tight)
 	var seeds := [int(plan.seed)] + others.map(func(q): return int(q.seed))
 	return {"rows": rows, "names": names, "finds": finds, "text": "%d days with the chance numbers %s. Plan for the highest numbers, not for the day you happened to see." % [seeds.size(), ", ".join(seeds.map(func(v): return str(v)))]}
 

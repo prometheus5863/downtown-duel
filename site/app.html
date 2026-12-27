@@ -44,11 +44,11 @@ const CONFIG = $GODOT_CONFIG, SIZE = /*sizes*/{}/*sizes*/, el = id => document.g
 let phase = "load", built = 0, shown = 0;
 const say = (part, text) => { shown = Math.max(shown, part); el("bar").style.width = (shown * 100).toFixed(1) + "%"; if (text) el("state").textContent = text; };
 const mb = n => (n / 1e6).toFixed(n < 1e7 ? 1 : 0);
-function fail(text, again) { phase = "failed"; el("track").style.display = "none"; el("state").innerHTML = text + (again ? ' <a href="">Try again</a> or <a href="../">see the film and the pictures</a>.' : ' <a href="../">See the film and the pictures instead.</a>'); }
+function fail(text, again) { if (phase === "failed" || phase === "done") return; phase = "failed"; el("track").style.display = "none"; el("state").innerHTML = text + (again ? ' <a href="">Try again</a> or <a href="../">see the film and the pictures</a>.' : ' <a href="../">See the film and the pictures instead.</a>'); }
 const tick = () => {
 	if (phase === "load") {
 		const [a, b] = planner.loaded();
-		if (a < b) say(0.62 * a / b, "Loading " + mb(a) + " of " + mb(b) + " MB"); else say(0.62 + 0.13 * planner.readiness(), "Preparing the graphics");
+		if (a < b) say(0.62 * a / b, planner.missed > 1 ? "The connection is gone, trying again" : "Loading " + mb(a) + " of " + mb(b) + " MB"); else say(0.62 + 0.13 * planner.readiness(), "Preparing the graphics");
 	} else if (phase === "build") say(0.75 + 0.25 * built, "Building the town");
 	if (phase !== "done" && phase !== "failed") requestAnimationFrame(tick);
 };
@@ -59,12 +59,18 @@ window.plannerStart = part => { planner.log("the town: " + part.toFixed(2)); if 
 	const missing = Engine.getMissingFeatures({ threads: false });
 	if (missing.length || !window.DecompressionStream) return fail(missing.some(m => /WebGL/.test(m)) || !missing.length ? "This browser can't show the 3D town (it needs WebGL 2)." : "This browser can't show the 3D town: " + missing.join(", ") + ".");
 	const phone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
-	planner.bring("index.wasm", SIZE.wasm || 1, "application/wasm");
-	planner.bring("index.pck", SIZE.pck || 1, "application/octet-stream");
+	planner.lost = () => fail("The connection was lost.", true);
 	// where the picture begins, and how far the town is built there: EVENTS and FINE in scripts/plan/show.gd
 	const all = { "ramlila-evening": [1672, 424], "bazaar-diwali": [1590, 492], "stadium-final": [1450, 204], "gaula-flood": [2240, -10] };
 	const first = Object.keys(all).find(e => location.search.includes(e.split("-")[0])) || "ramlila-evening";
-	const map = planner.open("centre.town", SIZE.town || 1).then(b => { planner.town.begin(b); planner.town.ahead(...all[first], phone ? [120, 400, 1300] : [260, 900, 3000]); });
+	// without a graphics card a picture takes seconds: better to know why
+	const trial = document.createElement("canvas").getContext("webgl2"), card = trial && trial.getExtension("WEBGL_debug_renderer_info") ? trial.getParameter(0x9246) : "";
+	if (trial && trial.getExtension("WEBGL_lose_context")) trial.getExtension("WEBGL_lose_context").loseContext();
+	if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(card) && !/[?&]slow/.test(location.search))
+		return fail('This browser draws without a graphics card, so the town would hardly move. Look for "hardware acceleration" or "graphics acceleration" in its settings and switch it on, or <a href="?' + first + '&slow">open it anyway</a>.');
+	planner.bring("index.wasm", SIZE.wasm || 1, "application/wasm");
+	planner.bring("index.pck", SIZE.pck || 1, "application/octet-stream");
+	const map = Promise.all([planner.open("centre.town", SIZE.town || 1), planner.town.tools()]).then(([b]) => { planner.town.begin(b); planner.town.ahead(...all[first], phone ? [120, 400, 1300] : [260, 900, 3000]); });
 	fetch("runs/" + first + ".run").catch(() => {});                                  // the browser keeps it until Godot asks for it
 	requestAnimationFrame(tick);
 	try { const book = await fetch("shaders.json.gz").then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : null); if (book) planner.warm(el("canvas"), book, phone); } catch (e) { planner.log("no shaders beforehand: " + e); }
