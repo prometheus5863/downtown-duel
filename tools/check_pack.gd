@@ -100,7 +100,7 @@ func _end(fails: Array) -> void:
 ## the crowd planner: every file its scripts name, all calculation steps, the examples, the page of the report, a town that builds itself
 func _planner(fails: Array) -> void:
 	var top: String = get_script().resource_path.get_base_dir().get_base_dir() + "/"
-	var seen := _follow(fails, top, Array(DirAccess.get_files_at(top + "scripts/plan")).filter(func(f): return f.ends_with(".gd")).map(func(f): return "res://scripts/plan/" + f) + ["res://scripts/twin/world.gd", "res://scripts/twin/light.gd"])
+	var seen := _follow(fails, top, ["res://scripts/plan/app.gd", "res://scripts/twin/world.gd", "res://scripts/twin/light.gd"])      # not show.gd: the browser version
 	if seen < 25:
 		fails.append("could not read the scripts to check what they need")
 	var many := {}
@@ -141,6 +141,8 @@ func _follow(fails: Array, top: String, todo: Array) -> int:
 		seen[s] = true
 		for m in lit.search_all(FileAccess.get_file_as_string(s.replace("res://", top))):
 			var f := m.get_string(1)
+			if f.begins_with("res://data/web/"):          # only the browser version has its map and its figures there
+				continue
 			if not ResourceLoader.exists(f) and not FileAccess.file_exists(f):
 				fails.append("%s (used by %s) missing" % [f, s.get_file()])
 			elif f.ends_with(".gd"):

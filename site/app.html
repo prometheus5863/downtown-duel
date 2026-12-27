@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Haldwani Crowd Planner: four events in the 3D town</title>
+<meta name="description" content="Four invented events on the real map of Haldwani, worked out person by person. Turn the town, walk among the people, set off the alarm.">
+<meta name="theme-color" content="#1c2430">
+<meta property="og:title" content="Haldwani Crowd Planner: four events in the 3D town">
+<meta property="og:description" content="Four invented events on the real map of Haldwani, worked out person by person. Turn the town, walk among the people, set off the alarm.">
+<meta property="og:image" content="https://prometheus5863.github.io/haldwani-crowd-planner/media/link.jpg">
+<meta name="twitter:card" content="summary_large_image">
+$GODOT_HEAD_INCLUDE
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #cfd6dc; touch-action: none; font: 15px/1.5 system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif; color: #fff; }
+#canvas { position: fixed; inset: 0; width: 100%; height: 100%; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#cover { position: fixed; inset: 0; background: #1c2430 url(cover.jpg) center / cover no-repeat; display: flex; align-items: flex-end; transition: opacity .6s; }
+#cover::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(14, 19, 27, .94) 0, rgba(14, 19, 27, .62) 34%, rgba(14, 19, 27, 0) 72%); }
+#cover.off { opacity: 0; pointer-events: none; }
+#words { position: relative; box-sizing: border-box; width: 100%; max-width: 620px; padding: 24px max(24px, env(safe-area-inset-left)) max(28px, env(safe-area-inset-bottom)); }
+h1 { font-size: clamp(22px, 5vw, 32px); line-height: 1.2; margin: 0 0 4px; font-weight: 650; }
+p { margin: 0 0 12px; color: #d3dae3; }
+#track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .22); overflow: hidden; margin: 14px 0 8px; }
+#bar { height: 100%; width: 0; background: #5aa2ff; border-radius: 3px; transition: width .25s linear; }
+#state { min-height: 1.5em; margin: 0; font-variant-numeric: tabular-nums; }
+#small { font-size: 12.5px; color: #a9b4c1; margin: 10px 0 0; }
+a { color: #9cc7ff; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1" aria-label="The town in 3D"></canvas>
+<div id="cover"><div id="words">
+<h1>Haldwani Crowd Planner</h1>
+<p id="what">Four invented events on the real map of the town, worked out person by person.</p>
+<div id="track" role="progressbar" aria-label="Loading"><div id="bar"></div></div>
+<p id="state" aria-live="polite">Loading …</p>
+<p id="small">A planning aid, not a certified safety check. <a href="../">Back to the page</a></p>
+</div></div>
+<noscript><p style="position:fixed;inset:auto 24px 24px">The 3D town needs JavaScript.</p></noscript>
+<script src="start.js"></script>
+<script src="$GODOT_URL"></script>
+<script>
+const CONFIG = $GODOT_CONFIG, SIZE = /*sizes*/{}/*sizes*/, el = id => document.getElementById(id), cover = el("cover");
+let phase = "load", built = 0, shown = 0;
+const say = (part, text) => { shown = Math.max(shown, part); el("bar").style.width = (shown * 100).toFixed(1) + "%"; if (text) el("state").textContent = text; };
+const mb = n => (n / 1e6).toFixed(n < 1e7 ? 1 : 0);
+function fail(text, again) { phase = "failed"; el("track").style.display = "none"; el("state").innerHTML = text + (again ? ' <a href="">Try again</a> or <a href="../">see the film and the pictures</a>.' : ' <a href="../">See the film and the pictures instead.</a>'); }
+const tick = () => {
+	if (phase === "load") {
+		const [a, b] = planner.loaded();
+		if (a < b) say(0.62 * a / b, "Loading " + mb(a) + " of " + mb(b) + " MB"); else say(0.62 + 0.13 * planner.readiness(), "Preparing the graphics");
+	} else if (phase === "build") say(0.75 + 0.25 * built, "Building the town");
+	if (phase !== "done" && phase !== "failed") requestAnimationFrame(tick);
+};
+// called by scripts/plan/show.gd: how much of the town stands, 1 = everything can be seen
+window.plannerStart = part => { planner.log("the town: " + part.toFixed(2)); if (part >= 1) { phase = "done"; planner.ready = true; cover.classList.add("off"); setTimeout(() => cover.remove(), 900); el("canvas").focus(); } else { phase = "build"; built = Math.max(built, part); } };
+(async () => {
+	if (!window.planner || typeof Engine === "undefined") return fail("Something could not be loaded.", true);
+	const missing = Engine.getMissingFeatures({ threads: false });
+	if (missing.length || !window.DecompressionStream) return fail(missing.some(m => /WebGL/.test(m)) || !missing.length ? "This browser can't show the 3D town (it needs WebGL 2)." : "This browser can't show the 3D town: " + missing.join(", ") + ".");
+	const phone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
+	planner.bring("index.wasm", SIZE.wasm || 1, "application/wasm");
+	planner.bring("index.pck", SIZE.pck || 1, "application/octet-stream");
+	// where the picture begins, and how far the town is built there: EVENTS and FINE in scripts/plan/show.gd
+	const all = { "ramlila-evening": [1672, 424], "bazaar-diwali": [1590, 492], "stadium-final": [1450, 204], "gaula-flood": [2240, -10] };
+	const first = Object.keys(all).find(e => location.search.includes(e.split("-")[0])) || "ramlila-evening";
+	const map = planner.open("centre.town", SIZE.town || 1).then(b => { planner.town.begin(b); planner.town.ahead(...all[first], phone ? [120, 400, 1300] : [260, 900, 3000]); });
+	fetch("runs/" + first + ".run").catch(() => {});                                  // the browser keeps it until Godot asks for it
+	requestAnimationFrame(tick);
+	try { const book = await fetch("shaders.json.gz").then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : null); if (book) planner.warm(el("canvas"), book, phone); } catch (e) { planner.log("no shaders beforehand: " + e); }
+	try { await map; } catch (e) { return fail("The map could not be loaded.", true); }
+	const engine = new Engine(CONFIG);
+	engine.startGame({ onExecute: () => {} }).then(() => { planner.started = true; if (phase === "load") phase = "build"; planner.log("Godot runs"); }, e => { console.error(e); fail("The 3D town could not be started.", true); });
+})();
+</script>
+</body>
+</html>
