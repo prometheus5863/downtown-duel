@@ -625,6 +625,8 @@ func _section_day(pics: Dictionary) -> void:
 	if not outs.is_empty():
 		_head("Ways out", 3)
 		_table(["Gate", "People out", "Most in a minute", "at"], outs, [1, 2, 3])
+	if not ins.is_empty() or not outs.is_empty():
+		_p("Most in a minute: on average over the best five minutes.", "small")
 	_head("Places", 3)
 	_table(["Place", "Most people at the same time", "at", "Size", "People per m²"], f.places.map(func(q): return [q.name, Look.num(q.most), _clock(q.at), "%s m²" % Look.num(q.m2), "%.1f" % (q.most / maxf(q.m2, 1.0))]), [1, 2, 3, 4])
 	_head("Where it gets too full", 3)
@@ -666,7 +668,8 @@ func _section_out(pics: Dictionary, found: Array) -> void:
 			rows.append([q.name, "%.1f m" % q.w, Look.num(q.out), "%d %%" % roundi(100.0 * q.out / maxf(g.here, 1.0)), Look.num(q.best_out)])
 	if not rows.is_empty():
 		_head("Ways out that were used", 3)
-		_table(["Gate", "Width", "People", "Share", "Most in a minute"], rows, [1, 2, 3, 4])
+		_table(["Gate", "Width", "People", "Share", "People a minute"], rows, [1, 2, 3, 4])
+		_p("People a minute: on average until the last one is through, or over the best five minutes if it takes longer.", "small")
 	_picture(pics.evacuation, "evacuation", "The highest crowding while everybody leaves.", "Map of the highest crowding in the evacuation test", _bands())
 
 

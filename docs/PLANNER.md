@@ -80,6 +80,7 @@ you as they would outside. Things near you carry their name on a board, and the 
 checklist of India's national guide as far as a plan can answer it, the method and its limits), the numbers minute by minute and the
 positions for spreadsheets (`.csv`), the plan for phone maps and Google Earth (`.kml`), and the plan itself (`plan.json`), which the
 planner opens again. Everything stays on your computer; the planner never goes online by itself.
+[An example, printed as a PDF](planner/example-report.pdf).
 
 ## How it is worked out
 Every person is worked out one by one, ten times a second, on the graphics card (`scripts/plan/engine.gd`, `shaders/plan/`).

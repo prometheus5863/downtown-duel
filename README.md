@@ -11,7 +11,8 @@ Lalkuan at true size: 205,000 real building outlines, the real streets with thei
 - **Run it:** every person walks, queues, stays and goes home by themselves, up to 100,000 of them. Watch them from above or walk among them.
 - **Read it:** people per square metre at every spot and minute, waiting times, how many a gate lets through, how many people the place can take.
 - **Test it:** an alarm at any minute. When is everybody out? And the same plan on other days, because one run is only one day.
-- **Hand it over:** a report with pictures, charts, positions for phones and India's national checklist, as a page to print or send.
+- **Hand it over:** a report with pictures, charts, positions for phones and India's national checklist, as a page to print or send
+  ([an example, 20 pages](docs/planner/example-report.pdf)).
 
 | | |
 |---|---|
