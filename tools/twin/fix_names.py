@@ -1,7 +1,7 @@
 """Spelling slips in the map data's names (run last: after build_roads.py, build_signs.py): twin places.json, signs.json"""
 import json, re
 from common import OUT
-WRONG = {"Holy Angels' Convent Schoolk": "Holy Angels' Convent School", "jay golu dev tempel": "Jai Golu Dev Temple", "kannu ki dukaan": "Kannu Ki Dukaan", "Panchshell Colony": "Panchsheel Colony", "Shree ShaniDev Automobile": "Shree Shani Dev Automobile"}
+WRONG = {"Holy Angels' Convent Schoolk": "Holy Angels' Convent School", "District Sports Stadium Haldium": "District Sports Stadium Haldwani", "jay golu dev tempel": "Jai Golu Dev Temple", "kannu ki dukaan": "Kannu Ki Dukaan", "Panchshell Colony": "Panchsheel Colony", "Shree ShaniDev Automobile": "Shree Shani Dev Automobile"}
 fix = lambda n: re.sub(" {2,}", " ", WRONG.get(n.strip(), n.strip())); count = 0
 def walk(v):
     global count
