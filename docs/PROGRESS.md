@@ -15,8 +15,10 @@ Plan: `docs/PLAN.md`. Spec: `docs/FABLE_BRIEF.md`.
 | Bars + controls screen | **done** |
 | Realism pass, bigger map, enterable buildings | **done** |
 | Camera rebuild | **done** |
-| M4 Inventory & crafting | next (or the trade network, `SUPPLY_CHAIN.md`) |
-| M4.5 – M8 | not started |
+| Living world: map of Haldwani, 192 years of history (`WORLD.md`) | **done** |
+| Real-size Haldwani, 28 x 19 km, as a Windows game | **done** |
+| **Haldwani Crowd Planner** (`PLANNER.md`), the main program since 2026-12-27 | **done** |
+| M4 – M8 of the small-world RPG | on hold |
 
 ## Standing issues
 - **Web build is 90 MB zipped** (155 MB `index.pck` + 39 MB wasm unzipped) after the realism pass. Budget is 120 MB download.
@@ -31,6 +33,51 @@ Plan: `docs/PLAN.md`. Spec: `docs/FABLE_BRIEF.md`.
 | 2026-12-26 | Realism pass | Export OK, pack 155 MB (zip 90 MB), **PACK OK** (88 creatures, 11 resource fields, buildings, residents, shaders). In Chromium the intro flyover was seen rendering; the final build (sky tweak after that) boots with a clean console, but its frames weren't seen because the pane was hidden. |
 | 2026-11-17 | M3 | Export OK, pack 149 MB (zip about 86 MB). `tools/check_pack.gd` run against the exported pack: world loads, 65 creatures, 8 resource fields, mine generated, player model present (**PACK OK**). In Chromium the loading screen clears and the main loop runs with no game errors (only "zero-size framebuffer" WebGL warnings because the browser pane was hidden, so frames weren't visible). A "0.2 MB pack" seen once was a measuring mistake (the export command was piped through `head`, which returned before Godot finished writing). |
 | 2026-11-17 | M0 + M1 + M2 (`eeb024a`) | Export OK with no errors (Godot 4.7.2 templates installed from the official release). In Chromium (browser pane, served from `export/web` on localhost) the engine boots: WebGL 2 / Compatibility, single-threaded, no console errors. The exported `index.pck` also runs 600 frames headless in desktop Godot with zero errors, so every scene, script and `data/*.json` is in the pack. **Not seen:** in-browser gameplay frames (the pane was hidden, so the page didn't render). |
+
+---
+
+## Haldwani Crowd Planner (2026-12-27)
+**Why:** the owner wants the real-size map "as not a game but a crowd planner". Nothing of the games is deleted; they aren't part of the planner.
+
+**Done**
+- `scenes/planner.tscn` and `scripts/plan/`: draw a plan on the real map (areas, places, gates with check lanes, barriers, one-way streets,
+  emergency routes, stages, stalls, services), run it with up to 100,000 people, watch from above or on foot, evacuation test at any minute,
+  results against published limits, the same plan on other days, report folder (page, tables, positions, map file). Handbook: `docs/PLANNER.md`.
+- The crowd is worked out on the graphics card (`engine.gd`, `shaders/plan/`): a map of walking times around all walls for every place, steering
+  after Moussaïd, Helbing and Theraulaz, speeds after Weidmann with the free speed measured in India.
+- Four invented example events at real places. Own window title, own folder for plans, own Windows build (`tools/build_windows.py planner`).
+
+**Verified**
+- `test_crowd` (measurements: RiMEA, Weidmann, Green Guide), `test_plan`, `test_planner` (mouse and keys), `test_examples`, `test_report`.
+- RTX 4060 Laptop, 2560x1600: 12 to 13 ms a picture while standing, moving and playing, 29 ms while a run is worked out; 0.2 ms for a tenth of
+  a second with 9,000 people, 1 ms with 100,000.
+- The exported program opens by itself, works a plan out, runs the evacuation and writes the report.
+
+**Found on the way:** the same plan sometimes ended differently when other programs used the graphics card. It wasn't a race: the driver swaps in
+its own version of a step in the middle of a run and rounds `a * b + c` differently. Every sum is marked "as written" now (`_exact()` in
+`engine.gd`); 151 repeats in three programs at once were equal, before that 11 of 33 were not. The end of a run depended on how fast the graphics
+card answered, too (157 lines of the log one time, 156 the next): it is judged from the crowd alone now, and `test_report` compares every line,
+picture and number of two runs.
+
+**One run is one day.** The stadium's fullest spot is 4.7 per m² with one chance number and 5.3 with another: "tight" or "dangerous", and on
+four of ten days the evacuation takes longer than the 8 minutes allowed. So the results offer to work the same plan out four more times
+(`more()` in `app.gd`, `Results.swing()`), and say so when this run was a lucky one.
+
+**Not tried:** AMD and Intel graphics cards, a comparison with filmed crowds, a real event.
+
+---
+
+## Real-size Haldwani (2026-12-27)
+28 x 19 km from Kathgodam to Lalkuan from open map data: 205,000 building outlines, streets with their names, terrain, trees, fields, the
+Gaula, the railway; people, traffic, rides, talks, shops, rooms, day and night. How the data is made: `CLAUDE.md`, "Real-size map".
+Windows only (`tools/build_windows.py`). Real: outlines, streets, names, heights. Estimated: faces and storeys of houses, street widths
+where the map has none. Invented: people and shop names without an entry in the map.
+
+---
+
+## Living world (2026-12-26 to 27)
+The small world got the terrain of Haldwani (22 zones, 14 towns), about 270 simulated people with personalities, homes and families, goods and
+prices, and a second world "as if you had never come". Everything about it: `docs/WORLD.md`.
 
 ---
 

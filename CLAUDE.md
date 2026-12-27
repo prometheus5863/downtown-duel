@@ -1,10 +1,69 @@
-# Haldwani: Worlds of Karma — project notes for Claude Code
+# Haldwani Crowd Planner — project notes for Claude Code
 
-Working title. A separate game from **Downtown Duel** (the first itch.io page; this repo up to `cfcd74a`): keep its builds
-(`export/downtown-duel-web.zip`, `export/windows/`) and its save folder (`Arena Proto`) untouched.
+Godot **4.7.2**, GDScript. Four programs share this repo, newest first. **The crowd planner is the main one.** The owner wants it "as not a
+game but a crowd planner" (December 2026): quiet and exact, no game elements, no work on icons.
 
-Godot **4.7.2**, GDScript, **two renderers**: Forward+ on desktop, Compatibility on web/phones (must stay exportable to Web).
-Open-world creature RPG on the real terrain of Haldwani (22 zones, 14 towns) with ~270 simulated people; lock-on combat, desktop + touch controls.
+| Program | Scene | Code | Export preset |
+|---|---|---|---|
+| **Haldwani Crowd Planner** (`docs/PLANNER.md`) | `scenes/planner.tscn` | `scripts/plan/`, `shaders/plan/`, `tools/plan/` | Planner |
+| The real-size Haldwani as a game | `scenes/twin.tscn` (main scene) | `scripts/twin/`, `shaders/twin/`, `tools/twin/` | Windows |
+| Worlds of Karma, the small-world RPG (`docs/GAME.md`) | `scenes/arena.tscn` | `scripts/*.gd`, `tools/gen_world.py` | Web |
+| Downtown Duel, on itch.io | this repo up to `cfcd74a` | | |
+
+Leave Downtown Duel's builds (`export/downtown-duel-web.zip`, `export/windows/`) and its save folder (`Arena Proto`) untouched.
+Windows releases: `python tools/build_windows.py planner` (or without a word for the real-size game): exports, checks, tries the real exe, zips.
+
+## Crowd planner
+- World frame of planner and real-size map: x east, z south, 1 unit = 1 m, origin 29.2183 N 79.5130 E, UTM 44 N (`earth.gd`).
+- Plans are JSON (`plan.gd` knows what every thing means and repairs damaged files). The examples in `data/plans/` are written by
+  `tools/plan/make_examples.gd`: change them there. They are invented events at real places; never call them official plans.
+- `app.gd` holds the plan, history, files and runs. `view` camera · `sketch` drawing tools · `props` things on the map · `names` street names ·
+  `ui`, `inspect`, `timeline` panels (every control comes from `look.gd`) · `land` the ground as half-metre maps · `engine` + `run` the
+  calculation · `crowd` shows the people · `results` limits, findings and SOURCES · `report` the report folder (page: `data/report/page.html`).
+- Way of a change: `commit()` → history, things, `repaint()` (land.gd, in the background). Run: `start()` → `run.begin()` → `run.work(ms)` every
+  frame → `facts_of(run)` → `Results.findings()` → panel, report. `more()` works out the same plan with other chance numbers → `Results.swing()`.
+- `App.tool = true` for tests and tools: no last plan, no questions, no window settings. `App.base` = folder for plans and reports.
+- Users' data: Documents/Haldwani Crowd Planner (plans, reports), `user://planner-last.json`, `user://planner.cfg`.
+
+**Rules for the calculation**
+- The same plan gives the same result to the last person (`tests/test_report.gd`). So: sums over people in whole numbers, chance only from a
+  hash of seed, person and step, and nothing may depend on frame time or on when `buffer_get_data_async` answers (that is why `run.gd` judges
+  `LAG` lines later whether a run is over).
+- The driver swaps in versions of the steps of its own while a run is going on, with values worked in that never change, and rounds
+  `a * b + c` in one go or in two. `engine.gd` `_exact()` marks every sum "as written" (SPIR-V NoContraction); `common.txt` spells out `dot`,
+  `length`, `mix`; don't divide by a value of `par` (send 1 / x) and don't take sines of fixed angles. `test_crowd.gd -- twice` builds such a version.
+- The steps are GLSL in `shaders/plan/*.txt`, compiled at run time (`common.txt` goes in front; the first line `//@ ...` names the buffers).
+  Headless runs have no RenderingDevice: tests with a crowd are `## windowed`.
+- Every limit and speed comes from a published guide (`Results.SOURCES`). After changing behaviour run `test_crowd` and `test_examples`,
+  then bring the measured values up to date in `report.gd` (TESTED) and `docs/PLANNER.md`.
+- It is a planning aid, not a certified tool. That sentence stays in the help, the report, the README and the zip.
+
+**Traps**
+- A buffer in a compute set that is also the `dispatch_indirect` buffer of the same list isn't synchronised: separate buffers.
+- `multimesh_set_mesh` only after `multimesh_allocate_data(…, use_indirect = true)`. Godot's triangle counter counts all possible figures.
+- CanvasItems added during `_process` are sorted one frame later: every brush in `land.gd` has its own `z_index`.
+- `land.gd` waits for its own signal `ticked`, so a freed node takes its waiting functions with it.
+- Things loaded by path aren't exported by themselves: `tools/twin/pack_list.py` follows the scripts (run by build_windows.py).
+
+**Tools** (`tools/plan/`, all need a window: `python tools/quiet.py <godot> --path . -s tools/plan/check.gd -- <plan>` opens it on a desktop of its
+own, not in the way of whoever works at the computer; `--position` beside the screen doesn't work, Godot moves it back): `check.gd` works a plan out and prints everything ·
+`ui_shot.gd` photographs the program doing what `DO="run; at 18.4; evac; shot x"` says · `smooth.gd` time between pictures ·
+`ground.gd` the walkable map as a picture · `shot.gd` a plan on the town · `make_figures.gd` people → `assets/plan/figures.res`.
+
+## Real-size map (planner and real-size game)
+- 28 x 19 km, 205,000 buildings. `world.gd` loads 256 m tiles around the camera (or `focus`) in three levels of detail on worker threads:
+  `tile.gd` must not touch the scene tree or call `load()` there; collect every task (`jobs.gd`).
+- Data in `data/twin/` comes from `geo_raw/` (git-ignored, 1.6 GB, venv in `geo_raw/.venv`) through `tools/twin/*.py`, in this order: fetch_rasters,
+  clip_buildings, build_roads, build_buildings, build_ground, build_classes, build_trees, build_fields, build_roofs, build_walls, mark_fronts,
+  build_signs, build_towns, build_map, fix_names. `common.py` has the frame, `geo.gd` reads the result.
+- Streets by name, houses near a point: `streets.gd` (call `Streets.setup()` first). Facades are drawn by `facade.gdshader`; `facade.gd` does the
+  same sums for doors and rooms, so change both together.
+- No Google map imagery, ever. Copernicus, OpenStreetMap, Google Open Buildings, Microsoft, Meta/WRI and Sentinel-2 credits stay visible.
+
+# The small-world RPG (`scenes/arena.tscn`)
+
+**Two renderers**: Forward+ on desktop, Compatibility on web/phones (must stay exportable to Web). Open-world creature RPG on the terrain of
+Haldwani (22 zones, 14 towns) with ~270 simulated people; lock-on combat, desktop + touch controls. Everything from here on is about it.
 
 ## Layout
 - `scenes/arena.tscn` — **GENERATED** by `tools/gen_world.py`. Do not hand-edit; change the generator and re-run:
@@ -162,8 +221,11 @@ Separate, unrelated: Merkur-targeted slot prototype + RTP simulation (casino stu
 - Anything new that must persist: add it to `SaveGame.blank()`, `Game.collect()`, `Game.apply()` and `tests/test_save.gd`.
 
 ## Testing
-`python tools/run_tests.py` runs every `tests/test_*.gd` headless (PASS/FAIL lines; any engine `ERROR:` fails the run).
-Test files run in parallel, each with its own save file. `test_world.gd` walks through every door and up every staircase.
+`python tools/run_tests.py . [names …] [--no-window]` runs every `tests/test_*.gd` whose name contains one of the names (none = all; PASS/FAIL
+lines; any engine `ERROR:` fails the run). Files with `## windowed` in their head need the graphics card and run on a desktop of their own (`tools/quiet.py`), three at a time;
+`## parts: a b | c` starts one process per part. The rest runs headless, four at a time, each with its own save file.
+Planner (`. plan crowd examples report`): `test_plan` (rules, files), `test_crowd` (the crowd against measurements), `test_planner` (mouse and keys), `test_examples`, `test_report`.
+`test_world.gd` walks through every door and up every staircase.
 Tests use `tests/harness.gd` (`world()`, `ok()`, `eq()`) and a redirected save path. Run them before every commit.
 Single test: `godot --headless --path . -s res://tests/test_save.gd` (SceneTree script).
 Web check per milestone: `godot --headless --path . --export-release "Web" export/web/index.html`, then
