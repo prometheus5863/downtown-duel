@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+:root {
+	color-scheme: light;
+	--page: #ffffff; --soft: #f3f5f8; --line: #e2e5ea; --grid: #e6e9ee;
+	--ink: #191919; --dim: #5c5c5c; --faint: #767b84; --accent: #1b64be;
+	--s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+	--good: #0aac23; --warn: #fbb315; --bad: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--page: #191919; --soft: #242526; --line: #37393c; --grid: #303235;
+		--ink: #efefef; --dim: #b0b0b0; --faint: #9c9c9c; --accent: #6aabf1;
+		--s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+	}
+}
+@media print {
+	:root {
+		color-scheme: light;
+		--page: #ffffff; --soft: #f3f5f8; --line: #d5d9df; --grid: #e6e9ee;
+		--ink: #191919; --dim: #555555; --faint: #666666; --accent: #1b64be;
+		--s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+	}
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, "Noto Sans", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+main { max-width: 980px; margin: 0 auto; padding: 28px 24px 60px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 4px 0 6px; font-weight: 650; }
+h2 { font-size: 20px; line-height: 1.3; margin: 46px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-weight: 650; }
+h3 { font-size: 15px; margin: 26px 0 6px; font-weight: 650; }
+p { margin: 6px 0 10px; max-width: 74ch; }
+a { color: var(--accent); }
+small, .small { font-size: 13px; color: var(--dim); }
+.over { font-size: 13px; color: var(--dim); max-width: none; }
+.lead { font-size: 16px; }
+.print { float: right; font: inherit; font-size: 13px; color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 18px 0; }
+.tile { background: var(--soft); border-radius: 8px; padding: 11px 13px; }
+.tile .k { font-size: 13px; color: var(--dim); }
+.tile .v { font-size: 25px; line-height: 1.25; font-weight: 650; }
+.tile .u { font-size: 13px; color: var(--dim); line-height: 1.35; }
+.finds { list-style: none; margin: 10px 0; padding: 0; }
+.finds li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+.finds li:first-child { border-top: 0; }
+.finds b { font-weight: 650; }
+.finds span { color: var(--dim); }
+.finds svg { width: 20px; height: 20px; margin-top: 2px; }
+.say { font-size: 12px; color: var(--dim); font-weight: 400; }
+figure { margin: 14px 0 22px; break-inside: avoid; }
+figcaption { font-size: 13px; color: var(--dim); margin-top: 6px; }
+.map { position: relative; border-radius: 8px; overflow: hidden; line-height: 0; }
+.map img { width: 100%; height: auto; display: block; }
+.pin { position: absolute; transform: translate(-50%, -50%); width: 21px; height: 21px; border-radius: 50%; background: #dc3c3d; color: #fff; border: 2px solid #fff; font-size: 11px; line-height: 17px; text-align: center; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+.rule { position: absolute; right: 14px; bottom: 12px; font-size: 12px; line-height: 1; font-weight: 650; color: #191919; background: rgba(255,255,255,.88); border-radius: 4px; padding: 5px 7px 7px; }
+.rule i { display: block; height: 5px; border: 2px solid #191919; border-top: 0; margin-top: 4px; min-width: 20px; }
+.north { position: absolute; right: 14px; top: 12px; width: 30px; height: 30px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--dim); margin: 8px 0 0; line-height: 1.5; }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.key i.line { height: 0; border-top: 2px solid; border-radius: 0; width: 16px; vertical-align: 4px; }
+.key b.dot { display: inline-block; min-width: 19px; height: 19px; line-height: 19px; border-radius: 10px; color: #fff; font-size: 10px; text-align: center; margin-right: 6px; padding: 0 3px; }
+.scroll { overflow-x: auto; margin: 8px 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--dim); font-size: 13px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.n { white-space: nowrap; }
+tr { break-inside: avoid; }
+tr.head { break-after: avoid; }
+.keep, .sign { break-inside: avoid; }
+tr.low td { font-weight: 650; }
+td.fill { color: var(--faint); font-style: italic; }
+tr.head td { padding-top: 18px; font-weight: 650; border-bottom-color: var(--faint); }
+td.no { color: var(--faint); font-variant-numeric: tabular-nums; width: 44px; }
+.chart { position: relative; margin: 6px 0 2px; }
+.chart svg { display: block; width: 100%; overflow: visible; outline-offset: 4px; }
+.chart text { font-size: 12px; fill: var(--dim); font-variant-numeric: tabular-nums; }
+.chart text.on { paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; }
+.chart text.strong { fill: var(--ink); font-weight: 600; }
+.tip { position: absolute; pointer-events: none; background: var(--page); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; font-size: 13px; line-height: 1.45; box-shadow: 0 3px 14px rgba(0,0,0,.16); white-space: nowrap; display: none; z-index: 2; }
+.tip b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tip i { display: inline-block; width: 12px; border-top: 2px solid; vertical-align: 4px; margin-right: 6px; }
+.tip .when { color: var(--dim); }
+details { margin: 4px 0 18px; font-size: 13px; }
+summary { cursor: pointer; color: var(--accent); }
+.sign td { height: 40px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 6px 26px; }
+@media print {
+	main { padding: 0; max-width: none; }
+	body { font-size: 11pt; }
+	.print, details { display: none; }
+	h2, h3 { break-after: avoid; }
+	h2 { margin-top: 26px; }
+	.tiles { grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 12px 0; }
+	.tile { padding: 8px 10px; }
+	.finds li { padding: 6px 0; }
+	.scene { width: 62%; }
+	.new { break-before: page; }
+	@page { size: A4; margin: 16mm 14mm; }
+}
+</style>
+</head>
+<body>
+<main>
+{{body}}
+</main>
+<script>
+(() => {
+"use strict";
+// Draws the line charts from the numbers beside them, as wide as the page is. Every number can also be read in the table under a chart.
+const NS = "http://www.w3.org/2000/svg";
+const make = (tag, at = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text !== undefined) e.textContent = text; return e; };
+const two = v => String(v).padStart(2, "0");
+const clock = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return two(Math.floor(m / 60)) + ":" + two(m % 60); };
+const nice = v => { const e = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1e-6)))); for (const k of [1, 2, 2.5, 5, 10]) if (e * k >= v) return e * k; return e * 10; };
+
+function draw(box) {
+	const d = box.spec, wide = Math.max(box.clientWidth, 260), high = paper ? 196 : 236, left = 46, right = 16, top = 28, low = 26;
+	const say = v => v.toLocaleString("en-GB", { minimumFractionDigits: d.digits, maximumFractionDigits: d.digits });
+	const n = Math.max(...d.series.map(s => s.v.length)), t0 = d.from, t1 = d.from + (n - 1) * d.step;      // minutes
+	let most = d.least || 0; for (const s of d.series) for (const v of s.v) most = Math.max(most, v); for (const r of d.lines || []) most = Math.max(most, r[0]);
+	const tick = nice(most * 1.05 / 4), up = Math.ceil(most * 1.05 / tick) * tick || 1;
+	const X = t => left + (t - t0) / Math.max(t1 - t0, 1e-6) * (wide - left - right), Y = v => high - low - v / up * (high - low - top);
+	const old = box.querySelector("svg"); if (old) old.remove();
+	const svg = make("svg", { viewBox: `0 0 ${wide} ${high}`, height: high, role: "img", tabindex: "0", "aria-label": d.title });
+	for (let v = 0; v <= up + 1e-9; v += tick) {
+		svg.append(make("line", { x1: left, x2: wide - right, y1: Y(v), y2: Y(v), style: `stroke:var(${v ? "--grid" : "--faint"})`, "stroke-width": 1 }));
+		svg.append(make("text", { x: left - 8, y: Y(v) + 4, "text-anchor": "end" }, v.toLocaleString("en-GB", { maximumFractionDigits: 1 })));
+	}
+	let gap = 1; for (const g of [1, 2, 5, 10, 15, 30, 60, 120, 240]) { gap = g; if ((t1 - t0) / g * 56 <= wide - left - right) break; }
+	for (let t = Math.ceil((d.clock ? t0 : 0) / gap - 1e-6) * gap; t <= t1 + 1e-6; t += gap) {
+		const x = X(t); if (x < left - 1 || x > wide - right + 1) continue;
+		svg.append(make("line", { x1: x, x2: x, y1: high - low, y2: high - low + 4, style: "stroke:var(--faint)" }));
+		svg.append(make("text", { x, y: high - 7, "text-anchor": x > wide - right - 18 ? "end" : "middle" }, d.clock ? clock(t) : t + " min"));
+	}
+	const mark = (x, name) => {                          // a moment: the end of the event, the time a guide allows
+		svg.append(make("line", { x1: x, x2: x, y1: top - 6, y2: high - low, style: "stroke:var(--dim)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
+		walls.push([x - 1, top - 6, x + 1, high - low]);
+	};
+	// Words never stand on other words, and on lines only where there is no other room: [x, y, which end of the text is there], the best place first
+	const used = [], walls = [], names = [];
+	const put = (text, cls, places) => {
+		for (const soft of [curves.concat(walls), walls, []]) for (const [x, y, end] of places) {
+			const w = text.length * 6.5, a = end === "end" ? x - w : x, b = [a - 3, y - 11, a + w + 3, y + 3];
+			if (b[0] < left - 40 || b[2] > wide + 4 || b[1] < 0 || b[3] > high - low + 2) continue;
+			if (used.concat(soft).some(q => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1])) continue;
+			used.push(b); names.push(make("text", { x, y, "text-anchor": end, class: cls + " on" }, text)); return;
+		}
+	};
+	const curves = [];
+	for (const s of d.series) for (let i = 1; i < s.v.length; i++) { const a = Y(s.v[i - 1]), b = Y(s.v[i]); curves.push([X(t0 + (i - 1) * d.step), Math.min(a, b) - 1, X(t0 + i * d.step), Math.max(a, b) + 1]); }
+	const moments = (d.moments || []).filter(r => r[0] > t0 && r[0] < t1);
+	for (const r of moments) mark(X(r[0]), r[1]);
+	for (const r of moments) { const x = X(r[0]), a = [x + 6, top - 9, "start"], b = [x - 6, top - 9, "end"]; put(r[1], "", x > wide * 0.6 ? [b, a] : [a, b]); }
+	for (const r of d.lines || []) {
+		const y = Y(r[0]); svg.append(make("line", { x1: left, x2: wide - right, y1: y, y2: y, style: "stroke:var(--dim)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
+		walls.push([left, y - 1, wide - right, y + 1]);
+	}
+	for (const r of d.lines || []) {
+		const y = Y(r[0]), at = [wide - right, ...moments.map(m => X(m[0]) - 8)];
+		put(r[1], "", [...at.map(x => [x, y - 6, "end"]), [left + 6, y - 6, "start"], ...at.map(x => [x, y + 14, "end"]), [left + 6, y + 14, "start"]]);
+	}
+	d.series.forEach((s, k) => {
+		const c = `var(--s${s.c})`, pts = s.v.map((v, i) => `${X(t0 + i * d.step).toFixed(1)},${Y(v).toFixed(1)}`);
+		if (d.series.length === 1) svg.append(make("path", { d: `M${X(t0)},${Y(0)}L${pts.join("L")}L${X(t0 + (s.v.length - 1) * d.step)},${Y(0)}Z`, style: `fill:${c}`, "fill-opacity": 0.1 }));
+		svg.append(make("path", { d: "M" + pts.join("L"), fill: "none", style: `stroke:${c}`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+	});
+	if (d.series.length <= 2) for (const s of d.series) {      // the highest point of each line, where there are few of them
+		const i = s.v.indexOf(Math.max(...s.v)); if (s.v[i] <= 0) continue;
+		const x = X(t0 + i * d.step), y = Y(s.v[i]);
+		svg.append(make("circle", { cx: x, cy: y, r: 6, style: "fill:var(--page)" }), make("circle", { cx: x, cy: y, r: 4, style: `fill:var(--s${s.c})` }));
+		put(s.top || say(s.v[i]) + (d.clock ? " at " + clock(t0 + i * d.step) : ""), "strong", [[x + 8, y - 8, "start"], [x - 8, y - 8, "end"], [x + 10, y + 5, "start"], [x - 10, y + 5, "end"], [x + 8, y + 18, "start"], [x - 8, y + 18, "end"], [x + 8, y - 24, "start"], [x - 8, y - 24, "end"]]);
+	}
+	for (const e of names) svg.append(e);
+	const hair = make("line", { y1: top - 6, y2: high - low, style: "stroke:var(--faint);display:none", "stroke-width": 1 }); svg.append(hair);
+	const dots = d.series.map(s => { const c = make("circle", { r: 4, style: `fill:var(--s${s.c});stroke:var(--page);stroke-width:2;display:none` }); svg.append(c); return c; });
+	const tip = box.querySelector(".tip"); let at = -1;
+	const show = i => {
+		at = Math.max(0, Math.min(n - 1, i)); const t = t0 + at * d.step, x = X(t);
+		hair.setAttribute("x1", x); hair.setAttribute("x2", x); hair.style.display = "";
+		tip.textContent = ""; const h = document.createElement("div"); h.className = "when"; h.textContent = d.clock ? clock(t) : (t < 1 ? Math.round(t * 60) + " seconds" : Math.floor(t) + " min " + two(Math.round(t % 1 * 60))) + " after the alarm"; tip.append(h);
+		d.series.map((s, k) => [s, k]).sort((a, b) => (b[0].v[at] || 0) - (a[0].v[at] || 0)).forEach(([s, k]) => {
+			const v = s.v[at]; if (v === undefined) { dots[k].style.display = "none"; return; }
+			dots[k].style.display = ""; dots[k].setAttribute("cx", x); dots[k].setAttribute("cy", Y(v));
+			const row = document.createElement("div"), key = document.createElement("i"), b = document.createElement("b"); key.style.borderColor = `var(--s${s.c})`; b.textContent = say(v); row.append(key, b, " " + s.name); tip.append(row);
+		});
+		for (const r of d.lines || []) { const row = document.createElement("div"); row.className = "when"; row.textContent = r[1]; tip.append(row); }
+		tip.style.display = "block"; const w = tip.offsetWidth; tip.style.left = (x + 14 + w > wide ? x - 14 - w : x + 14) + "px"; tip.style.top = top + "px";
+	};
+	const hide = () => { hair.style.display = "none"; tip.style.display = "none"; dots.forEach(c => c.style.display = "none"); };
+	svg.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); show(Math.round((((e.clientX - r.left) * wide / r.width) - left) / (wide - left - right) * (n - 1))); });
+	svg.addEventListener("pointerleave", hide); svg.addEventListener("blur", hide); svg.addEventListener("focus", () => show(at < 0 ? 0 : at));
+	svg.addEventListener("keydown", e => { const by = { ArrowRight: 1, ArrowLeft: -1, PageDown: 10, PageUp: -10 }[e.key]; if (by) { show(at + by); e.preventDefault(); } });
+	box.prepend(svg);
+}
+let paper = false;
+const all = [...document.querySelectorAll(".chart")].filter(b => { try { b.spec = JSON.parse(b.querySelector("script").textContent); return b.spec.series.length > 0; } catch (e) { return false; } });
+const again = () => all.forEach(draw);
+again();
+let late = 0; addEventListener("resize", () => { clearTimeout(late); late = setTimeout(again, 80); });
+addEventListener("beforeprint", () => { paper = true; again(); }); addEventListener("afterprint", () => { paper = false; again(); });
+const b = document.querySelector(".print"); if (b) b.addEventListener("click", () => print());
+})();
+</script>
+</body>
+</html>
