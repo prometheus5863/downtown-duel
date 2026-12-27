@@ -8,6 +8,7 @@ const Loft := preload("res://scripts/twin/loft.gd")
 const Models := preload("res://scripts/twin/vehicle_models.gd")
 const Vehicle := preload("res://scripts/twin/vehicle.gd")
 const Plan := preload("res://scripts/plan/plan.gd")
+const Shade := preload("res://scripts/twin/shade.gd")
 const FEST := [Color(0.72, 0.10, 0.10), Color(0.90, 0.62, 0.10), Color(0.10, 0.38, 0.30), Color(0.55, 0.12, 0.40), Color(0.12, 0.28, 0.55), Color(0.86, 0.36, 0.10)]
 const GOODS := {"food": [Color(0.86, 0.55, 0.16), Color(0.92, 0.74, 0.30), Color(0.65, 0.22, 0.10)], "shop": [Color(0.80, 0.16, 0.40), Color(0.20, 0.45, 0.70), Color(0.95, 0.80, 0.20)]}
 const PIECE := 2.2                                     ## metres of one steel barrier
@@ -74,6 +75,7 @@ func _put(k: Kit, parent: Node3D, far := 900.0) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	if k.v.size() > 0:
 		m.mesh = k.mesh()
+		Shade.cast(m)
 	m.visibility_range_end = far
 	parent.add_child(m)
 	return m
@@ -98,7 +100,7 @@ func _sign(parent: Node3D, text: String, at: Vector3, yaw: float, size: float, c
 
 
 func _lamp(parent: Node3D, at: Vector3, reach: float, power: float) -> void:
-	if _lights.size() > 40:
+	if _lights.size() > 40 or Shade.on:
 		return
 	var l := OmniLight3D.new()
 	l.position = at

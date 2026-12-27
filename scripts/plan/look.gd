@@ -20,9 +20,18 @@ const TYPE_COLOR := {"area": Color("a8741a"), "fence": Color("8a6a00"), "gate": 
 	"route": Color("c0342f"), "stage": Color("8d2f3f"), "stall": Color("b35a12"), "tent": Color("8d4a86"), "service": Color("0b7a35"), "note": Color("444444")}
 static var _font: SystemFont
 static var _bold: SystemFont
+static var _web: Font
+static var _web_bold: FontVariation
 
 
 static func font(bold := false) -> Font:
+	if _web == null and OS.has_feature("web"):               # a browser has no fonts for us: the one that is built into Godot, and a bolder one made of it
+		_web = ThemeDB.fallback_font
+		_web_bold = FontVariation.new()
+		_web_bold.base_font = _web
+		_web_bold.variation_embolden = 0.55
+	if _web != null:
+		return _web_bold if bold else _web
 	if _font == null:
 		_font = SystemFont.new()
 		_font.font_names = PackedStringArray(["Segoe UI", "Noto Sans", "Arial", "sans-serif"])

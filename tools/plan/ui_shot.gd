@@ -90,6 +90,8 @@ func _do(l: String) -> void:
 			app.view.pitch = deg_to_rad(float(a[2]))
 			app.view.go(app.view.focus, -1.0, true)
 		"walk": app.walk()
+		"stand": app.view._eye = Vector2(float(a[1]), float(a[2]))       # on foot: where, and looking where to
+		"look": app.view._look = Vector2(deg_to_rad(float(a[1])), deg_to_rad(float(a[2])))
 		"hush": app.ui._toast_t = 0.01                 # no message in the picture
 		"plans": app.ui.plans()
 		"help": app.ui.help()
@@ -108,6 +110,12 @@ func _do(l: String) -> void:
 					print(JSON.stringify(f).left(3000))
 					for c: Dictionary in app.Results.findings(r, f, app.world):
 						print("  ", c.state, " | ", c.title, " | ", c.text)
+		"hide":                                            # ui names sketch props crowd verge light: what is to blame?
+			for k in a.slice(1):
+				if k == "light":
+					app.light.sun.shadow_enabled = false
+				else:
+					(app.world.verge if k == "verge" else app.get(k)).visible = false
 		"wait":
 			for i in int(a[1]):
 				await process_frame

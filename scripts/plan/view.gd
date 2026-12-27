@@ -3,6 +3,7 @@ extends Node3D
 
 const Geo := preload("res://scripts/twin/geo.gd")
 const Streets := preload("res://scripts/twin/streets.gd")
+const Shade := preload("res://scripts/twin/shade.gd")
 const NEAR := 12.0
 const FAR := 3600.0
 
@@ -24,15 +25,21 @@ var _drag := 0
 var _eye := Vector2.ZERO
 var _look := Vector2.ZERO                      ## yaw, pitch while walking
 var _last := Transform3D()
+var limits := Rect2()                          ## the browser version: nobody gets further than the map reaches (nothing in it = no limits)
 var world: Node                                ## the town: on foot its houses stop you and hide what is behind them
 var _houses: Array = []                        ## around the one who walks
 var _houses_at := Vector2(1e9, 0)
+var fingers := {}                              ## on a touch screen: number -> where it is. One finger is the left mouse button for everybody else
+var stick := Vector2.ZERO                      ## on foot: where the thumb on the pad of a phone wants to go (show_ui.gd)
+var _two := ""                                 ## what two fingers are doing: "" not clear yet, tilt, free
+var _start: Array = []                         ## where they began
 
 
 func _ready() -> void:
 	cam.fov = 45.0
 	cam.near = 0.3
 	cam.far = 60000.0
+	cam.cull_mask &= ~Shade.LAYER
 	add_child(cam)
 	cam.make_current()
 
@@ -44,11 +51,7 @@ func go(p: Vector2, d := -1.0, at_once := false) -> void:
 	if walking:
 		walking = false
 	if at_once:
-		_f = focus
-		_d = dist
-		_y = yaw
-		_p = pitch
-		_place()
+		_now()
 
 
 ## show all of a piece of ground
@@ -83,6 +86,13 @@ func walk(on: bool) -> void:
 		_d = 60.0
 		yaw = _look.x
 		_y = yaw
+
+
+## down in the street at a chosen spot
+func stand(p: Vector2, turned: float) -> void:
+	walking = true
+	_eye = p
+	_look = Vector2(turned, -0.04)
 
 
 ## the houses near a spot; asked again only after some steps
@@ -133,15 +143,24 @@ func _ahead(yaw_: float) -> float:
 	return out
 
 
-## the nearest spot in the open
+## the nearest spot in the open: rather some steps away in a street than in a gap between walls
 func _outside(p: Vector2) -> Vector2:
 	_eye = p
+	var first := Vector2.INF
 	for r in 60:
 		for k in (1 if r == 0 else 16):
 			var q := p + Vector2.from_angle(k * TAU / 16.0) * r * 0.8
-			if not _shut(q) and not _shut(q + (q - p).normalized() * 0.6):
-				return q
-	return p
+			if _shut(q) or _shut(q + (q - p).normalized() * 0.6):
+				continue
+			if first == Vector2.INF:
+				first = q
+			elif r % 4 > 0 or k % 2 > 0:                      # not everywhere, it takes time
+				continue
+			for d in 8:
+				var way := Vector2.from_angle(d * TAU / 8.0) * 15.0
+				if open(q, q + way) > 14.9:
+					return q
+	return first if first != Vector2.INF else p
 
 
 ## turns the head while walking
@@ -151,6 +170,9 @@ func look(rel: Vector2) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch or e is InputEventScreenDrag:
+		_touch(e)
+		return
 	if hands_off:
 		return
 	if e is InputEventMouseButton:
@@ -173,6 +195,61 @@ func _unhandled_input(e: InputEvent) -> void:
 			_p = pitch
 		else:
 			pan(e.relative)
+
+
+## Two fingers: apart and together zooms, round turns, both up or down tilts, both in one direction moves the map.
+func _touch(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		if e.pressed and not hands_off:
+			fingers[e.index] = e.position
+		else:
+			fingers.erase(e.index)
+		_two = ""
+		_start = fingers.values()
+		return
+	if not fingers.has(e.index):
+		return
+	var was: Vector2 = fingers[e.index]
+	fingers[e.index] = e.position
+	if fingers.size() != 2 or walking:
+		return
+	var k: Array = fingers.keys()
+	var other: Vector2 = fingers[k[1] if k[0] == e.index else k[0]]
+	if _two == "":
+		var a: Vector2 = fingers[k[0]] - _start[0]
+		var b: Vector2 = fingers[k[1]] - _start[1]
+		if maxf(a.length(), b.length()) < 12.0:
+			return
+		var same := a.y * b.y > 0.0 and absf(a.y) > absf(a.x) * 1.4 and absf(b.y) > absf(b.x) * 1.4 and absf(a.y - b.y) < maxf(absf(a.y), absf(b.y)) * 0.7
+		_two = "tilt" if same else "free"
+	if _two == "tilt":
+		pitch = clampf(pitch + (e.position.y - was.y) * 0.004, 0.06, PI * 0.5)
+	else:
+		var d0 := was - other
+		var d1: Vector2 = e.position - other
+		var g = ground_at((was + other) * 0.5)                  # what lies between the fingers stays between them
+		if g != null and focus.distance_to(g) > dist * 5.0:
+			g = null
+		dist = clampf(dist * clampf(d0.length() / maxf(d1.length(), 1.0), 0.5, 2.0), NEAR, FAR)
+		yaw += d0.angle_to(d1)
+		if g == null:
+			pan((e.position - was) * 0.5)
+		else:
+			for i in 2:
+				_now()
+				var there = ground_at((e.position + other) * 0.5)
+				if there == null or there.distance_to(g) > dist:
+					break
+				focus += Vector2(g) - Vector2(there)
+	_now()
+
+
+func _now() -> void:
+	_f = focus
+	_d = dist
+	_y = yaw
+	_p = pitch
+	_place()
 
 
 func zoom(k: float, at: Vector2) -> void:
@@ -200,10 +277,13 @@ func _process(dt: float) -> void:
 		var turn := float(Input.is_physical_key_pressed(KEY_E)) - float(Input.is_physical_key_pressed(KEY_Q))
 		if walking:
 			_look.x -= turn * dt * 1.8
-			step(v.limit_length(1.0).rotated(-_look.x) * dt * (12.0 if Input.is_key_pressed(KEY_SHIFT) else 2.6))
+			step((v + stick).limit_length(1.0).rotated(-_look.x) * dt * (12.0 if Input.is_key_pressed(KEY_SHIFT) else (2.6 if stick.length() < 0.8 else 4.5)))
 		else:
 			focus += v.rotated(-yaw) * dt * dist * 0.75
 			yaw -= turn * dt * 1.4
+	if limits.has_area():
+		focus = focus.clamp(limits.position, limits.end)
+		_eye = _eye.clamp(limits.position, limits.end)
 	var k := 1.0 - exp(-dt * 11.0)
 	_f = _f.lerp(focus, k)
 	_d = lerpf(_d, dist, k)

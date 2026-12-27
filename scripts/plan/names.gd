@@ -2,6 +2,7 @@ extends Control
 ## Names of streets and places on the map, so that you always know where you are. Names: OpenStreetMap contributors.
 
 const Look := preload("res://scripts/plan/look.gd")
+const Ink := preload("res://scripts/plan/ink.gd")
 const Streets := preload("res://scripts/twin/streets.gd")
 ## what matters most is named first; from far away only the first ones
 const RANK := {"city": 10.0, "town": 9.5, "suburb": 8.0, "village": 7.5, "neighbourhood": 6.0, "hamlet": 4.5, "station": 8.5, "bus_station": 8.4, "stadium": 7.2, "hospital": 7.0, "fire_station": 6.6, "police": 6.5, "park": 6.0, "pitch": 5.6,
@@ -23,6 +24,7 @@ var _at := Vector2(1e9, 0)
 var _d := 0.0
 var _font: Font
 var _bold: Font
+var _ink := Ink.new()
 
 
 func _ready() -> void:
@@ -107,13 +109,17 @@ func _draw() -> void:
 			continue
 		there.append(r)
 		many += 1
-		draw_circle(o, 3.2 * big, Color.WHITE, true, -1.0, true)
-		draw_circle(o, 2.1 * big, Color("2d4a63"), true, -1.0, true)
-		var b := r.position + Vector2(0, f.get_ascent(fs))
-		draw_string_outline(f, b, a[2], 0, -1, fs, roundi(5 * big), Color(1, 1, 1, 0.88))
-		draw_string(f, b, a[2], 0, -1, fs, Color("1f3a52"))
-	if view.dist > 1300.0:
-		return
+		_ink.disc(o, 3.2 * big, Color.WHITE)
+		_ink.disc(o, 2.1 * big, Color("2d4a63"))
+		var b := (r.position + Vector2(0, f.get_ascent(fs))).round()
+		_ink.say(f, b, a[2], fs, Color(1, 1, 1, 0.88), roundi(5 * big))
+		_ink.say(f, b, a[2], fs, Color("1f3a52"))
+	if view.dist <= 1300.0:
+		_streets(full, there)
+	_ink.to(self)
+
+
+func _streets(full: Rect2, there: Array[Rect2]) -> void:
 	var said := {}
 	var c := Vector2i((view.focus / 256.0).floor())
 	for z in range(-3, 4):
@@ -139,10 +145,8 @@ func _draw() -> void:
 					continue
 				there.append(r)
 				said[w[0]] = o
-				draw_set_transform(o, an)
-				draw_string_outline(_font, Vector2(-s.x * 0.5, 4 * big), w[0], 0, -1, fs, roundi(5 * big), Color(1, 1, 1, 0.80))
-				draw_string(_font, Vector2(-s.x * 0.5, 4 * big), w[0], 0, -1, fs, Color("3b3f45"))
-				draw_set_transform(Vector2.ZERO)
+				_ink.say(_font, o, w[0], fs, Color(1, 1, 1, 0.80), roundi(5 * big), an, s.x)
+				_ink.say(_font, o, w[0], fs, Color("3b3f45"), 0, an, s.x)
 
 
 static func _hits(r: Rect2, l: Array[Rect2]) -> bool:

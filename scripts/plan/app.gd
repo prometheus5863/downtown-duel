@@ -27,16 +27,17 @@ const TIERS := [{"reach": [230.0, 800.0, 2600.0], "verge": 40.0, "shadow": 220.0
 	{"reach": [330.0, 1150.0, 4600.0], "verge": 80.0, "shadow": 700.0, "scale": 1.0, "far": Vector3(14, 42, 170)}]
 static var base := ""                          ## where plans and reports go, "" = Documents (tests set their own)
 static var tool := false                       ## tests and photo tools: no last plan, no questions, no window settings
+var locked := false                            ## the browser version (show.gd): one can look at everything, but change nothing
 
 @onready var world: Node3D = $World
 @onready var light: Node3D = $Env
 var view := View.new()
 var land: Node
-var crowd := Crowd.new()
+var crowd: Node3D = _new_crowd()
 var props := Props.new()
 var sketch := Sketch.new()
 var names := Names.new()
-var ui := Ui.new()
+var ui: CanvasLayer = _new_ui()
 var engine: RefCounted
 var plan := {}
 var path := ""                                 ## the file of the plan, "" = not saved yet
@@ -85,7 +86,7 @@ func _ready() -> void:
 	view.name = "View"
 	view.world = world
 	add_child(view)
-	land = Land.new(2048)
+	land = _new_land(2048)
 	add_child(land)
 	add_child(crowd)
 	add_child(props)
@@ -98,34 +99,52 @@ func _ready() -> void:
 		l.add_child(q[0])
 	ui.app = self
 	add_child(ui)
+	if not tool:
+		_begin()
+	light.hour = DAY
+	_last = Time.get_ticks_usec()
+	ready_ = true
+
+
+## what the browser version (show.gd) has a simpler one of
+func _new_land(cells: int) -> Node:
+	return Land.new(cells)
+
+
+func _new_crowd() -> Node3D:
+	return Crowd.new()
+
+
+func _new_ui() -> CanvasLayer:
+	return Ui.new()
+
+
+## the window, and the plan of last time
+func _begin() -> void:
 	var check := ""                                          # the finished program tries itself: tools/build_windows.py planner
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("check="):
 			check = a.substr(6)
-	if not tool:
-		var w := get_window()
-		w.title = Ui.NAME
-		w.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-		w.min_size = Vector2i(900, 560)
-		if w.mode == Window.MODE_WINDOWED and not OS.has_feature("editor"):
-			w.mode = Window.MODE_MAXIMIZED
-		w.size_changed.connect(_letters)
-		_letters()
-		get_tree().auto_accept_quit = false
-		tool = check != ""
-		var last := Plan.read(LAST) if not tool else {}
-		if tool:
-			base = check
-			_check.call_deferred()
-		elif last.is_empty():
-			open(Plan.read(FIRST))
-			ui.plans()
-		else:
-			open(last, String(last.get("_file", "")))
-			plan.erase("_file")
-	light.hour = DAY
-	_last = Time.get_ticks_usec()
-	ready_ = true
+	var w := get_window()
+	w.title = Ui.NAME
+	w.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	w.min_size = Vector2i(900, 560)
+	if w.mode == Window.MODE_WINDOWED and not OS.has_feature("editor"):
+		w.mode = Window.MODE_MAXIMIZED
+	w.size_changed.connect(_letters)
+	_letters()
+	get_tree().auto_accept_quit = false
+	tool = check != ""
+	var last := Plan.read(LAST) if not tool else {}
+	if tool:
+		base = check
+		_check.call_deferred()
+	elif last.is_empty():
+		open(Plan.read(FIRST))
+		ui.plans()
+	else:
+		open(last, String(last.get("_file", "")))
+		plan.erase("_file")
 
 
 ## A short evening from the first arrival to the report, without touching anybody's plans; writes check.json into the folder it was given.
@@ -348,7 +367,7 @@ func repaint() -> void:
 		if land.n != int(plan.size) * 2:
 			_forget()
 			land.queue_free()
-			land = Land.new(int(plan.size) * 2)
+			land = _new_land(int(plan.size) * 2)
 			add_child(land)
 		if land.codes == null or land.at != ((c - Vector2.ONE * land.n * 0.25) / 8.0).round() * 8.0:
 			if run != null:
@@ -510,12 +529,12 @@ func _show(r: RefCounted) -> void:
 	shown = r
 	if r == null:
 		crowd.attach(PackedByteArray(), land.at, land.n / 2)
-		crowd.total.texture_rd_rid = RID()
+		crowd.remember(RID())
 		return
 	crowd.limit = float(r.plan.limit)
 	if crowd.count != r.count or crowd.corner != r.corner:
 		crowd.attach(r.who, r.corner, r.engine.m)
-	crowd.total.texture_rd_rid = r.memory()
+	crowd.remember(r.memory())
 	crowd.cut()
 	sketch.refresh()
 
@@ -524,7 +543,7 @@ func _show(r: RefCounted) -> void:
 func _forget() -> void:
 	playing = false
 	if crowd.count > 0 or shown != null:
-		crowd.total.texture_rd_rid = RID()
+		crowd.remember(RID())
 		_show(null)
 	for r in [drill, run]:
 		if r != null:
@@ -548,7 +567,7 @@ func evacuate() -> void:
 		return
 	if drill != null:
 		before_drill = facts_of(drill)
-		crowd.total.texture_rd_rid = RID()
+		crowd.remember(RID())
 		drill.free_all()
 	drill = run.evacuation(k)
 	_show(drill)
@@ -755,6 +774,18 @@ func report() -> void:
 		OS.shell_open(page)
 
 
+## the point we look at belongs in the middle of the free part of the window
+func _centre() -> void:
+	var f: Rect2 = ui.room()
+	var s: Vector2 = ui.root.size
+	var k: float = view.scale_here()
+	var off := Vector2.ZERO if view.walking or photo else Vector2(-(f.get_center().x - s.x * 0.5) / k, (f.get_center().y - s.y * 0.5) / k)
+	if absf(off.x - view.cam.h_offset) + absf(off.y - view.cam.v_offset) > 0.001:
+		view.cam.h_offset = off.x
+		view.cam.v_offset = off.y
+		view.moved.emit()
+
+
 func _process(dt: float) -> void:
 	var now := Time.get_ticks_usec()
 	var frame := (now - _last) / 1000.0
@@ -763,23 +794,19 @@ func _process(dt: float) -> void:
 		return
 	_watch(frame)
 	world.focus = view.middle()
+	if world.shade != null:
+		world.shade.wide = clampf(view._d * 2.2, 260.0, 2400.0) if not view.walking else 260.0
+		world.shade.look(light.to_light, view.middle(), dt)
 	props.night = world.night
 	if crowd.tint > 0.0 and crowd.walking != view.walking:
 		_tint()
 		crowd.refresh()
-	var f := ui.room()                                       # the point we look at belongs in the middle of the free part of the window
-	var s := ui.root.size
-	var k: float = view.scale_here()
-	var off := Vector2.ZERO if view.walking or photo else Vector2(-(f.get_center().x - s.x * 0.5) / k, (f.get_center().y - s.y * 0.5) / k)
-	if absf(off.x - view.cam.h_offset) + absf(off.y - view.cam.v_offset) > 0.001:
-		view.cam.h_offset = off.x
-		view.cam.v_offset = off.y
-		view.moved.emit()
+	_centre()
 	for r in [run, drill]:
 		if r != null and not r.done:
 			r.work(frame, (29.0 if playing else 36.0) * hurry)
 			if r.done:
-				crowd.total.texture_rd_rid = r.memory()
+				crowd.remember(r.memory())
 				crowd.refresh()
 				ui.inspect.renew()
 				ui.say("Finished. The results are on the right." if r == run else "The evacuation test is finished.")

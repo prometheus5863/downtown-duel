@@ -233,6 +233,11 @@ func refresh() -> void:
 	_show()
 
 
+## the memory of a run as a texture (heat 2 to 4), RID() = none
+func remember(memory: RID) -> void:
+	total.texture_rd_rid = memory
+
+
 ## another film with the same people (the evacuation test)
 func cut() -> void:
 	_at = [-1, -1]

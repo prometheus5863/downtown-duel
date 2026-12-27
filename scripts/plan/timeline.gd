@@ -21,6 +21,7 @@ var _over := -1.0
 var _drag := false
 var _plan := {}                                ## the expected numbers of the plan
 var _seen := []                                ## what is drawn: redraw only when it changes
+var _parts := {}                               ## left, right, the buttons, the small words: see arrange()
 var _next := 0                                 ## while a run is being worked out the curves grow four times a second, not more often
 
 
@@ -32,8 +33,9 @@ func _ready() -> void:
 	play.custom_minimum_size.x = 64
 	speed = Look.pick(SPEEDS.map(func(s): return [str(s), "%d×" % s]), "30", func(s: String) -> void: app.rate = float(s))
 	speed.tooltip_text = "How fast the time runs"
-	var left := Look.col([clock, state, Look.row([play, speed])], 2)
-	left.custom_minimum_size.x = 164
+	_parts.play = Look.row([play, speed])
+	_parts.left = Look.col([clock, state, _parts.play], 2)
+	_parts.left.custom_minimum_size.x = 164
 	chart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chart.custom_minimum_size.y = 108
 	chart.draw.connect(_draw_chart)
@@ -47,15 +49,60 @@ func _ready() -> void:
 	chart.add_child(hand)
 	drill = Look.button("Evacuation test", func() -> void: app.evacuate(), "plain", "What if everybody had to get out at the time that is shown?")
 	back = Look.button("Back to the event", func() -> void: app.show_run(false), "plain")
-	var right := Look.col([drill, back, Look.label("Alarm at the time shown: everybody leaves by the nearest open way out.", 11, Look.DIM, false, true)], 5)
-	right.custom_minimum_size.x = 168
-	add_child(Look.row([left, chart, right], 12))
+	_parts.note = Look.label("Alarm at the time shown: everybody leaves by the nearest open way out.", 11, Look.DIM, false, true)
+	_parts.right = Look.col([drill, back, _parts.note], 5)
+	_parts.right.custom_minimum_size.x = 168
+	_parts.row = Look.row([_parts.left, chart, _parts.right], 12)
+	add_child(_parts.row)
+
+
+## small = on a phone: everything lower; high = and the buttons above the chart instead of beside it
+func arrange(small: bool, high: bool) -> void:
+	for c: Control in [_parts.left, _parts.right, chart, _parts.get("top"), _parts.row, clock, state, _parts.play, drill, back, _parts.note]:
+		if c != null and c.get_parent() != null:
+			c.get_parent().remove_child(c)
+	for k in ["row", "top"]:
+		if _parts.get(k) != null:
+			_parts[k].queue_free()
+			_parts[k] = null
+	clock.add_theme_font_size_override("font_size", 26 if not small else 19)
+	state.visible = not small
+	_parts.note.visible = not small
+	chart.custom_minimum_size.y = 108 if not small else 58
+	_parts.left.custom_minimum_size.x = 164 if not small else 0
+	_parts.right.custom_minimum_size.x = 168 if not small else 0
+	add_theme_stylebox_override("panel", Look.box(Look.PANEL, 8, 10 if not small else 6, 1, Look.LINE, 6))
+	for c: Control in ([clock, state, _parts.play] if not high else [state]):
+		_parts.left.add_child(c)
+	for c: Control in ([drill, back, _parts.note] if not high else [_parts.note]):
+		_parts.right.add_child(c)
+	if high:
+		_parts.top = Look.row([_parts.play, clock, Look.space(), drill, back], 8)
+		_parts.row = Look.col([_parts.top, chart], 2)
+		chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	else:
+		_parts.row = Look.row([_parts.left, chart, _parts.right], 12 if not small else 8)
+	add_child(_parts.row)
+	chart.queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:                      # in the small layout two boxes stand empty beside the tree
+		for k in ["left", "right"]:
+			if is_instance_valid(_parts.get(k)) and _parts[k].get_parent() == null:
+				_parts[k].free()
 
 
 func set_speed(s: float) -> void:
 	for k in speed.item_count:
 		if float(speed.get_item_metadata(k)) == s:
 			speed.select(k)
+
+
+## the browser version knows one alarm only, at the hour it was worked out for
+func fixed(at: String) -> void:
+	drill.tooltip_text = "What if everybody had to get out at %s?" % at
+	_parts.note.text = "Alarm at %s: everybody leaves by the nearest open way out." % at
 
 
 ## the plan was changed
@@ -73,6 +120,8 @@ func _process(_dt: float) -> void:
 	back.visible = run != null and run.alarm_at >= 0.0
 	drill.disabled = run == null or not run.done or run.marks.is_empty() or app.running()
 	state.text = "not worked out yet" if run == null else ("%s since the alarm" % Look.span(app.time - run.alarm_at) if run.alarm_at >= 0.0 else ("working … up to %s" % Look.clock(float(run.plan.start) + run.time() / 3600.0) if not run.done else ("before your last change" if app.stale else "finished")))
+	if app.locked and run != null and run.alarm_at < 0.0:
+		state.text = "%s on the ground" % Look.num(run.inside[clampi(int((app.time - run.t0) / 10.0) - 1, 0, run.inside.size() - 1)])
 	var now := [run, run.log.size() if run != null else 0, run != null and run.done, app.stale]
 	if now != _seen and (run == null or run.done or _seen.is_empty() or _seen[0] != run or Time.get_ticks_msec() > _next):
 		_seen = now
@@ -208,6 +257,8 @@ func _draw_chart() -> void:
 			legend.append([Look.BAD, "too tight somewhere"])
 	var x := b.position.x
 	for l: Array in legend:
+		if x + 13 + f.get_string_size(l[1], 0, -1, 11).x > c.size.x and x > b.position.x:
+			break                                             # a phone has no room for the last one
 		c.draw_rect(Rect2(x, 3, 9, 9), l[0])
 		c.draw_string(f, Vector2(x + 13, 12), l[1], 0, -1, 11, Look.DIM)
 		x += 13 + f.get_string_size(l[1], 0, -1, 11).x + 16

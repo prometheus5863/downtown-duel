@@ -4,6 +4,7 @@ extends Control
 
 const Plan := preload("res://scripts/plan/plan.gd")
 const Look := preload("res://scripts/plan/look.gd")
+const Ink := preload("res://scripts/plan/ink.gd")
 const NEAR := 9.0                              ## pixels: this close counts as on it
 const POLY := ["area", "place"]
 const LINE := ["fence", "street", "route", "measure"]
@@ -57,6 +58,10 @@ var _hover := 0
 var _tags: Array = []                          ## [Rect2, id] of the names drawn last, to click on them
 var _marks: Array[Rect2] = []                  ## where signs stand: names go elsewhere if they can
 var _redraw := true
+var _old := 0.0                                ## seconds since the picture was drawn
+var _beat := false                             ## something on it is moving by itself
+var _ink := Ink.new()
+var _letters: Array = []                       ## of the signs: [at, letters, size of the letters]
 
 
 func _ready() -> void:
@@ -70,9 +75,11 @@ func refresh() -> void:
 	_redraw = true
 
 
-func _process(_dt: float) -> void:
-	if _redraw or (app.shown != null and app.playing):
+func _process(dt: float) -> void:
+	_old += dt
+	if _redraw or (app.shown != null and app.playing and (_beat or _old > 0.2)):      # the numbers under the names go on
 		_redraw = false
+		_old = 0.0
 		queue_redraw()
 
 
@@ -130,6 +137,11 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _key(e: InputEventKey) -> bool:
+	if app.locked:
+		if e.keycode == KEY_ESCAPE and sel > 0:
+			select(0)
+			return true
+		return false
 	match e.keycode:
 		KEY_ESCAPE:
 			if pts.size() > 0 or not _grab.is_empty():
@@ -229,6 +241,9 @@ func _press(e: InputEventMouseButton) -> void:
 	if tool == "select" and view.walking:                    # down there a small movement of the hand would move things far away
 		_pan = true
 		return
+	if app.locked and tool == "select":                      # the browser version: nothing moves, what is clicked is picked in _release()
+		_pan = true
+		return
 	if tool == "select":
 		var h := _handle(e.position)
 		if not h.is_empty():
@@ -255,6 +270,9 @@ func _press(e: InputEventMouseButton) -> void:
 
 
 func _move(e: InputEventMouseMotion) -> void:
+	if view.fingers.size() > 1:                              # two fingers: view.gd
+		_from = Vector2(-1e6, 0)
+		return
 	if _down and _pan:
 		if view.walking:
 			view.look(e.relative)
@@ -291,7 +309,7 @@ func _release(e: InputEventMouseButton) -> void:
 		if _grab.get("moving", false):
 			app.commit("Moved")
 		elif _pan and far < 4.0:
-			select(hit(e.position) if view.walking else 0)
+			select(hit(e.position) if view.walking or app.locked else 0)
 		_grab = {}
 		_pan = false
 		return
@@ -448,6 +466,8 @@ func _belonging(i: Dictionary) -> Array:
 
 ## handles of the selected thing: [{what, k, at (ground)}]
 func _handles() -> Array:
+	if app.locked:
+		return []
 	var i := _find()
 	if i.is_empty():
 		return []
@@ -602,6 +622,7 @@ func _px(w: Vector2, p: Vector2) -> float:
 func _draw() -> void:
 	_tags.clear()
 	_marks.clear()
+	_beat = false
 	if quiet:
 		app.names.taken = []
 		return
@@ -628,18 +649,18 @@ func _draw() -> void:
 			var o: Vector2 = view.to_screen(h.at)
 			match h.what:
 				"point":
-					draw_rect(Rect2(o - Vector2(5, 5), Vector2(10, 10)), Look.ACCENT)
-					draw_rect(Rect2(o - Vector2(3.5, 3.5), Vector2(7, 7)), Color.WHITE)
+					_ink.rect(Rect2(o - Vector2(5, 5), Vector2(10, 10)), Look.ACCENT)
+					_ink.rect(Rect2(o - Vector2(3.5, 3.5), Vector2(7, 7)), Color.WHITE)
 				"middle":
-					draw_circle(o, 4.0, Color.WHITE, true, -1.0, true)
-					draw_arc(o, 4.0, 0, TAU, 16, Look.ACCENT, 1.4, true)
+					_ink.disc(o, 4.0, Color.WHITE)
+					_ink.ring(o, 4.0, Look.ACCENT, 1.4)
 				"size":
-					draw_rect(Rect2(o - Vector2(5, 5), Vector2(10, 10)), Look.ACCENT)
+					_ink.rect(Rect2(o - Vector2(5, 5), Vector2(10, 10)), Look.ACCENT)
 				"turn":
-					var c: Vector2 = view.to_screen(Plan.v(_find().p[0]))
-					draw_line(c, o, Look.ACCENT, 1.5, true)
-					draw_circle(o, 6.0, Color.WHITE, true, -1.0, true)
-					draw_arc(o, 6.0, 0, TAU, 20, Look.ACCENT, 2.0, true)
+					_ink.line([view.to_screen(Plan.v(_find().p[0])), o], Look.ACCENT, 1.5)
+					_ink.disc(o, 6.0, Color.WHITE)
+					_ink.ring(o, 6.0, Look.ACCENT, 2.0)
+	_ink.to(self)
 	_drawing()
 	_measure()
 
@@ -758,8 +779,8 @@ func _item(i: Dictionary, on: bool, warm: bool) -> void:
 			if view.seen(l[0]):
 				var o: Vector2 = view.to_screen(l[0])
 				_marks.append(Rect2(o - Vector2.ONE * 9.0 * big, Vector2.ONE * 18.0 * big))
-				draw_circle(o, (8.0 if not on else 10.0) * big, Color.WHITE, true, -1.0, true)
-				draw_circle(o, (6.0 if not on else 8.0) * big, c, true, -1.0, true)
+				_ink.disc(o, (8.0 if not on else 10.0) * big, Color.WHITE)
+				_ink.disc(o, (6.0 if not on else 8.0) * big, c)
 			_tag(5.5, l[0], Plan.title_of(i), c, int(i.id), "%d %% of the people" % roundi(100.0 * float(i.share) / maxf(_shares(), 0.001)) if not bare else "")
 		"stage", "tent", "service":
 			var w := Plan.foot(i).x
@@ -771,12 +792,10 @@ func _item(i: Dictionary, on: bool, warm: bool) -> void:
 				if view.seen(l[0]) and (view.dist > 60.0 or w == 0.0):
 					var o: Vector2 = view.to_screen(l[0], 2.0)
 					_marks.append(Rect2(o - Vector2.ONE * 9.0 * big, Vector2.ONE * 18.0 * big))
-					draw_circle(o, 9.5 * big, Color.WHITE, true, -1.0, true)
-					draw_circle(o, 8.0 * big, Color(Plan.SERVICES[i.kind].c).darkened(0.12), true, -1.0, true)
+					_ink.disc(o, 9.5 * big, Color.WHITE)
+					_ink.disc(o, 8.0 * big, Color(Plan.SERVICES[i.kind].c).darkened(0.12))
 					var t: String = Plan.SERVICES[i.kind].mark
-					var fs := roundi((9 if t.length() > 1 else 11) * big)
-					var s := _font.get_string_size(t, 0, -1, fs)
-					draw_string(_font, o + Vector2(-s.x * 0.5, s.y * 0.30), t, 0, -1, fs, Color.WHITE)
+					_letters.append([o, t, roundi((9 if t.length() > 1 else 11) * big)])
 				if on or warm or view.dist < 120.0:
 					_tag(1.5, l[0], Plan.title_of(i), c, int(i.id), "", 12.0)
 			else:
@@ -842,24 +861,9 @@ func _stroke(p: PackedVector2Array, c: Color, w: float, dash: float) -> void:
 	if p.size() < 2:
 		return
 	if dash <= 0.0:
-		draw_polyline(p, c, w, true)
-		return
-	var on := true                                           # one rhythm along the whole line
-	var left := dash
-	for k in p.size() - 1:
-		var d := p[k].distance_to(p[k + 1])
-		if d > 6000.0:
-			continue
-		var at := 0.0
-		while at < d:
-			var go := minf(left, d - at)
-			if on:
-				draw_line(p[k].lerp(p[k + 1], at / d), p[k].lerp(p[k + 1], (at + go) / d), c, w, true)
-			at += go
-			left -= go
-			if left <= 0.01:
-				on = not on
-				left = dash if on else dash * 0.7
+		_ink.line(p, c, w)
+	else:
+		_ink.dashes(p, c, w, dash)
 
 
 func _fill(l: PackedVector2Array, c: Color) -> void:
@@ -868,8 +872,8 @@ func _fill(l: PackedVector2Array, c: Color) -> void:
 		if not view.seen(q):
 			return
 		p.append(view.to_screen(q))
-	if c.a > 0.0 and absf(Plan.size_of(p)) > 4.0 and not Geometry2D.triangulate_polygon(p).is_empty():
-		draw_colored_polygon(p, c)
+	if c.a > 0.0 and absf(Plan.size_of(p)) > 4.0:
+		_ink.fill(p, c)
 
 
 ## an arrow head lying on the ground
@@ -884,9 +888,8 @@ func _arrow(at: Vector2, d: Vector2, size: float, c: Color, rim: Color) -> void:
 		return
 	var o := p.duplicate()
 	o.append(p[0])
-	draw_polyline(o, rim, 3.0, true)
-	if not Geometry2D.triangulate_polygon(p).is_empty():
-		draw_colored_polygon(p, c)
+	_ink.line(o, rim, 3.0)
+	_ink.fill(p, c)
 
 
 ## side = where on the ground the name had better stand, seen from the thing itself
@@ -924,22 +927,21 @@ func _names() -> void:
 					continue
 			if _tags.any(func(t): return t[0].grow(1.0).intersects(r)) or (k < spots.size() and _marks.any(func(q): return q.intersects(r))):
 				continue
-			var st := StyleBoxFlat.new()
-			st.bg_color = Color(1, 1, 1, 0.94)
-			st.set_corner_radius_all(4)
-			st.shadow_color = Color(0, 0, 0, 0.22)
-			st.shadow_size = 2
-			if sel > 0 and w[4] == sel and not bare:
-				st.set_border_width_all(2)
-				st.border_color = Look.ACCENT
-			draw_style_box(st, r)
-			draw_rect(Rect2(r.position + Vector2(6, 6) * big, Vector2(7, 7) * big), w[3])
-			draw_string(_font, r.position + Vector2(17, 14) * big, w[2], 0, -1, fs, Look.INK)
+			r.position = r.position.round()
+			_ink.box(r, Color(1, 1, 1, 0.94), Look.ACCENT if sel > 0 and w[4] == sel and not bare else Color(0, 0, 0, 0))
+			_ink.rect(Rect2(r.position + Vector2(6, 6) * big, Vector2(7, 7) * big), w[3])
+			_ink.say(_font, r.position + Vector2(17, 14) * big, w[2], fs, Look.INK)
 			if w[5] != "":
-				draw_string(_plain, r.position + Vector2(6, 28) * big, w[5], 0, -1, roundi(11 * big), Look.DIM)
+				_ink.say(_plain, r.position + Vector2(6, 28) * big, w[5], roundi(11 * big), Look.DIM)
 			_tags.append([r, w[4]])
 			break
+	for l: Array in _letters:
+		var s := _font.get_string_size(l[1], 0, -1, l[2])
+		if not _tags.any(func(t): return t[0].has_point(l[0])):      # a name may cover a sign
+			_ink.say(_font, l[0] + Vector2(-s.x * 0.5, s.y * 0.30), l[1], l[2], Color.WHITE)
+	_letters.clear()
 	_want.clear()
+	_ink.to(self)
 	app.names.taken = _tags.map(func(t): return t[0]) + _marks      # the map's own names keep off them
 	if hash(app.names.taken) != had:
 		app.names.queue_redraw()
@@ -976,8 +978,8 @@ func _drawing() -> void:
 				text += "  %s m²" % Look.num(absf(Plan.size_of(l)))
 		for q in pts:
 			if view.seen(q):
-				draw_circle(view.to_screen(q), 4.5, Color.WHITE, true, -1.0, true)
-				draw_circle(view.to_screen(q), 3.0, c, true, -1.0, true)
+				_ink.disc(view.to_screen(q), 4.5, Color.WHITE)
+				_ink.disc(view.to_screen(q), 3.0, c)
 	elif tool == "gate":
 		var l := _gate_at(w, 4.0)
 		if _down and _from_ground != null and _from.distance_to(_mouse) > 8.0:
@@ -1012,8 +1014,9 @@ func _drawing() -> void:
 		var y := Vector2(-sin(_turn), cos(_turn))
 		_arrow(at + y * (fp.y * 0.5 + 12.0 / view.scale_here()), y, 9.0 / view.scale_here(), c, Color.WHITE)
 	elif view.seen(w):
-		draw_circle(view.to_screen(w), 8.0, Color.WHITE, true, -1.0, true)
-		draw_circle(view.to_screen(w), 6.0, c, true, -1.0, true)
+		_ink.disc(view.to_screen(w), 8.0, Color.WHITE)
+		_ink.disc(view.to_screen(w), 6.0, c)
+	_ink.to(self)
 	if text != "":
 		_note(_mouse + Vector2(16, 22), text)
 
@@ -1035,8 +1038,9 @@ func _measure() -> void:
 	_path(measured, false, Look.INK, 2.0)
 	for q in measured:
 		if view.seen(q):
-			draw_circle(view.to_screen(q), 4.0, Color.WHITE, true, -1.0, true)
-			draw_circle(view.to_screen(q), 2.6, Look.INK, true, -1.0, true)
+			_ink.disc(view.to_screen(q), 4.0, Color.WHITE)
+			_ink.disc(view.to_screen(q), 2.6, Look.INK)
+	_ink.to(self)
 	if view.seen(measured[-1]):
 		_note(view.to_screen(measured[-1]) + Vector2(10, 8), Look.metres(all) + ("" if measured.size() < 3 else "   inside: %s m²" % Look.num(absf(Plan.size_of(measured)))))
 
@@ -1052,6 +1056,7 @@ func _alerts() -> void:
 		var o: Vector2 = view.to_screen(a.at)
 		var r := maxf(minf(5.0 + a.size * 0.4, 9.0) * k, 16.0)
 		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006) if app.playing else 1.0
-		draw_arc(o, r + 3.0 * beat, 0, TAU, 40, Color.WHITE, 5.0, true)
-		draw_arc(o, r + 3.0 * beat, 0, TAU, 40, Look.BAD, 2.6, true)
+		_beat = true
+		_ink.ring(o, r + 3.0 * beat, Color.WHITE, 5.0)
+		_ink.ring(o, r + 3.0 * beat, Look.BAD, 2.6)
 		_want.append([12.0, o + Vector2(0, r), "Tight: %.1f per m²" % a.worst, Look.BAD, 0, "", Vector2.ZERO])

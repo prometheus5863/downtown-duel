@@ -206,7 +206,7 @@ func _read(names: Array) -> Dictionary:
 	var rd := RenderingServer.get_rendering_device()
 	var got := {}
 	for v: String in names:
-		var ok := rd.texture_get_data_async(RenderingServer.texture_get_rd_texture(_view[v].get_texture().get_rid()), 0, func(d: PackedByteArray) -> void:
+		var ok := rd != null and rd.texture_get_data_async(RenderingServer.texture_get_rd_texture(_view[v].get_texture().get_rid()), 0, func(d: PackedByteArray) -> void:
 			got[v] = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, d)) == OK
 		while ok and not got.has(v):
 			await ticked

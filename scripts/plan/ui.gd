@@ -41,6 +41,7 @@ var _toast_t := 0.0
 var _kinds: VBoxContainer
 var _heat: OptionButton
 var _mode: OptionButton
+var _sun: CheckBox
 var _fine: OptionButton
 var _key := Control.new()
 var _scale := Control.new()
@@ -250,10 +251,10 @@ func _legend() -> void:
 	_key.custom_minimum_size = Vector2(216, 0)
 	_key.draw.connect(_draw_key)
 	var names := Look.check("Street names", true, func(v: bool) -> void: app.names.on = v)
-	var sun := Look.check("Real daylight", false, func(v: bool) -> void: app.real_light = v)
-	sun.tooltip_text = "As light or dark as it is at the time shown; otherwise it is always day."
+	_sun = Look.check("Real daylight", false, func(v: bool) -> void: app.real_light = v)
+	_sun.tooltip_text = "As light or dark as it is at the time shown; otherwise it is always day."
 	_fine = Look.pick([["2", "fine"], ["1", "medium"], ["0", "fast"]], str(app.tier), func(v: String) -> void: app.set_quality(int(v)))
-	legend.add_child(Look.col([Look.field("Ground", _heat, 156), _key, Look.field("People", _mode, 156), Look.field("Picture", _fine, 156, "Fine needs a good graphics card. Choose fast if the map moves jerkily. The numbers are the same with each of them."), Look.row([names, sun], 10)], 5))
+	legend.add_child(Look.col([Look.field("Ground", _heat, 156), _key, Look.field("People", _mode, 156), Look.field("Picture", _fine, 156, "Fine needs a good graphics card. Choose fast if the map moves jerkily. The numbers are the same with each of them."), Look.row([names, _sun], 10)], 5))
 	root.add_child(legend)
 
 

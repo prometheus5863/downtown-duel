@@ -7,6 +7,8 @@ const Results := preload("res://scripts/plan/results.gd")
 const Land := preload("res://scripts/plan/land.gd")
 const Earth := preload("res://scripts/plan/earth.gd")
 
+signal shut                                    ## its own Close was pressed, see closable()
+
 var app: Node3D
 var tab := "event"
 var _tabs := {}
@@ -14,6 +16,7 @@ var _body := VBoxContainer.new()
 var _scroll := ScrollContainer.new()
 var _live := {}                                ## labels that change while a plan is being worked out
 var _late := false
+var _close: Button
 
 
 func _ready() -> void:
@@ -28,6 +31,9 @@ func _ready() -> void:
 		b.pressed.connect(open.bind(t[0]))
 		row.add_child(b)
 		_tabs[t[0]] = b
+	_close = Look.button("Close", func() -> void: shut.emit(), "quiet")
+	_close.visible = false
+	row.add_child(_close)
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 7)
 	var m := MarginContainer.new()
@@ -84,7 +90,30 @@ func _build() -> void:
 		"event": _event()
 		"thing": _thing()
 		"results": _results()
+	if app.locked:
+		_lock(_body)
 	(func() -> void: _scroll.scroll_vertical = at).call_deferred()
+
+
+## where it lies over the map (phones)
+func closable(on: bool) -> void:
+	_close.visible = on
+
+
+## the browser version: every number can be read, none can be changed
+func _lock(c: Control) -> void:
+	for q in c.get_children():
+		if q is LineEdit or q is TextEdit:
+			q.editable = false
+			q.focus_mode = Control.FOCUS_NONE
+			q.selecting_enabled = false
+			q.add_theme_color_override("font_uneditable_color" if q is LineEdit else "font_readonly_color", Look.INK)
+		elif q is OptionButton or q is CheckBox:
+			q.disabled = true
+		elif q is HSlider:
+			q.editable = false
+		if q is Control:
+			_lock(q)
 
 
 func _add(c: Control) -> void:
@@ -370,6 +399,9 @@ func _thing() -> void:
 	var g := Control.new()
 	g.custom_minimum_size.y = 6
 	_add(g)
+	if app.locked:
+		_add(Look.row([Look.button("Show", func() -> void: app.fly(Plan.centre(l), 80.0)), Look.button("Back to the list", func() -> void: app.sketch.select(0), "quiet")]))
+		return
 	_add(Look.row([Look.button("Copy", func() -> void: app.sketch.copy(), "plain", "Ctrl+D"), Look.button("Show", func() -> void: app.fly(Plan.centre(l), 80.0)), Look.space(), Look.button("Delete", func() -> void: app.sketch.remove(), "danger", "Del")]))
 
 
@@ -489,8 +521,9 @@ func _results() -> void:
 		_head("Tight spots (above %.1f per m²)" % float(plan.limit))
 		for a: Dictionary in f.tight.slice(0, 8):
 			_add(_finding({"state": "bad" if a.worst > Results.DANGER else "warn", "title": "%.1f per m² %s" % [a.worst, a.name], "text": "%s to %s%s" % [clock.call(a.from), clock.call(a.to), ", %d times" % a.times if a.times > 1 else ""] if a.to > a.from + 30.0 else "at %s, only for a moment" % clock.call(a.when), "at": a.at, "when": a.when}))
-	_add(Look.row([Look.button("Report …", func() -> void: app.report(), "primary", "Saves everything as a page to read, print or send, with pictures and tables"), Look.space()]))
-	_text("Worked out in %s on this computer. A planning aid, not a certified safety check: see Help." % (Look.span(run.spent) if run.spent >= 1.0 else "under a second"), Look.FAINT, 11)
+	_add(Look.row([Look.button("Report …" if not app.locked else "Open the report", func() -> void: app.report(), "primary", "Saves everything as a page to read, print or send, with pictures and tables"), Look.space()]))
+	_text("Worked out in %s on this computer. A planning aid, not a certified safety check: see Help." % (Look.span(run.spent) if run.spent >= 1.0 else "under a second") if not app.locked else
+		"Worked out beforehand with the Windows program. A planning aid, not a certified safety check.", Look.FAINT, 11)
 
 
 ## how far the numbers swing from one day to the next

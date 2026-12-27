@@ -10,7 +10,7 @@ var mouse := Vector2.ZERO
 
 
 func _init() -> void:
-	t = Harness.new(self, 230.0)
+	t = Harness.new(self, 380.0)
 	await process_frame
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -354,7 +354,7 @@ func _run_it() -> void:
 	var from := Time.get_ticks_msec()
 	while app._busy or (app.run != null and not app.run.done):
 		await process_frame
-		if Time.get_ticks_msec() - from > 90000:
+		if Time.get_ticks_msec() - from > 200000:             # 10 s alone, a minute and a half when other runs share the graphics card
 			break
 	t.ok(app.run != null and app.run.done, "the run comes to an end")
 	if app.run == null:
