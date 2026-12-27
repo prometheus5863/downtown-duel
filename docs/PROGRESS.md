@@ -30,6 +30,7 @@ Plan: `docs/PLAN.md`. Spec: `docs/FABLE_BRIEF.md`.
 ## Web export checks
 | Date | Build | Result |
 |---|---|---|
+| 2026-12-28 | Planner's page, [online](https://prometheus5863.github.io/haldwani-crowd-planner/) | All 438 files online are the same as here (`publish_site.py`), so is the zip (SHA-256). In Edge the town stands after 11 to 12 s over a home connection (25 MB), after 5 s from this computer, without the net on a second visit. Tried too: connections that break off in the middle of every large file (goes on where it stopped), a dead one (message), no graphics card (message), a browser without the extensions Firefox and Safari lack (6 s). |
 | 2026-12-26 | Camera rebuild | Export OK, **PACK OK**, zip 90 MB. In Chromium the game plays (seen on screen). The embedded pane refuses pointer lock ("root document ... not valid for pointer lock"), which left no way to look around: drag-look added for that case. |
 | 2026-12-26 | Realism pass | Export OK, pack 155 MB (zip 90 MB), **PACK OK** (88 creatures, 11 resource fields, buildings, residents, shaders). In Chromium the intro flyover was seen rendering; the final build (sky tweak after that) boots with a clean console, but its frames weren't seen because the pane was hidden. |
 | 2026-11-17 | M3 | Export OK, pack 149 MB (zip about 86 MB). `tools/check_pack.gd` run against the exported pack: world loads, 65 creatures, 8 resource fields, mine generated, player model present (**PACK OK**). In Chromium the loading screen clears and the main loop runs with no game errors (only "zero-size framebuffer" WebGL warnings because the browser pane was hidden, so frames weren't visible). A "0.2 MB pack" seen once was a measuring mistake (the export command was piped through `head`, which returned before Godot finished writing). |
@@ -49,7 +50,8 @@ Plan: `docs/PLAN.md`. Spec: `docs/FABLE_BRIEF.md`.
   browser, light and shadows are the town's own instead of Godot's.
 - A page around it: half a minute of film, the events with their results and reports, what is real and what is estimated, how far to trust it.
 
-**Verified:** Edge on the RTX 4060 Laptop, window 1440x900: 4 to 16 ms a picture; phone size with touch: about 15 to 25 ms. `test_web_town`: the tiles of the
+**Verified:** Edge on the RTX 4060 Laptop, window 1440x900: 4 to 16 ms a picture, 30 ms with the laptop clocked down to a third; phone size with touch: about
+15 to 25 ms. `test_web_town`: the tiles of the
 browser are those of the Windows program. **Not tried:** real phones, Safari, Firefox.
 
 **Found on the way:** the ground of the Windows program had a circle of black specks 90 m around the camera (differences between neighbouring points worked out
